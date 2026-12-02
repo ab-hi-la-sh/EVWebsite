@@ -1,0 +1,28 @@
+{{- /* CFO Workbench section menu. Brand links to the overview; active item from .Params.cwPage. */ -}}
+{{- $cur := .Params.cwPage -}}
+{{- $base := "/triplets/cfo-workbench/" -}}
+{{- $items := slice
+  (dict "k" "platform" "label" "Platform" "href" (print $base "platform/"))
+  (dict "k" "use-cases" "label" "Use Cases" "href" (print $base "use-cases/"))
+  (dict "k" "getting-started" "label" "Getting Started" "href" (print $base "getting-started/"))
+  (dict "k" "academy" "label" "Academy" "href" (print $base "academy/"))
+  (dict "k" "faqs" "label" "FAQs" "href" (print $base "faqs/"))
+-}}
+<nav class="cw-sub" aria-label="CFO Workbench">
+  <div class="cw-sub__inner np-container">
+    <a class="cw-sub__brand" href="{{ $base }}"{{ if eq $cur "overview" }} aria-current="page"{{ end }}><span class="cw-sub__mark" aria-hidden="true"><svg class="cw-i"><use href="#cw-i-funds"/></svg></span><span class="cw-sub__name">CFO Workbench</span><span class="cw-sub__by">by Triplets</span></a>
+    <div class="cw-sub__links">
+      {{- range $items }}
+      <a href="{{ .href }}"{{ if eq .k $cur }} class="is-active" aria-current="page"{{ end }}>{{ .label }}</a>
+      {{- end }}
+    </div>
+    {{- if ne $cur "request" }}
+    <a class="np-btn np-btn--primary np-btn--sm cw-sub__cta cta-cfo-workbench cta-cfo-workbench--subnav" href="{{ $base }}request-access/">Request free access</a>
+    {{- end }}
+  </div>
+  <div class="cw-sub__mob">
+    {{- range $items }}
+    <a href="{{ .href }}"{{ if eq .k $cur }} class="is-active" aria-current="page"{{ end }}>{{ .label }}</a>
+    {{- end }}
+  </div>
+</nav>

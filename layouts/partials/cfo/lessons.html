@@ -1,0 +1,17 @@
+{{- /* Lesson data + accessible modal player used by contextual "Watch" buttons on every CFO page. */ -}}
+{{- $a := hugo.Data.academy -}}
+{{- $m := dict -}}
+{{- range $a.lessons -}}
+  {{- $poster := "" -}}{{- with resources.Get (printf "images/academy/%s.jpg" .file) }}{{ $poster = (.Resize "960x webp q78").RelPermalink }}{{ end -}}
+  {{- $m = merge $m (dict .id (dict "title" .title "src" (printf "%s%s.mp4" $a.videoBase .file) "poster" $poster "duration" .duration "chapters" .chapters)) -}}
+{{- end }}
+<script type="application/json" id="cw-lessons-data">{{ $m | jsonify | safeJS }}</script>
+<dialog class="cw-modal" id="cw-modal" aria-labelledby="cw-modal-title">
+  <div class="cw-modal__bar">
+    <p class="cw-modal__t" id="cw-modal-title">Lesson</p>
+    <a class="cw-modal__acad" href="/triplets/cfo-workbench/academy/" data-modal-acad>Open in the Academy</a>
+    <button type="button" class="cw-modal__x" data-modal-close aria-label="Close video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <video class="cw-modal__v" controls playsinline preload="none"></video>
+  <p class="cw-modal__ed">Recorded in November 2026 on the sample books. Some button names and locations may differ in your release.</p>
+</dialog>

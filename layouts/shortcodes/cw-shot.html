@@ -1,0 +1,17 @@
+{{- /* Real Workbench screen from the Academy footage (sample books).
+       Params: img (frame name, e.g. "01_75"), alt, cap, vid (lesson id to play, optional), t (seconds), class. */ -}}
+{{- $img := .Get "img" -}}
+{{- $r := resources.Get (printf "images/academy/frames/screen-%s.jpg" $img) -}}
+{{- $vid := .Get "vid" -}}
+<figure class="cw-shot {{ .Get "class" }}">
+  <div class="cw-shot__frame">
+    {{- with $r }}
+    {{- $s := .Resize "800x webp q80" }}{{ $l := .Resize "1366x webp q82" }}
+    <img src="{{ $l.RelPermalink }}" srcset="{{ $s.RelPermalink }} 800w, {{ $l.RelPermalink }} 1366w" sizes="(min-width: 1024px) 60vw, 100vw" width="1366" height="860" alt="{{ $.Get "alt" }}" loading="lazy" decoding="async">
+    {{- end }}
+    {{- with $vid }}
+    <button type="button" class="cw-shot__play" data-cw-play data-vid="{{ . }}" data-t="{{ $.Get "t" | default 0 }}" aria-label="Watch this in Lesson {{ . }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span>Watch this</span></button>
+    {{- end }}
+  </div>
+  <figcaption><span class="cw-shot__tag">Real Workbench screen · sample books</span>{{ with .Get "cap" }} {{ . }}{{ end }}</figcaption>
+</figure>

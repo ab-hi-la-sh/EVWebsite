@@ -1,7 +1,7 @@
 ---
 title: "Pricing"
 metaTitle: "Pricing | Enigma Vault, NoPII & Triplets"
-description: "Compare Vault and NoPII plans, included usage and overages. Get scoped pricing for Customer Vault and Triplets based on your workflow and requirements."
+description: "Compare Vault, Customer Vault and NoPII plans, included usage and overages. Get scoped pricing for Triplets based on your workflow and requirements."
 ogImage: "/assets/og/pricing.jpg"
 ogImageAlt: "Priced to the data you protect. — Enigma Vault"
 styles: ["pages/pricing.css"]
@@ -30,6 +30,12 @@ pricing:
       - {name: "Starter", price: 49}
       - {name: "Growth", price: 249}
       - {name: "Business", price: 499}
+  - name: "Customer Vault"
+    description: "Branded intake links, customer profiles and a staff inbox for collecting sensitive customer information."
+    tiers:
+      - {name: "Starter", price: 199}
+      - {name: "Growth", price: 499}
+      - {name: "Scale", price: 999}
   - name: "NoPII"
     description: "Tokenizes detected PII before it reaches your LLM provider and restores it in the response."
     tiers:
@@ -44,7 +50,7 @@ pricing:
     <div class="np-container np-hero__inner">
       <div class="np-hero__copy">
         <h1 class="np-h1">Choose the right plan <em>for the data you protect</em>.</h1>
-        <p class="np-lead">Every product starts free or starts with a conversation. Card, Data and File Vault each start with a free Lite sandbox, NoPII protects your first million tokens a month at no cost, and Triplets comes back with a scoped proposal in two business days. What you are pricing against is the exposure you already carry.</p>
+        <p class="np-lead">Every product starts free or starts with a conversation. Card, Data and File Vault each start with a free Lite sandbox, Customer Vault starts at $199 a month, NoPII protects your first million tokens a month at no cost, and Triplets comes back with a scoped proposal in two business days. What you are pricing against is the exposure you already carry.</p>
         <div class="np-hero__ctas">
           <a class="np-btn np-btn--primary" href="#vault" data-jump="vault"><span>The Vault</span></a>
           <a class="np-btn np-btn--secondary" href="#nopii" data-jump="nopii"><span>NoPII</span></a>
@@ -81,17 +87,12 @@ pricing:
   <section class="np-section pr-panel is-active" id="vault" data-panel="vault" role="tabpanel">
     <div class="np-container">
       <div class="pr-phead"><span class="pr-phead__art">{{< img src="/assets/glyphs/vault-3d.png" alt="Enigma Vault product mark" loading="eager" >}}</span><div class="pr-phead__tx"><p class="pr-phead__tag">Trust the data</p><h2 class="np-h2">Vault <em>API pricing</em>.</h2></div></div>
-      <p class="pr-lead">Each vault is priced independently, so you pay only for the data shapes you actually protect. Every vault starts with a free Lite sandbox.</p>
+      <p class="pr-lead">Each vault is priced independently, so you pay only for the data shapes you actually protect. Card, Data and File Vault each start with a free Lite sandbox.</p>
 
       {{< vault-pricing >}}
 
       <p class="pr-alsoh">Also priced by engagement</p>
-      <div class="pr-cards pr-cards--2">
-        <article class="pr-card" id="customer-vault">
-          <h3 class="pr-card__t">Customer Vault pricing</h3>
-          <p class="pr-card__b">Secure intake deployment, priced by engagement. A turnkey Customer Vault tenant with branding, staff onboarding, and secure-link setup. No API integration is required.</p>
-          <a class="np-btn np-btn--secondary np-btn--sm cta-pricing cta-vault--customer-vault" href="/contact/"><span>Contact sales</span><span class="np-btn__arrow" aria-hidden="true">&#8594;</span></a>
-        </article>
+      <div class="pr-cards pr-cards--1">
         <article class="pr-card" id="agent-vault">
           <h3 class="pr-card__t">Agent Vault pricing</h3>
           <p class="pr-card__b">A fixed-scope eight-week operational engagement for card-on-file migration, built for aviation, cruise, clubs, dental, and home services. Priced by engagement.</p>
@@ -206,7 +207,7 @@ pricing:
       <div class="np-acc np-acc--faq np-acc--left">
         <details>
           <summary>Can I buy through AWS Marketplace instead?</summary>
-          <div class="np-acc__body">Yes. Subscriptions bought through AWS Marketplace keep their own plans and features, which differ from the developer portal plans shown on this page. Custom pricing on Card Vault, Data Vault and File Vault is available through AWS Marketplace until February 15, 2027.</div>
+          <div class="np-acc__body">Yes. Subscriptions bought through AWS Marketplace keep their own plans and features, which differ from the developer portal plans shown on this page.</div>
         </details>
         <details>
           <summary>How do I change or cancel an AWS Marketplace subscription?</summary>

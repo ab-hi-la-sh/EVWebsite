@@ -18,6 +18,16 @@
       </div>
     </div>
     {{- end }}
+    {{- with .feature }}
+    <div class="hp-mnav__grp hp-mnav__grp--feat">
+      <p class="hp-mnav__h">{{ .title }} <span>by {{ $item.label }}</span></p>
+      <div class="hp-mnav__links">
+        {{- range .links }}<a href="{{ index . 1 }}">{{ index . 0 }}</a>{{ end }}
+        {{- with .cta }}<a class="is-top" href="{{ index . 1 }}">{{ index . 0 }} &#8594;</a>{{ end }}
+        {{- with .sample }}<a href="{{ index . 1 }}">{{ index . 0 }}</a>{{ end }}
+      </div>
+    </div>
+    {{- end }}
     {{- end }}
     <div class="hp-mnav__cta">
       <a class="np-btn np-btn--primary np-btn--sm" href="{{ .actions.demo }}"><span>Request a demo</span><span class="np-btn__arrow" aria-hidden="true">&#8594;</span></a>

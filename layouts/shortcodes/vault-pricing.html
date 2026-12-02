@@ -11,6 +11,7 @@
       {{- range $i, $p := $d.products }}
       <button class="vpp-tab{{ if eq $i 0 }} is-active{{ end }}" type="button" role="tab" id="vpp-tab-{{ $p.key }}" aria-controls="vpp-{{ $p.key }}" aria-selected="{{ if eq $i 0 }}true{{ else }}false{{ end }}" data-vpp-tab="{{ $p.key }}">{{ $p.name }}</button>
       {{- end }}
+      <button class="vpp-tab" type="button" role="tab" id="vpp-tab-customer-vault" aria-controls="customer-vault" aria-selected="false" data-vpp-tab="customer-vault">Customer Vault</button>
     </div>
     <div class="vpp-bill">
       <div class="vpp-toggle" role="group" aria-label="Billing period">
@@ -82,6 +83,66 @@
     </details>
   </section>
   {{- end }}
+
+  {{- /* Customer Vault: its own plans (monthly only, no Lite), so it is written
+         out here rather than built from the shared tiers above. */}}
+  <section class="vpp-panel vpp-panel--cv" id="customer-vault" role="tabpanel" aria-labelledby="vpp-tab-customer-vault" data-vpp-panel="customer-vault">
+    <h3 class="vpp-pname">Customer Vault</h3>
+    <p class="vpp-intro">Branded intake links, customer profiles and a staff inbox, ready to use without an API integration. Plans are priced by the customers you keep in the vault.</p>
+        <div class="vpp-ledger vpp-ledger--3 vpp-ledger--np vpp-ledger--cv">
+        <article class="vpp-plan">
+          <header class="vpp-plan__head"><h4 class="vpp-plan__name">Starter</h4></header>
+          <div class="vpp-price">
+            <p class="vpp-price__m"><b>$199</b><span>/month</span></p>
+          </div>
+          <p class="vpp-desc">For a single team starting secure intake.</p>
+          <div class="vpp-allow">
+            <p class="vpp-allow__n">200</p>
+            <p class="vpp-allow__u">customers included</p>
+            <p class="vpp-allow__o">then $0.99 per extra customer</p>
+          </div>
+          <div class="vpp-inc"><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>1 user</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>&ldquo;Powered by Enigma Vault&rdquo; mark shown</li></ul></div>
+          <a class="vpp-cta cta-pricing cta-vault--customer-vault-starter" href="https://customervault.enigmavault.io/get-started" target="_blank" rel="noopener"><span>Get started</span><span aria-hidden="true">&#8594;</span></a>
+        </article>
+        <article class="vpp-plan is-pop">
+          <header class="vpp-plan__head"><h4 class="vpp-plan__name">Growth</h3><span class="vpp-chip">Most popular</span></header>
+          <div class="vpp-price">
+            <p class="vpp-price__m"><b>$499</b><span>/month</span></p>
+          </div>
+          <p class="vpp-desc">For teams collecting under their own brand.</p>
+          <div class="vpp-allow">
+            <p class="vpp-allow__n">600</p>
+            <p class="vpp-allow__u">customers included</p>
+            <p class="vpp-allow__o">then $0.79 per extra customer</p>
+          </div>
+          <div class="vpp-inc"><p class="vpp-inc__lead">Everything in Starter, plus</p><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>5 users</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>&ldquo;Powered by Enigma Vault&rdquo; mark removed</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Webhooks</li></ul></div>
+          <a class="vpp-cta vpp-cta--solid cta-pricing cta-vault--customer-vault-growth" href="https://customervault.enigmavault.io/get-started" target="_blank" rel="noopener"><span>Get started</span><span aria-hidden="true">&#8594;</span></a>
+        </article>
+        <article class="vpp-plan">
+          <header class="vpp-plan__head"><h4 class="vpp-plan__name">Scale</h4></header>
+          <div class="vpp-price">
+            <p class="vpp-price__m"><b>$999</b><span>/month</span></p>
+          </div>
+          <p class="vpp-desc">For organizations running intake at volume.</p>
+          <div class="vpp-allow">
+            <p class="vpp-allow__n">1,500</p>
+            <p class="vpp-allow__u">customers included</p>
+            <p class="vpp-allow__o">then $0.59 per extra customer</p>
+          </div>
+          <div class="vpp-inc"><p class="vpp-inc__lead">Everything in Growth, plus</p><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Unlimited users</li></ul></div>
+          <a class="vpp-cta cta-pricing cta-vault--customer-vault-scale" href="https://customervault.enigmavault.io/get-started" target="_blank" rel="noopener"><span>Get started</span><span aria-hidden="true">&#8594;</span></a>
+        </article>
+        <article class="vpp-plan vpp-plan--ent">
+          <div class="vpp-plan__entlead">
+            <header class="vpp-plan__head"><h4 class="vpp-plan__name">Enterprise</h4></header>
+            <div class="vpp-price"><p><b>Custom</b></p></div>
+            <p class="vpp-desc">For organizations that need unlimited scale, custom integrations or a build around their own workflow.</p>
+            <a class="vpp-cta cta-pricing cta-vault--customer-vault-enterprise" href="/contact/"><span>Contact sales</span><span aria-hidden="true">&#8594;</span></a>
+          </div>
+          <div class="vpp-inc vpp-inc--cols"><p class="vpp-inc__lead">Everything in Scale, plus</p><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Unlimited customers</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Unlimited users</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Custom integrations with your systems</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Custom build around your workflow</li></ul></div>
+        </article>
+        </div>
+  </section>
 
   {{- with $d.enterprise }}
   <section class="vpp-ent" aria-labelledby="vpp-ent-h">

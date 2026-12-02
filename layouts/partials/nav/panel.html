@@ -2,7 +2,8 @@
        A .group makes it the two-column wide variant. */ -}}
 {{- $wide := .group -}}
 {{- $promo := .promo -}}
-<div class="hp-prod{{ if $wide }} hp-prod--wide{{ end }}{{ if $promo }} hp-prod--promo{{ end }}{{ if and $wide $promo }} hp-prod--three{{ end }}">
+{{- $feat := .feature -}}
+<div class="hp-prod{{ if $wide }} hp-prod--wide{{ end }}{{ if $promo }} hp-prod--promo{{ end }}{{ if and $wide $promo }} hp-prod--three{{ end }}{{ if $feat }} hp-prod--feature{{ end }}">
   <div class="hp-prod__head">
     <span class="hp-prod__ic">{{ partial "img.html" (dict "src" .icon "alt" "" "width" 132) }}</span>
     <span class="hp-prod__ht">
@@ -12,16 +13,16 @@
   </div>
   <div class="hp-prod__cols">
     <div>
-      {{- if $wide }}<p class="hp-prod__colh">The product</p>{{ else if $promo }}<p class="hp-prod__colh">Explore</p>{{ end }}
+      {{- if $wide }}<p class="hp-prod__colh">The product</p>{{ else if or $promo $feat }}<p class="hp-prod__colh">Explore</p>{{ end }}
       <div class="hp-prod__links">
-        {{- range .panel }}<a href="{{ index . 1 }}">{{ index . 0 }}</a>{{ end }}
+        {{- range .panel }}<a href="{{ index . 1 }}">{{ if gt (len .) 2 }}<span class="hp-prod__lt">{{ index . 0 }}</span><span class="hp-prod__ld">{{ index . 2 }}</span>{{ else }}{{ index . 0 }}{{ end }}</a>{{ end }}
       </div>
     </div>
     {{- with $wide }}
     <div class="hp-prod__div">
       <p class="hp-prod__colh">{{ .title }}</p>
       <div class="hp-prod__links">
-        {{- range .links }}<a href="{{ index . 1 }}">{{ index . 0 }}</a>{{ end }}
+        {{- range .links }}<a href="{{ index . 1 }}">{{ if gt (len .) 2 }}<span class="hp-prod__lt">{{ index . 0 }}</span><span class="hp-prod__ld">{{ index . 2 }}</span>{{ else }}{{ index . 0 }}{{ end }}</a>{{ end }}
       </div>
     </div>
     {{- end }}
@@ -31,6 +32,31 @@
       <p class="hp-prod__ptitle">{{ .title }}</p>
       <p class="hp-prod__pbody">{{ .body }}</p>
       <a class="hp-prod__pcta cta-nav cta-nav--{{ $.label | urlize | lower }}-demo" href="{{ .href }}">{{ .cta }}<span aria-hidden="true">&#8594;</span></a>
+    </div>
+    {{- end }}
+    {{- with $feat }}
+    {{- $ic := dict
+      "funds" `<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>`
+      "layers" `<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>`
+      "whatif" `<path d="M4 17c3-6 6 2 9-4s5-6 7-6"/>`
+      "cycle" `<path d="M20 11a8 8 0 0 0-14.6-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.6 4.5L21 15"/><path d="M21 20v-5h-5"/>`
+      "play" `<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/>`
+      "ask" `<path d="M5 18.5V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8z"/><path d="M10 9a2 2 0 1 1 2.5 1.9c-.4.2-.5.5-.5.9v.2M12 14h.01"/>`
+    -}}
+    <div class="hp-feat">
+      <a class="hp-feat__head" href="{{ .href }}">
+        <span class="hp-feat__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{{ index $ic "funds" | safeHTML }}</svg></span>
+        <span class="hp-feat__ht"><span class="hp-feat__name">{{ .title }}</span><span class="hp-feat__tag">{{ .tag }}</span></span>
+        {{- with .badge }}<span class="hp-feat__badge">{{ . }}</span>{{ end }}
+      </a>
+      <p class="hp-feat__body">{{ .body }}</p>
+      <div class="hp-feat__links">
+        {{- range .links }}<a href="{{ index . 1 }}"><span class="hp-feat__ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{{ index $ic (index . 2) | safeHTML }}</svg></span>{{ index . 0 }}</a>{{ end }}
+      </div>
+      <div class="hp-feat__foot">
+        {{- with .cta }}<a class="hp-feat__cta cta-nav cta-nav--cfo-workbench" href="{{ index . 1 }}">{{ index . 0 }}<span aria-hidden="true">&#8594;</span></a>{{ end }}
+        {{- with .sample }}<a class="hp-feat__alt cta-nav cta-nav--cfo-workbench-sample" href="{{ index . 1 }}">{{ index . 0 }}</a>{{ end }}
+      </div>
     </div>
     {{- end }}
   </div>

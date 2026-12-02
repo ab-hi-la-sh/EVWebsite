@@ -1,0 +1,12 @@
+{{- /* CFO Workbench microsite pages: shared icon sprite, section menu and closing CTA. */ -}}
+{{ define "main" }}
+<main>
+<div class="cw">
+{{ partial "cfo/icons.html" . }}
+{{ partial "cfo/subnav.html" . }}
+{{ .Content }}
+{{- if not (eq .Params.cwCta false) }}{{ partial "cfo/cta.html" . }}{{ end }}
+{{ partial "cfo/lessons.html" . }}
+</div>
+</main>
+{{ end }}

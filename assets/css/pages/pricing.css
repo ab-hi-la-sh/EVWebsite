@@ -379,3 +379,11 @@
   .vpp-plan--ent .vpp-inc{margin:6px 0 0;}
   .vpp-inc--cols ul{gap:14px 36px;}
   @media (max-width:640px){.vpp-inc{margin:20px 0 28px;}.vpp-inc ul,.vpp-inc--list{gap:11px;}.vpp-inc--cols ul{gap:11px;}}
+/* Customer Vault: three plans + full-width Enterprise, below the Vault API tabs */
+  .pr-cards--1{grid-template-columns:minmax(0,1fr) !important;margin-top:0 !important;max-width:640px;}
+  @media (max-width:1023px){.vpp-ledger--cv .vpp-plan--ent{border-top:1px solid var(--vpp-line);}}
+/* Customer Vault tab: monthly only, own Enterprise row, so hide the Vault-only
+   billing toggle, Vault Enterprise band and Vault fine print while it is open. */
+  .vpp.is-cv .vpp-bill,.vpp.is-cv .vpp-ent,.vpp.is-cv .vpp-fine{display:none;}
+  .vpp.is-annual .vpp-panel--cv .vpp-price__m{display:flex !important;}
+  .vpp-panel--cv .vpp-ledger{margin-top:4px;}

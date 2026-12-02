@@ -1,0 +1,16 @@
+{{- /* Contextual video card: opens the Academy lesson in the modal player at a chapter.
+       Params: id ("01".."12"), t (seconds, default 0), chapter (label), img (optional frame name). */ -}}
+{{- $id := .Get "id" -}}{{- $t := int (.Get "t" | default 0) -}}
+{{- $l := index (where hugo.Data.academy.lessons "id" $id) 0 -}}
+{{- $src := printf "images/academy/%s.jpg" $l.file -}}{{- with .Get "img" }}{{ $src = printf "images/academy/frames/screen-%s.jpg" . }}{{ end -}}
+<button type="button" class="cw-vcard" data-cw-play data-vid="{{ $id }}" data-t="{{ $t }}" aria-label="Play Lesson {{ $id }}, {{ $l.title }}{{ with $.Get "chapter" }}, from {{ . }}{{ end }}">
+  <span class="cw-vcard__media">
+    {{- with resources.Get $src }}{{ $w := .Resize "560x webp q78" }}<img src="{{ $w.RelPermalink }}" alt="" width="560" height="353" loading="lazy" decoding="async">{{ end }}
+    <span class="cw-vcard__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span>
+  </span>
+  <span class="cw-vcard__body">
+    <span class="cw-vcard__k">Lesson {{ $id }} · {{ printf "%d:%02d" (div $l.duration 60) (mod $l.duration 60) }}</span>
+    <span class="cw-vcard__t">{{ $l.title }}</span>
+    {{- with .Get "chapter" }}<span class="cw-vcard__c">Starts at “{{ . }}” ({{ printf "%d:%02d" (div $t 60) (mod $t 60) }})</span>{{ end }}
+  </span>
+</button>

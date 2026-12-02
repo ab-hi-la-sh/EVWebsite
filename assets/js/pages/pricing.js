@@ -80,6 +80,7 @@
       if (on && focus) t.focus();
     });
     panels.forEach(function(p){ p.classList.toggle('is-active', p.getAttribute('data-vpp-panel') === key); });
+    root.classList.toggle('is-cv', key === 'customer-vault');
   }
   tabs.forEach(function(t, i){
     t.addEventListener('click', function(){ select(t.getAttribute('data-vpp-tab')); });
@@ -101,7 +102,7 @@
 
   // Deep link: /pricing/#vpp-data-vault opens that product.
   if (tabs.length){
-    var m = location.hash.match(/^#vpp-([a-z-]+)$/);
+    var m = location.hash.match(/^#(?:vpp-)?([a-z-]+)$/);
     select(m && root.querySelector('[data-vpp-panel="' + m[1] + '"]') ? m[1] : tabs[0].getAttribute('data-vpp-tab'));
   }
   root.classList.add('is-ready');

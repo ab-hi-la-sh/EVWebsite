@@ -1,0 +1,86 @@
+{{- /* Interactive delayed-grant example (illustrative). Youth Mentoring, a restricted fund.
+       Baseline: Books forecast with a $110,000 payment in January. Delayed: the payment arrives in March.
+       Month-end balances Dec..Apr. Every option is checked against the delayed row:
+         A  +$40,000 temporary loan in Feb, repaid Apr      -> Feb  8,000  (+40,000)
+         B  $18,500 of planned purchases Feb -> Apr          -> Feb -13,500 (+18,500), Apr back to 94,000
+         C  $5,700/month hire moved Jan -> Apr               -> Feb -20,600 (+11,400), Mar +17,100
+         D  $20,000 loan (repaid Apr) + $18,500 deferral     -> Feb  6,500  (+38,500)
+       Param full="true" adds the month-by-month table of every row. */ -}}
+{{- $full := eq (.Get "full") "true" -}}
+<div class="cw-delay" data-cw-delay>
+<script type="application/json" class="cw-delay__data">{
+ "months":["Dec","Jan","Feb","Mar","Apr"],
+ "books":[52000,120000,78000,36000,94000],
+ "delayed":[52000,10000,-32000,36000,94000],
+ "options":{
+  "a":{"title":"Cover the shortfall","months":[52000,10000,8000,76000,94000],
+       "changes":["+$40,000 lent into Youth Mentoring from General Operating in February","General Operating is $40,000 lower until the loan is repaid in April","No new cash: the loan moves money between funds"],
+       "perm":"Unrestricted money is not automatically available for an internal loan. Check your board policy on internal loans and who has to approve this one.",
+       "watch":"General Operating carries the loan through February and March. Check it stays above any reserve policy before relying on this response."},
+  "b":{"title":"Reschedule expenditure","months":[52000,10000,-13500,54500,94000],
+       "changes":["$18,500 of planned purchases moves from February to April","February spending falls by $18,500 and April spending rises by the same amount","Total spending is unchanged; only its timing moves"],
+       "perm":"Confirm the funding agreement allows the purchase in April, and that the program can wait for it.",
+       "watch":"February is still $13,500 short. On its own, this response does not close the gap."},
+  "c":{"title":"Delay a planned hire","months":[52000,15700,-20600,53100,111100],
+       "changes":["The hire's $5,700 monthly cost starts in April instead of January","Planned payroll falls by $5,700 in January and again in February: $11,400 by the end of February","March falls by a further $5,700; from April the cost is as planned"],
+       "perm":"Check whether the grant commits you to a staffing level or a start date for this position.",
+       "watch":"February is still $20,600 short, and the program goes three months without the role."},
+  "d":{"title":"Combine responses","months":[52000,10000,6500,74500,94000],
+       "changes":["+$20,000 lent from General Operating in February, repaid in April","$18,500 of planned purchases moves from February to April","Together +$38,500 in February, with nothing counted twice"],
+       "perm":"Both checks apply: approval for the internal loan, and the purchase timing under the funding agreement.",
+       "watch":"April carries the loan repayment and the deferred purchase, and still closes at $94,000, the same as the original forecast."}
+ }
+}</script>
+  <div class="cw-delay__base">
+    <div class="cw-delay__tl" role="img" aria-label="The $110,000 payment moves from January to March. Youth Mentoring's projected closing balance falls from $78,000 to negative $32,000 in February, then recovers to $36,000 in March.">
+      <div class="cw-delay__tlm"><span>Dec</span><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span></div>
+      <div class="cw-delay__tlt">
+        <span class="cw-delay__chip cw-delay__chip--old">$110,000 payment</span>
+        <svg class="cw-delay__arc" viewBox="0 0 500 50" preserveAspectRatio="none" aria-hidden="true"><path d="M150 44C190 4 310 4 350 44"/></svg>
+        <span class="cw-delay__chip cw-delay__chip--new">$110,000 payment</span>
+      </div>
+      <div class="cw-delay__tlr"><span class="cw-delay__rl">Books</span><span>$52,000</span><span>$120,000</span><span>$78,000</span><span>$36,000</span><span>$94,000</span></div>
+      <div class="cw-delay__tlr cw-delay__tlr--d"><span class="cw-delay__rl">Delayed</span><span>$52,000</span><span>$10,000</span><span class="is-neg">−$32,000</span><span>$36,000</span><span>$94,000</span></div>
+      <p class="cw-delay__cap">Youth Mentoring, projected closing balance by month. The payment leaves January once and arrives in March once; spending stays in its original months.</p>
+    </div>
+  </div>
+
+  <div class="cw-delay__pick" role="radiogroup" aria-label="Choose a response to the February shortfall">
+    <button type="button" role="radio" aria-checked="true" tabindex="0" data-opt="a"><span class="cw-delay__ok">Option A</span><b>Cover the shortfall</b><span>$40,000 temporary loan from an eligible unrestricted fund</span></button>
+    <button type="button" role="radio" aria-checked="false" tabindex="-1" data-opt="b"><span class="cw-delay__ok">Option B</span><b>Reschedule expenditure</b><span>Move $18,500 of planned purchases to April</span></button>
+    <button type="button" role="radio" aria-checked="false" tabindex="-1" data-opt="c"><span class="cw-delay__ok">Option C</span><b>Delay a planned hire</b><span>Start a $5,700-a-month hire in April</span></button>
+    <button type="button" role="radio" aria-checked="false" tabindex="-1" data-opt="d"><span class="cw-delay__ok">Option D</span><b>Combine responses</b><span>$20,000 loan plus $18,500 of deferred purchases</span></button>
+  </div>
+
+  <div class="cw-delay__res" aria-live="polite">
+    <div class="cw-delay__kpi">
+      <p class="cw-delay__kl">Revised February closing balance</p>
+      <p class="cw-delay__kv" data-d="feb">$8,000</p>
+      <p class="cw-delay__kd" data-d="diff">+$40,000 compared with the delay alone, which leaves February at −$32,000</p>
+      <p data-d="status"><span class="cw-st cw-st--ok">No shortfall in February</span></p>
+    </div>
+    <div class="cw-delay__bars" data-d="bars" aria-hidden="true"></div>
+    <div class="cw-delay__detail">
+      <div><p class="cw-delay__dh"><svg class="cw-i" aria-hidden="true"><use href="#cw-i-swap"/></svg>What changes</p><ul data-d="changes"><li>+$40,000 lent into Youth Mentoring from General Operating in February</li><li>General Operating is $40,000 lower until the loan is repaid in April</li><li>No new cash: the loan moves money between funds</li></ul></div>
+      <div><p class="cw-delay__dh"><svg class="cw-i" aria-hidden="true"><use href="#cw-i-lock"/></svg>Permission to check</p><p data-d="perm">Unrestricted money is not automatically available for an internal loan. Check your board policy on internal loans and who has to approve this one.</p></div>
+      <div><p class="cw-delay__dh"><svg class="cw-i" aria-hidden="true"><use href="#cw-i-calendar"/></svg>Watch the following months</p><p data-d="watch">General Operating carries the loan through February and March. Check it stays above any reserve policy before relying on this response.</p></div>
+    </div>
+  </div>
+  {{- if $full }}
+  <div class="cw-tablewrap cw-delay__table" role="region" aria-label="Every response, month by month" tabindex="0">
+    <table class="cw-grid">
+      <caption>Youth Mentoring · projected closing balance · illustrative</caption>
+      <thead><tr><th scope="col">Scenario</th><th scope="col">Dec</th><th scope="col">Jan</th><th scope="col">Feb</th><th scope="col">Mar</th><th scope="col">Apr</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Books: payment in January</th><td>$52,000</td><td>$120,000</td><td>$78,000</td><td>$36,000</td><td>$94,000</td></tr>
+        <tr class="is-focus"><th scope="row">Payment delayed to March</th><td>$52,000</td><td>$10,000</td><td class="cw-cell-short">−$32,000</td><td>$36,000</td><td>$94,000</td></tr>
+        <tr><th scope="row">A · Cover the shortfall</th><td>$52,000</td><td>$10,000</td><td>$8,000</td><td>$76,000</td><td>$94,000</td></tr>
+        <tr><th scope="row">B · Reschedule expenditure</th><td>$52,000</td><td>$10,000</td><td class="cw-cell-short">−$13,500</td><td>$54,500</td><td>$94,000</td></tr>
+        <tr><th scope="row">C · Delay a planned hire</th><td>$52,000</td><td>$15,700</td><td class="cw-cell-short">−$20,600</td><td>$53,100</td><td>$111,100</td></tr>
+        <tr><th scope="row">D · Combine responses</th><td>$52,000</td><td>$10,000</td><td>$6,500</td><td>$74,500</td><td>$94,000</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {{- end }}
+  <p class="cw-note">Illustrative example, not a customer result. Figures are month-end fund balances for one restricted fund. The responses available, and whether you may take them, depend on your recorded data, forecast coverage and permissions.</p>
+</div>

@@ -1,0 +1,394 @@
+---
+title: "How to Prevent Sensitive Data From Reaching AI: Steps and Best Practices"
+slug: "how-to-prevent-sensitive-data-from-reaching-ai"
+layout: "pii-style"
+metaTitle: "How to Prevent Sensitive Data From Reaching AI: Steps and Best Practices"
+description: "Learn how to prevent sensitive data from reaching AI, why redaction and masking fail, and how reversible tokenization keeps LLM answers accurate step by step."
+subtitle: "To prevent sensitive data from reaching AI, send models only the fields a task needs, replace the remaining sensitive values with reversible tokens before each request and block any request that can't be protected."
+date: 2026-12-02T10:30:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 20
+heroImage: "/assets/blog/img-05.png"
+heroAlt: "How to Prevent Sensitive Data From Reaching AI: Steps and Best Practices"
+excerpt: "Learn how to prevent sensitive data from reaching AI, why redaction and masking fail, and how reversible tokenization keeps LLM answers accurate step by step."
+tags: ["nopii", "ai", "pii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "Can you use AI without sending sensitive data to the provider?"
+    a: "Yes. Leave out fields a task doesn't use and tokenize the rest before each request. The provider reasons over tokens, while your application swaps real values back into each reply, so users see normal results."
+  - q: "What is reversible tokenization for LLMs?"
+    a: "It replaces each sensitive value with a consistent token before a model call and swaps the real value back into the response. Only the vault holding the mapping can reverse it, so the provider never sees the original."
+  - q: "Why doesn't redaction keep sensitive data safe in AI?"
+    a: "Redaction removes values the model may need to tell people apart, leaves nothing to restore and can trigger refusals. Many redaction filters also let requests through when they fail, so data still leaks."
+  - q: "Does blocking sensitive data slow down LLM responses?"
+    a: "The added processing is usually measured in milliseconds per round trip. Streamed replies can be restored as chunks arrive, though it pays to test speed and answer quality on your own traffic before launch."
+  - q: "Does keeping sensitive data from AI make an app compliant?"
+    a: "No single control does. It reduces what reaches third parties and simplifies erasure, while compliance also rests on your contracts, a BAA where one is required, access rules and a review of how data moves end to end."
+---
+
+<p>An HR software team builds an assistant that reads job applications, summarizes each candidate and drafts interview invitations. Testing goes well. Then someone asks what the model provider receives with every request, and the honest list is long: candidate names, phone numbers, home addresses and, now and then, a passport number pasted into a cover letter.</p>
+
+<p>That question is where most teams start looking for ways to prevent sensitive data from reaching AI. The answer has two parts. Some data never needs to leave your systems at all. The rest can travel as stand-ins that mean nothing to the provider, while your application still gets the real values back.</p>
+
+<h2>How to Prevent Sensitive Data From Reaching AI Models and LLM Providers</h2>
+
+<p><strong>To prevent sensitive data from reaching AI, send models only the fields a task needs, replace the remaining sensitive values with reversible tokens before each request and block any request that can't be protected.</strong></p>
+
+<p>Every prompt your application sends is a data transfer. After a request goes out, what it contains is governed by how that provider logs and keeps data, and by the laws where it operates. None of that shifts your own obligations under HIPAA or GDPR, or under the agreements you have with customers.</p>
+
+<p>This is why AI projects stall in review. Asked to sign off on a feature backed only by a vendor's assurances, legal and compliance teams tend to refuse, and the roadmap freezes or teams find a way around the review. Once providers only ever see tokens that point to nothing, the approval case depends on controls you own.</p>
+
+<p>Three moves keep data from reaching AI, and they work best in this order:</p>
+
+<ol>
+
+  <li><strong>Send less:</strong> leave out every field the model doesn't use, so there is less to protect in the first place.</li>
+
+  <li><strong>Replace values with tokens:</strong> swap the sensitive values that remain for consistent stand-ins before the request leaves, then restore the real values in the reply.</li>
+
+  <li><strong>Block when protection fails:</strong> if tokenization can't run, stop the request so nothing goes out unprotected.</li>
+
+</ol>
+
+<p>Each move gets its own section below, from deciding what counts as sensitive to running protection in production. Stakes differ from one sector to the next, and Enigma's page on <a class="bl-link" href="/solutions/industries/">AI data security across industries</a> breaks down how healthcare, finance, legal and other fields are affected.</p>
+
+<h2>Which Sensitive Data Should Never Reach an AI Model in Plain Form</h2>
+
+<p><strong>Personal identifiers, payment and bank details, government and regional ID numbers and secrets such as API keys should never reach an AI model in plain form. Text about health or finances can be sensitive even without a name.</strong></p>
+
+<p>One test sorts most fields: would the task still work if the model saw a consistent stand-in where the real value used to be? An assistant drafting an interview invitation needs to know there is one candidate with one email address. It never needs the address itself.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Data group</th><th>Examples</th><th>What the model needs in its place</th></tr></thead>
+    <tbody>
+      <tr><td>Everyday identifiers</td><td>Dates, street addresses, person names, email addresses and phone numbers</td><td>Consistent reference for each person and contact detail</td></tr>
+      <tr><td>Payment and account data</td><td>Crypto wallet addresses, IBAN, credit and debit cards and bank account numbers</td><td>Proof that an account exists, without the digits</td></tr>
+      <tr><td>US identifiers</td><td>Tax IDs such as EIN, ITIN and TIN, Medicare Beneficiary Identifiers, Social Security numbers, plus passport and driver's license numbers</td><td>Neutral label such as ID number</td></tr>
+      <tr><td>Identifiers from other markets</td><td>NHS and National Insurance numbers in the UK, PAN, Aadhaar and voter ID in India, Spain NIF, DNI and NIE, Italy fiscal code, Poland PESEL, Finland personal identity code, Australia TFN and ABN, Singapore NRIC and FIN</td><td>Stable token that keeps each ID distinct</td></tr>
+      <tr><td>Technical identifiers</td><td>IP addresses and URLs</td><td>Placeholder that keeps the structure readable</td></tr>
+      <tr><td>Secrets and credentials</td><td>Private keys, auth tokens, database connection strings, code-platform and payment tokens, model API keys and cloud provider keys</td><td>Nothing, since no task needs a live credential</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Regional ID types are often optional in detection tools, several are still in beta, and a few, such as TFN and NRIC numbers, are only picked up when their label appears right before them. Check which ones your customers actually send.</p>
+
+<p>The hardest category has no identifier in it. A cover letter that mentions a medical condition, or a note about someone's debt, carries sensitive meaning even with every name removed. Detection can't catch meaning, so sending fewer fields matters as much as anything else. The full range of <a class="bl-link" href="/blog/what-is-pii/">types of personally identifiable information</a> also includes combinations of ordinary fields that point to one person.</p>
+
+<h2>The 5 Most Common Ways Sensitive Data Leaks Into AI Model Requests</h2>
+
+<p><strong>Sensitive data most often leaks into AI through raw records in model requests, context the application adds on its own, secrets pasted into customer text, documents sent for embeddings and filters that fail without anyone noticing.</strong></p>
+
+<p>None of these needs a hacker. Each one is a feature behaving as designed, which is exactly why they go unnoticed.</p>
+
+<h3>1. Raw Records Sent Straight to the Provider</h3>
+
+<p>The simplest leak is the most common. A feature passes a full application, ticket or claim to the model, and customer data accumulates in the provider's logs with every call. A recruiting assistant asked for a two-line summary might receive the candidate's home address, phone number and date of birth along with the work history it actually uses. Nobody decided to share those extra fields. They went along because the code sent the whole record, and they will keep going along with every request until someone narrows it.</p>
+
+<h3>2. Context the Application Adds on Its Own</h3>
+
+<p>Much of what reaches a model was never typed by a user. Applications quietly add:</p>
+
+<ul>
+
+  <li>System prompts built from account or profile data</li>
+
+  <li>Values the model hands to a tool, like an email used for a lookup</li>
+
+  <li>Tool results, which often return whole records when one field was needed</li>
+
+  <li>Earlier turns of the conversation, resent with each new message</li>
+
+</ul>
+
+<p>Because this context is assembled in code, it rarely shows up in a product review. A system prompt that includes a customer's account details travels again on every turn of the session.</p>
+
+<h3>3. Secrets Hidden Inside Customer Text</h3>
+
+<p>Customers paste error logs and configuration snippets into support chats, often without noticing what they contain. A single line like this one, with an invented password, is enough to expose a whole database:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">ERROR could not connect: postgres://admin:Winter2026!@db.internal:5432/candidates</code></pre>
+</div>
+
+<p>Credentials like these unlock far more than one person's details, so detection has to look for secrets as well as personal data.</p>
+
+<h3>4. Documents Sent for Embeddings</h3>
+
+<p>Retrieval features move documents through several stages before a model ever answers a question:</p>
+
+<ol>
+
+  <li>Documents are split into chunks of text.</li>
+
+  <li>Each chunk goes to an embedding API.</li>
+
+  <li>Vectors and text are stored in a vector database.</li>
+
+  <li>Matching chunks are pulled back into later requests.</li>
+
+</ol>
+
+<p>By the end of that path, the vector database holds its own copy of customer data, outside the systems where you normally govern it, and the same chunks reach the model again at query time.</p>
+
+<h3>5. Filters That Fail Without Warning</h3>
+
+<p>Homegrown filters usually run on a best-effort basis. The difference shows up only when something breaks:</p>
+
+<ul>
+
+  <li><strong>Best effort:</strong> when the filter times out or errors, the untouched request still goes out, and the gap appears on calls no one reviews.</li>
+
+  <li><strong>Blocked by default:</strong> the failing request never leaves your systems, and engineers get a visible error to chase down.</li>
+
+</ul>
+
+<p>Strong <a class="bl-link" href="/blog/pii-protection-for-llm/">PII protection in LLM apps</a> closes all five of these routes at the point where a request leaves for the provider.</p>
+
+<h2>Why Redaction and Masking Fail to Keep Sensitive Data Safe in AI</h2>
+
+<p><strong>Redaction and masking protect data by removing it, which destroys the context a model needs to reason. Placeholders merge different people into one, nothing can be restored in the reply and scrubbed prompts often get refused.</strong></p>
+
+<p>Redaction replaces a sensitive value with a fixed placeholder such as [REDACTED] or [NAME]. Masking hides part of a value, such as a card number reduced to its final four digits. Both keep the raw value away from the provider, and both also remove information the model was using to reason.</p>
+
+<p>Here is what that looks like on a simple account request:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Original: Please update the account for Priya Nair (SSN: 123-45-6789) and email the confirmation to Priya.
+Redacted: Please update the account for [REDACTED] (SSN: [REDACTED]) and email the confirmation to [REDACTED].</code></pre>
+</div>
+
+<p>The model can no longer tell that the person at the start of the request is the person at the end. A label like SSN sitting next to a blank also makes models more likely to decline the request outright. The four gaps line up against what reversible tokenization does:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Redaction and masking</th><th>Reversible tokenization</th></tr></thead>
+    <tbody>
+      <tr><td>Placeholders destroy entity relationships</td><td>Deterministic tokens preserve them</td></tr>
+      <tr><td>Placeholder redaction leaves nothing to restore</td><td>Tokens are restored, so the application gets real data back</td></tr>
+      <tr><td>Models often refuse scrubbed prompts</td><td>Context neutralization prevents refusals</td></tr>
+      <tr><td>Best effort on failure</td><td>Requests are blocked by default when tokenization fails</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Inline masking still has a place. Many DLP suites and AI gateways include it as one feature among many, and it can be enough for traffic where the model never needs to tell people apart. For features that send customer records to a model and expect useful answers back, the difference between masking and tokenization decides whether the AI still works. Basic <a class="bl-link" href="/blog/pii-masking-for-llm/">masking data in LLM requests</a> copes with brief prompts about a single person and falls apart once several people appear in one thread.</p>
+
+<h2>How Reversible Tokenization Keeps Sensitive Data From Reaching AI Models</h2>
+
+<p><strong>Reversible tokenization replaces each sensitive value with a consistent token before any request goes out and puts the real value back into the reply afterward. The provider sees only tokens, and the model can still tell people and accounts apart.</strong></p>
+
+<p>Reversible means the change can be undone, but only by the vault that holds the mapping. To the provider, a token is meaningless. To your application, it is a pointer back to the real value.</p>
+
+<p>Here is the recruiting request from earlier, before and after:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Before: Draft an interview invite for Arjun Mehta at arjun.mehta@example.com, and copy his referrer Lena Brooks.
+After:  Draft an interview invite for [NAME: Qk3Vm8t] at [EMAIL: Zr6Np1w], and copy his referrer [NAME: Hs9Lb4d].</code></pre>
+</div>
+
+<p>The model writes the invitation using the tokens, keeping Arjun and Lena separate. Four details make the approach dependable:</p>
+
+<ul>
+
+  <li><strong>Deterministic tokens:</strong> identical values map to identical tokens, so Arjun keeps one identity whether he appears in the opening message or the twelfth.</li>
+
+  <li><strong>Round-trip detokenization:</strong> tokens in the reply are swapped back for real values before your application receives it, so the recruiter reads a finished invitation.</li>
+
+  <li><strong>Context phrase neutralization:</strong> labels that invite refusals are replaced with neutral wording, with social security number turning into ID number, credit card number into account number, date of birth into date and passport number into document number.</li>
+
+  <li><strong>Safe direction on errors:</strong> a failed restore leaves the token showing in the reply, which looks odd but exposes nothing.</li>
+
+</ul>
+
+<p>Because references stay stable, multi-turn conversations stay coherent and multi-step reasoning stays intact, so protecting the data doesn't cost the feature its usefulness. For more on the mechanics, the primer on <a class="bl-link" href="/blog/what-is-tokenization/">how tokenization works</a> explains how vault-issued aliases map back to real values.</p>
+
+<h2>Steps to Prevent Sensitive Data From Reaching AI in LLM Applications</h2>
+
+<p><strong>To prevent sensitive data from reaching AI, map every route to a model, decide what each model needs, cut unused fields, put a tokenizing layer in front of every provider, enable the right entity types, test and monitor.</strong></p>
+
+<p>These seven steps work for a single feature or a whole product.</p>
+
+<h3>Step 1: Map Every Route That Sends Data to a Model</h3>
+
+<p>Start with an inventory, because any route you miss stays exposed. Teams often find more model calls than they expected once they look across services, scheduled jobs and fallback logic. List:</p>
+
+<ul>
+
+  <li>Each application and model provider in use, including fallback providers</li>
+
+  <li>Frameworks and endpoints that make model calls</li>
+
+  <li>Tools the model can call and retrieval steps that add context</li>
+
+  <li>Places where requests and responses get logged or traced</li>
+
+</ul>
+
+<h3>Step 2: Decide What Each Model Actually Needs to See</h3>
+
+<p>Go feature by feature and check if the real value matters to the output, or whether a stable stand-in with a label would do. A few examples from the recruiting assistant:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Feature</th><th>Real value required?</th><th>What to send</th></tr></thead>
+    <tbody>
+      <tr><td>Candidate summary</td><td>No, it needs experience and skills</td><td>Work history and skills, with the name tokenized</td></tr>
+      <tr><td>Interview invitation</td><td>No, it needs a consistent reference</td><td>Tokens for the name, email address and phone number</td></tr>
+      <tr><td>Sorting applicants by ID number</td><td>Yes, the digits themselves matter</td><td>Nothing, since this task belongs in your own code</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Most features land in the first two rows. The third kind is rare, and it is usually a sign that the task doesn't need a model at all.</p>
+
+<h3>Step 3: Remove Fields the Task Doesn't Use</h3>
+
+<p>Narrow retrieval queries and trim the records your code adds to each request. In the recruiting example, a summary request that once carried the full candidate profile can carry role history, skills and location at city level, and still produce the same summary. Attachments such as IDs and statements are better kept in protected storage, passing along only the extracted text a task depends on. A protection layer later in the chain is never a reason to send whole records, since it can only protect what it recognizes.</p>
+
+<h3>Step 4: Put a Tokenizing Layer in Front of Every Provider</h3>
+
+<p>A reverse proxy that tokenizes requests and restores responses gives every model call the same protection, whichever provider it goes to. Applications usually connect by changing the base URL in their SDK, so existing features keep working without a rewrite:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">from openai import OpenAI
+
+client = OpenAI(base_url="https://your-proxy.example.com/v1")</code></pre>
+</div>
+
+<p>One layer for all providers also means one place to set rules, review detections and prove what was protected.</p>
+
+<h3>Step 5: Turn On the Entity Types Your Data Contains</h3>
+
+<p>Default entity types cover everyday identifiers. Regional types often need switching on, based on where your users are:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Where your users are</th><th>Identifiers to enable</th></tr></thead>
+    <tbody>
+      <tr><td>United States</td><td>Social Security, passport, driver's license and bank account numbers, Medicare Beneficiary Identifiers, tax IDs</td></tr>
+      <tr><td>India</td><td>Aadhaar, PAN and voter ID</td></tr>
+      <tr><td>United Kingdom</td><td>NHS and National Insurance numbers</td></tr>
+      <tr><td>Spain, Italy, Poland and Finland</td><td>National ID and tax codes for each country</td></tr>
+      <tr><td>Australia and Singapore</td><td>TFN, ABN and Medicare numbers, plus NRIC and FIN</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Internal identifiers, such as employee or matter numbers, can usually be added as custom terms.</p>
+
+<h3>Step 6: Test With Representative Records</h3>
+
+<p>Run realistic samples through before launch, using the formats your customers actually send. Then check, in order:</p>
+
+<ol>
+
+  <li>Which values are recognized and which are missed</li>
+
+  <li>Which ordinary words or numbers are detected by mistake</li>
+
+  <li>Whether streaming replies, JSON output and tool calls still work</li>
+
+  <li>How the text leaving your backend compares with what reaches the provider</li>
+
+</ol>
+
+<h3>Step 7: Launch, Monitor and Close Any Bypass</h3>
+
+<p>Route every production call through the protected path and block or govern anything that tries to skip it, including fallback providers and scripts that call a model directly. After launch, compare detection counts per entity type against what you expect, because a category that never shows up usually means a format is slipping through. Benchmark latency and answer quality on real traffic, and repeat the inventory from step 1 whenever a team adds a new provider, tool or feature.</p>
+
+<h2>Best Practices for Preventing Sensitive Data Leakage to AI Models</h2>
+
+<p><strong>Good practice means protecting all parts of a request, stopping on failure, keeping PII out of logs and traces, limiting who can reveal real values, planning erasure and rechecking coverage after every change to your AI features.</strong></p>
+
+<p>The steps above get protection running. These practices keep it working as features grow:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Practice</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>Cover streaming, tool calls and embeddings</td><td>Data in these parts of a request is the easiest to miss</td></tr>
+      <tr><td>Keep blocking as the default</td><td>Failed checks should stop the request, never wave it through</td></tr>
+      <tr><td>Keep observability free of PII</td><td>Traces and logs usually reach more people than production data</td></tr>
+      <tr><td>Decide where plaintext stops</td><td>Tokenizing can be allowed widely, while revealing needs limits</td></tr>
+      <tr><td>Plan erasure before you need it</td><td>Purging tokens in your own vault beats chasing provider retention</td></tr>
+      <tr><td>Recheck after every change</td><td>New providers and features open new routes</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Reveal rules deserve the most thought. Real values should come back only to the end user who created a token, or inside a session no other user shares. Anyone else should need a grant that expires and records why it was issued, for instance a support ticket number, and reveals should be refused if the service that checks these rules is down. Audit records can then hold each token with a masked form of the value, so you keep evidence without building another store of plaintext. Reveal control often settles the question when a team sets <a class="bl-link" href="/blog/data-redaction-for-ai/">data redaction for AI</a> against tokenization.</p>
+
+<h2>Step-by-Step: How to Block Sensitive Data Going to LLMs With Enigma Vault NoPII</h2>
+
+<p>Your feature might call one model today and another next quarter. It doesn't matter which model vendor or SDK your team settles on. NoPII acts as the reverse proxy in front of it, and Enigma Vault serves as the underlying infrastructure behind each token. Teams put the steps above into practice with <a class="bl-link" href="/nopii/">NoPII</a> in this order.</p>
+
+<ol>
+
+  <li><strong>Create a free account:</strong> you get one million protected tokens a month on the free tier, and no credit card is needed.</li>
+
+  <li><strong>Connect your provider:</strong> use the provider key you already have. NoPII keeps a hash of the keys it issues and never keeps a copy of yours.</li>
+
+  <li><strong>Change the base URL:</strong> a two-line code change points your SDK at https://api.nopii.co.</li>
+
+  <li><strong>Set PII settings per workspace:</strong> choose entity types, switch on regional types, add custom terms and adjust detection sensitivity.</li>
+
+  <li><strong>Check detection before launch:</strong> use the detection preview and the live chat playground with sample records.</li>
+
+  <li><strong>Send production traffic:</strong> requests can go to any of nine providers, such as Anthropic, Google Gemini and OpenAI. Scanning covers the message content and system prompt, plus whatever enters and leaves each tool call, and 14 secret pattern families are checked in the same pass. Streamed replies are restored in flight, and the OpenAI Responses API, Anthropic Messages and embeddings for supported providers are covered.</li>
+
+  <li><strong>Watch the results:</strong> the dashboard and usage dashboard track activity, the audit log keeps masked values with no plaintext, and Langfuse traces record tokenized content only.</li>
+
+  <li><strong>Control reveals and erasure:</strong> reveal grants carry a recorded reason, and token purge removes the tokens for a list of values when an erasure request arrives.</li>
+
+</ol>
+
+<p>If tokenization ever fails, the request is blocked. That behavior is built into the design and can't be switched off. Deployment can be fully managed, or the proxy and vault can run inside your own environment. Everything rests on Enigma Vault, which holds PCI DSS Level 1 and SOC 2 Type II, and a BAA is available.</p>
+
+<p>The <a class="bl-link" href="/nopii/demo/">NoPII live demo</a> shows a sample request being tokenized and restored.</p>
+
+<p>Teams ready to move real traffic can <a class="bl-link" href="https://app.nopii.co">start free on NoPII</a> in a few minutes.</p>
+
+<h2>When Not to Use an LLM Privacy Proxy for Sensitive Data Protection</h2>
+
+<p><strong>Skip or supplement an LLM privacy proxy when a task has no personal data, needs the literal value, matches names loosely or involves images and audio. Public chatbots and tools that can't route traffic need other controls too.</strong></p>
+
+<p>Even a well-built proxy has edges. Some tasks fit it poorly:</p>
+
+<ul>
+
+  <li>Pure code, math or public-data tasks with no personal data, where the proxy only adds an extra hop</li>
+
+  <li>Loose or semantic name matching, because two similar names become two unrelated tokens</li>
+
+  <li>Work that needs the literal value, such as sorting Social Security numbers numerically</li>
+
+</ul>
+
+<p>Other traffic sits outside its reach entirely:</p>
+
+<ul>
+
+  <li>Images and audio recordings that contain personal details, since a text-only proxy never reads them</li>
+
+  <li>Employees pasting records into consumer chatbot sites, where endpoint data-loss prevention fits</li>
+
+  <li>Closed tools and browser extensions that can't send their traffic through the proxy</li>
+
+  <li>Batch jobs and newer provider endpoints that haven't been tested with the proxy</li>
+
+  <li>Names in Chinese, Thai, Korean or Japanese scripts, which detection can't yet handle reliably</li>
+
+</ul>
+
+<p>Browser code is one more gap. Any script on the page sits where users type and can read the text long before a server-side layer gets involved. Knowing these limits early lets you pair the proxy with the right controls.</p>
+
+<h2>How Enigma AI Vault Extends Sensitive Data Protection to AI Agents</h2>
+
+<p>When an LLM feature grows into an agent, the data question widens. Agents retrieve records, hold cards and files, call tools and take actions over many steps, and sensitive data can spread into agent memory, vector stores, caches and connected vendors along the way.</p>
+
+<p>For teams heading in that direction, <a class="bl-link" href="/ai-vault/">Enigma AI Vault</a> is the next place to look. It brings together The Vault, NoPII and Triplets, giving teams control over what agents see, hold, spend and claim while the existing agent stack stays as it is. NoPII remains the layer that keeps PII and secrets out of model requests, while release decisions for real values are made outside the model.</p>

@@ -1,0 +1,511 @@
+---
+title: "DLP for LLM vs LLM Privacy Proxy: How They Differ and When to Use Each"
+slug: "dlp-for-llm-vs-llm-privacy-proxy"
+layout: "pii-style"
+metaTitle: "DLP for LLM vs LLM Privacy Proxy: Which One Protects PII Better"
+description: "Compare DLP for LLMs with an LLM privacy proxy. See where each sits, what happens to PII on a match, how model answers hold up and when a team needs one, the other or both."
+subtitle: "DLP for LLM is a security control that inspects prompts and model responses to block or redact sensitive data under company policy, whereas an LLM privacy proxy sits in front of the model provider and swaps PII for tokens it restores in every reply."
+date: 2026-12-03T06:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 28
+heroImage: "/assets/blog/img-07.png"
+heroAlt: "DLP for LLM vs LLM Privacy Proxy: How They Differ and When to Use Each"
+excerpt: "Compare DLP for LLMs with an LLM privacy proxy. See where each sits, what happens to PII on a match, how model answers hold up and when a team needs one, the other or both."
+tags: ["nopii", "ai", "pii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "Is an LLM privacy proxy a type of DLP?"
+    a: "Not exactly. Both keep PII away from places it shouldn't go, but DLP enforces policy by blocking or redacting data, whereas an LLM privacy proxy tokenizes PII in application calls to a model and restores it in the reply."
+  - q: "Can DLP tools protect PII in LLM API calls?"
+    a: "Gateway-based DLP can inspect API calls and block or mask matches, while endpoint and network DLP often never see requests sent from backend servers. Either way, the model loses data it needs, so the answers suffer."
+  - q: "Does an LLM privacy proxy cover employees using consumer chatbots?"
+    a: "No. A privacy proxy protects only application requests routed through it. Employees pasting records into consumer chatbot websites need endpoint DLP, backed by a clear policy on which data never goes into public chatbots."
+  - q: "Do businesses need both DLP and an LLM privacy proxy?"
+    a: "Most do. DLP covers what staff send through chatbots, email and uploads, while an LLM privacy proxy covers the LLM features a business builds. Each one sees requests the other can't, so together they close both routes."
+  - q: "Which is better for protecting PII sent to OpenAI or Anthropic?"
+    a: "For application calls, an LLM privacy proxy fits better, because the provider receives tokens while answers still come back with real values. DLP suits staff who use those providers' consumer chatbot websites directly."
+---
+
+<p><strong>DLP for LLM is a security control that inspects prompts and model responses to block or redact sensitive data under company policy, whereas an LLM privacy proxy sits in front of the model provider and swaps PII for tokens it restores in every reply.</strong></p>
+
+<p>DLP for LLM catches sensitive data before it leaves the business, blocking it and keeping an audit record, whether it shows up in prompts and model responses or in other channels. An LLM privacy proxy works inline on the requests an application sends to a model. It tokenizes PII before the provider sees it and usually restores the real values when the reply comes back.</p>
+
+<h2>What Is DLP for LLMs and How Does It Protect Data Sent to Models</h2>
+
+<p><strong>DLP for LLMs applies data loss prevention rules to model use. It detects sensitive values with pattern rules and classifiers, then blocks or redacts them according to policy, either on employee devices or at a gateway placed in front of model APIs.</strong></p>
+
+<p>Data loss prevention began as a way to stop sensitive files leaving a company through email attachments and removable drives. When employees started pasting customer records into chatbots, DLP vendors extended the same idea to LLMs. The goal stayed the same: catch regulated or confidential data before it crosses a boundary the business doesn't control.</p>
+
+<p>Where DLP runs shapes what it can see:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Deployment point</th><th>What it inspects</th><th>Typical response</th></tr></thead>
+    <tbody>
+      <tr><td>Endpoint agent</td><td>Pastes, uploads and typed text in browsers and desktop apps on managed devices</td><td>Stops the paste or shows a warning</td></tr>
+      <tr><td>Browser extension</td><td>Text entered into chatbot websites inside the browser</td><td>Warns the user or prevents submission</td></tr>
+      <tr><td>Network or cloud security service</td><td>Web sessions leaving the corporate network, usually after TLS inspection</td><td>Blocks the session or raises an alert</td></tr>
+      <tr><td>AI gateway guardrail</td><td>API requests sent from applications to model providers</td><td>Rejects the request or masks matched values</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Detection relies on a mix of methods. Pattern rules catch structured values such as Social Security and card numbers. Exact data matching compares text against a list of real customer records, and document fingerprinting recognizes pieces of known files such as a pricing sheet. Newer products add machine learning classifiers that judge whether a passage is sensitive by its meaning.</p>
+
+<p>Detection quality is where many DLP programs struggle with LLM use. Prompts are short, informal and full of numbers, so a rule written for card numbers can fire on an order ID while a name typed in lowercase slips past. Classifiers that read meaning help with that gap, and some gateway products now inspect model responses on the way back as well as requests on the way out.</p>
+
+<p>Policies tie these detections to people and context. A finance analyst might be allowed to move account numbers between internal systems, while no one is allowed to paste them into a consumer chatbot. Which values a policy should protect depends on <a class="bl-link" href="/blog/what-is-pii/">what counts as PII</a> for the business and its regulators.</p>
+
+<p>Most teams roll out new DLP rules in monitor mode first, review the alerts and only then switch to enforcement, because a rule that misfires on every invoice number teaches people to ignore it. DLP measures success by what it stops. That design goal works well for people and files, and it shapes everything that follows in this comparison.</p>
+
+<h2>What Is an LLM Privacy Proxy and How It Protects PII in LLM Calls</h2>
+
+<p><strong>An LLM privacy proxy is a service that sits between an application and its model provider. It detects PII in each request and swaps it for tokens before forwarding, then puts the real values back in the reply before the application sees it.</strong></p>
+
+<p>A privacy proxy doesn't decide whether a request may leave. It decides what the provider receives. Every call follows the same five steps:</p>
+
+<ol>
+
+  <li><strong>Intercept:</strong> The application sends its usual request to the proxy address in place of the provider's address.</li>
+
+  <li><strong>Detect:</strong> The proxy scans the request for names, contact details, account numbers, government IDs and secrets.</li>
+
+  <li><strong>Tokenize:</strong> Each detected value becomes a token, and the mapping is stored in a secure vault.</li>
+
+  <li><strong>Forward:</strong> Only the tokenized request travels on to the model provider.</li>
+
+  <li><strong>Detokenize:</strong> When the response returns, tokens are replaced with the original values before the application receives it.</li>
+
+</ol>
+
+<p>Here is a support message before and after tokenization:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Before: Hi, this is Priya Nair. My refund for order 48213 went to the wrong card. Please email me at priya.nair@example.com.
+After:  Hi, this is [NAME: Hq5Tz8w]. My refund for order 48213 went to the wrong card. Please email me at [EMAIL: Vn2Kc7r].</code></pre>
+</div>
+
+<p>The model still understands that one customer has a refund problem and wants an email reply. It writes a full answer using the tokens, and the user reads that answer with Priya's real name and address restored. Because the swap is reversible, this approach is often called <a class="bl-link" href="/blog/what-is-tokenization/">reversible tokenization</a>.</p>
+
+<p>Setup usually means changing the base URL in the provider SDK so requests go to the proxy first. The application code and the choice of model stay as they are.</p>
+
+<p>Because the proxy sits on the application path, it also works with frameworks that accept a custom base URL, such as the Vercel AI SDK, LangChain, LiteLLM and LlamaIndex, and one proxy can front several providers at once. Detection usually reaches past personal identifiers to secrets as well. API keys and database connection strings turn up in support chats and debugging sessions more often than most teams expect, and a privacy proxy tokenizes them in the same pass.</p>
+
+<h2>What Is the Difference Between DLP for LLM and an LLM Privacy Proxy</h2>
+
+<p><strong>DLP for LLM enforces policy by stopping or scrubbing sensitive data, whereas an LLM privacy proxy lets the request go ahead with PII swapped for tokens. DLP watches people and data flows broadly, while the proxy guards application calls to models.</strong></p>
+
+<p>The two controls differ on almost every point that matters to an LLM feature:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Point of difference</th><th>DLP for LLM</th><th>LLM privacy proxy</th></tr></thead>
+    <tbody>
+      <tr><td>Core job</td><td>Stop sensitive data from leaving when policy forbids it</td><td>Let applications use LLMs on PII without the provider receiving it</td></tr>
+      <tr><td>Who it monitors</td><td>Employees on managed devices, plus applications when deployed at a gateway</td><td>Applications that route their model calls through it</td></tr>
+      <tr><td>Where it sits</td><td>Device, browser, network edge or gateway</td><td>Between the application backend and the model API</td></tr>
+      <tr><td>How it finds sensitive data</td><td>Pattern rules, exact data matching, fingerprints and classifiers</td><td>Entity detection for PII and secrets, with checksum validation where formats allow</td></tr>
+      <tr><td>Response to detected PII</td><td>Block, warn, alert or redact</td><td>Swap every detected value for a deterministic token</td></tr>
+      <tr><td>What the provider receives</td><td>Nothing when blocked, or text with placeholders</td><td>Tokenized text that references nothing outside the vault</td></tr>
+      <tr><td>Quality of the model's answer</td><td>Missing when blocked and weaker when redacted</td><td>Complete, since the model reasons over consistent tokens</td></tr>
+      <tr><td>Consistency across turns</td><td>Each message judged on its own</td><td>Same person keeps the same token across turns</td></tr>
+      <tr><td>Real values in replies</td><td>Redacted values gone for good</td><td>Tokens restored before the application sees the reply</td></tr>
+      <tr><td>Behavior when detection fails</td><td>Best effort in many tools</td><td>Designed to block the request</td></tr>
+      <tr><td>Parts of the request covered</td><td>Often the user message, varying by product</td><td>Messages, system prompts, tool calls, streamed replies and embeddings</td></tr>
+      <tr><td>Owner and setup</td><td>Security team, with agents and policies per channel</td><td>Engineering team, with a base URL change</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Core Comparison of DLP for LLM and an LLM Privacy Proxy</h3>
+
+<p>The table shows the details. Underneath them, the two controls split on a handful of points that decide which one fits a given job:</p>
+
+<ul>
+
+  <li><strong>Primary goal:</strong> DLP for LLM exists to enforce policy, so it watches for violations and blocks, redacts or alerts before sensitive data leaves. An LLM privacy proxy exists to let an LLM feature use PII safely, so it changes what the provider receives and lets the request finish.</li>
+
+  <li><strong>How sensitive data is handled:</strong> DLP reacts to a match with a block, a warning, a log entry or a placeholder. A privacy proxy transforms every match into a deterministic token on the way out and restores it on the way back, so the feature keeps running without a hard stop.</li>
+
+  <li><strong>Where each one lives:</strong> DLP usually extends controls a company already owns, such as endpoint agents, browser extensions, CASB and network inspection, or a guardrail inside an AI gateway. A privacy proxy sits inline between the application and the model API, set up by pointing the SDK's base URL at it.</li>
+
+  <li><strong>Strengths and trade-offs:</strong> DLP brings mature governance, compliance reporting and one policy across email, chat, cloud apps and chatbots, although it interrupts people and features and sees little of server-side API calls. A privacy proxy keeps answers accurate and restores real values, while it adds a step to each request and covers only the calls routed through it.</li>
+
+  <li><strong>Best fit:</strong> DLP suits governing what employees send through browsers and everyday channels, whereas a privacy proxy suits production LLM features that need real customer data to give useful answers.</li>
+
+</ul>
+
+<p>Ownership follows from where each control lives. DLP sits with security teams and is tuned through policy, while a privacy proxy lives in the application stack and is set up by engineers. That split matters later, when the two controls have to run side by side.</p>
+
+<h2>How DLP and an LLM Privacy Proxy Handle Sensitive Data Differently</h2>
+
+<p><strong>DLP blocks or scrubs a request that matches policy, while an LLM privacy proxy tokenizes it and keeps it moving. The gap shows up in model answers, long conversations, restored replies, failure handling and the records each control keeps.</strong></p>
+
+<p>Take the support message from earlier and run it through three setups:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Setup</th><th>What the model receives</th><th>What the user sees</th></tr></thead>
+    <tbody>
+      <tr><td>DLP set to block</td><td>Nothing, since the request never leaves</td><td>An error or a canned refusal message</td></tr>
+      <tr><td>DLP set to redact</td><td>Hi, this is [REDACTED]. My refund for order 48213 went to the wrong card. Please email me at [REDACTED].</td><td>A reply addressed to no one, with no email to confirm</td></tr>
+      <tr><td>LLM privacy proxy</td><td>Hi, this is [NAME: Hq5Tz8w]. My refund for order 48213 went to the wrong card. Please email me at [EMAIL: Vn2Kc7r].</td><td>A reply that greets Priya by name and confirms her email</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Placement and What Each One Sees</h3>
+
+<p>Endpoint and browser DLP see what an employee types into a chatbot website on a company laptop. They don't see API calls that an application's backend makes from a cloud server, because those calls never pass through the employee's device. Network DLP has a similar gap when servers call model providers directly from the cloud.</p>
+
+<p>Gateway DLP and a privacy proxy both sit on the application path, though they don't always look at the same things. A privacy proxy built for LLMs inspects every part of the request:</p>
+
+<ul>
+
+  <li>User messages, along with the conversation history an application sends again on every call</li>
+
+  <li>System prompt content, often filled with customer records</li>
+
+  <li>Arguments a model passes to tools and the results those tools return</li>
+
+  <li>Streamed replies coming back from the provider</li>
+
+  <li>Documents sent to embeddings endpoints</li>
+
+</ul>
+
+<h3>How Each Responds to Detected PII</h3>
+
+<p>DLP has several possible responses, set by policy:</p>
+
+<ul>
+
+  <li>Blocking stops the request outright</li>
+
+  <li>Warning coaches the user and lets them continue</li>
+
+  <li>Alerting lets the request through and notifies the security team</li>
+
+  <li>Redacting replaces each matched value with a fixed placeholder</li>
+
+</ul>
+
+<p>A privacy proxy has one response, and it applies it every time. The value becomes a token and the request continues, with no user prompted and no security ticket opened.</p>
+
+<h3>Effect on Model Answers and Multi-Turn Conversations</h3>
+
+<p>Redaction collapses people into the same placeholder. When a ticket mentions both a customer and her account manager, the model sees two blanks and can't tell who asked for what. That gets worse in chat features, where the application resends the whole thread with every new message.</p>
+
+<p>Deterministic tokens keep each person distinct and consistent. The customer has one token on the first turn and the same token on the tenth, so the model's reasoning holds together. A well-built proxy also neutralizes labels that make models nervous. A phrase such as social security number beside a value becomes ID number, which prevents the refusals that scrubbed requests often trigger. This is where basic <a class="bl-link" href="/blog/pii-masking-for-llm/">PII masking for LLMs</a> and tokenization part ways.</p>
+
+<h3>Reversibility and Restored Replies</h3>
+
+<p>A redacted value is gone, so a reply drafted for [REDACTED] needs someone to fill in the name by hand. Tokens work differently. They carry no meaning outside the vault, yet the proxy can swap them back on the way in:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Model writes:      Hi [NAME: Hq5Tz8w], your refund is on its way. We will confirm at [EMAIL: Vn2Kc7r].
+Application gets:  Hi Priya Nair, your refund is on its way. We will confirm at priya.nair@example.com.</code></pre>
+</div>
+
+<p>Streamed replies are restored as they arrive, so users still watch the answer form in real time, and tool call arguments come back with real values so the application's own functions can act on them.</p>
+
+<h3>Failure Behavior</h3>
+
+<p>Every detection layer eventually hits an error. What happens next matters more than how often it happens:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Situation</th><th>Best-effort filter</th><th>Fail-closed privacy proxy</th></tr></thead>
+    <tbody>
+      <tr><td>Detection errors partway through a request</td><td>Request may go out unprotected</td><td>Request is blocked before it leaves</td></tr>
+      <tr><td>Restoring tokens fails on the reply</td><td>No restore step exists</td><td>Token stays in the reply and the original value is never exposed</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>An outage in a fail-closed design costs one answer and leaks nothing.</p>
+
+<h3>Logs and Audit Records</h3>
+
+<p>What ends up on record differs sharply between the two:</p>
+
+<ul>
+
+  <li>DLP incident records exist so security can investigate violations, and depending on settings they can hold the matched content itself</li>
+
+  <li>Privacy proxy traces carry tokens, so engineers can debug a conversation without reading a customer's details</li>
+
+  <li>Proxy audit logs store each token next to a masked form of the value</li>
+
+  <li>Deletion requests resolve by purging tokens from the vault, which leaves every tokenized copy pointing at nothing</li>
+
+</ul>
+
+<h2>Why DLP Breaks LLM Features When Applications Send PII to Providers</h2>
+
+<p><strong>DLP breaks LLM features because it was built to stop data, while LLM features need data to work. Blocked requests return no answer, and redacted ones lose track of who is who, give the application nothing to restore and push models toward refusals.</strong></p>
+
+<p>DLP suites and AI gateways are useful for the jobs they were designed for, and inline masking is a reasonable feature inside them. The trouble starts when a business relies on that masking to protect an LLM feature that has to reason about real customers. Five problems tend to appear together:</p>
+
+<ol>
+
+  <li><strong>Entity relationships disappear:</strong> Placeholders erase the link between a name and everything said about that person. A claims summary covering a policyholder and a witness turns into two identical blanks.</li>
+
+  <li><strong>Replies come back incomplete:</strong> Nothing redacted can be restored. Drafted emails and case notes arrive with gaps that a person has to fill by hand.</li>
+
+  <li><strong>Models refuse scrubbed requests:</strong> Text full of blanks, especially next to labels such as passport number, reads to a model like an attempt to hide something. Refusals rise as a result.</li>
+
+  <li><strong>Errors let data through:</strong> A best-effort filter that fails quietly sends the original request to the provider. The leak happens on exactly the requests nobody checks.</li>
+
+  <li><strong>Parts of the request go unchecked:</strong> Guardrails often focus on the user's message. In a real LLM feature, PII also sits in system prompts filled with customer records, in tool results pulled from a CRM and in streamed output. A control has to cover every part to protect the request.</li>
+
+</ol>
+
+<p>Blocking creates a second-order cost. Product teams that keep running into blocks start asking for exceptions, and each approved exception sends raw PII to a provider. The choice between <a class="bl-link" href="/blog/data-redaction-for-ai/">data redaction for AI</a> and tokenization rests on whether the model, and the people reading its answers, need to know who is who.</p>
+
+<h2>Pros and Cons of DLP for LLM and an LLM Privacy Proxy Compared</h2>
+
+<p><strong>DLP for LLM covers people and many channels under one policy, while its blocks and redaction weaken LLM features. An LLM privacy proxy keeps answers intact with PII tokenized, whereas its reach ends at the application calls routed through it.</strong></p>
+
+<p>Both controls earn their place, and both carry costs a team should plan around before rollout.</p>
+
+<h3>DLP for LLM</h3>
+
+<p>DLP's biggest strength is reach. One program can watch employees, devices and channels across the whole company, and most security teams already know how to run it.</p>
+
+<p><strong>Advantages:</strong></p>
+
+<ul>
+
+  <li>Policy engines, incident queues and compliance reporting already exist in most security stacks, so LLM rules slot into processes that auditors and risk teams review today.</li>
+
+  <li>One policy can cover email, uploads, cloud storage, team chat and chatbot websites.</li>
+
+  <li>Fingerprints and classifiers recognize confidential content with no personal identifiers, such as a pricing sheet or a block of source code, which tools looking only for PII would miss.</li>
+
+  <li>Hard blocks suit data that must never leave in any form.</li>
+
+  <li>Monitor mode lets a team study how people use chatbots before enforcing rules, so early false positives don't sour staff on the program.</li>
+
+</ul>
+
+<p><strong>Disadvantages:</strong></p>
+
+<ul>
+
+  <li>Blocked requests leave an employee or an LLM feature with nothing, and repeated blocks push teams toward exception requests that quietly undo the policy.</li>
+
+  <li>Redacted placeholders erase the details a model depends on.</li>
+
+  <li>Endpoint and network DLP rarely see API calls made from cloud servers, and older network inspection layers can struggle to read streamed responses without slowing them down.</li>
+
+  <li>Rules written for files misfire on short prompts full of order numbers and reference IDs, so false positives need steady tuning.</li>
+
+</ul>
+
+<h3>LLM Privacy Proxy</h3>
+
+<p>A privacy proxy trades breadth for depth. It covers fewer routes than DLP, yet on the routes it covers, it protects PII without taking anything away from the feature.</p>
+
+<p><strong>Advantages:</strong></p>
+
+<ul>
+
+  <li>Provider logs and retention hold only tokens, which point to nothing outside the vault.</li>
+
+  <li>Answers come back to the application with real names and account details restored, including streamed replies, so users never see a token.</li>
+
+  <li>Deterministic tokens keep each customer recognizable across turns, which long support threads and claims reviews depend on.</li>
+
+  <li>One base URL change routes every supported provider and framework through the same protection.</li>
+
+  <li>Secrets such as API keys and connection strings get tokenized in the same pass.</li>
+
+  <li>Well-built proxies block the request when protection can't run.</li>
+
+</ul>
+
+<p><strong>Disadvantages:</strong></p>
+
+<ul>
+
+  <li>Coverage ends at calls routed through the proxy. An application that calls a provider directly bypasses it, so teams pair the proxy with egress rules that stop direct calls to model APIs.</li>
+
+  <li>Every request picks up an extra step for detection and tokenization, so benchmark latency with real workloads before launch.</li>
+
+  <li>Availability of the proxy becomes part of the feature's availability, since every request passes through it.</li>
+
+  <li>Images and audio fall outside detection, which reads text only, and identifiers in unfamiliar formats can slip past.</li>
+
+  <li>Content with no identifiers, such as a product roadmap, passes through untouched, and tasks that need literal values belong in application code.</li>
+
+</ul>
+
+<p>Set side by side, the trade-offs fit together neatly. DLP's costs land on LLM features, which is where a privacy proxy is strongest, and the proxy's gaps sit with people and channels, where DLP does its best work.</p>
+
+<h2>Why DLP Is Still Needed Alongside an LLM Privacy Proxy for PII</h2>
+
+<p><strong>DLP is still needed because an LLM privacy proxy only protects application requests routed through it. Employees pasting records into consumer chatbots, browser extensions calling model vendors and files leaving by email all sit outside its view.</strong></p>
+
+<p>A privacy proxy protects the route a developer integrates. Everything else in the organization needs its own control:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Scenario</th><th>Proxy coverage</th><th>Control that fits</th></tr></thead>
+    <tbody>
+      <tr><td>Customer support app calls a model provider through the proxy</td><td>Covered for supported text in the routed request</td><td>LLM privacy proxy</td></tr>
+      <tr><td>Staff member copies client records into a consumer chatbot site</td><td>Out of scope</td><td>Endpoint DLP plus a clear usage policy</td></tr>
+      <tr><td>Browser extension sends page text straight to a model vendor</td><td>Outside its view unless the extension uses the proxy address</td><td>Browser DLP or an extension allowlist</td></tr>
+      <tr><td>Application uses three providers but routes only one</td><td>Limited to the routed provider</td><td>Routing every provider through the proxy</td></tr>
+      <tr><td>PII appears inside a scanned image or audio file</td><td>Missed, since detection reads text</td><td>Separate handling for images and audio</td></tr>
+      <tr><td>Staff email a spreadsheet of clients to an outside party</td><td>Not part of any model call</td><td>Email DLP</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Some sensitive content has no identifiers to tokenize. A product roadmap or unreleased pricing model carries business risk without naming a single person, and a privacy proxy that detects PII and secrets will let it through. DLP fingerprinting and classifiers are built for that kind of content.</p>
+
+<p>The reverse holds too. DLP was never meant to keep an LLM feature working while it protects customer data. Each control covers ground the other leaves open, which is why mature programs run both.</p>
+
+<h2>When to Choose DLP for LLM or an LLM Privacy Proxy by Use Case</h2>
+
+<p><strong>Choose DLP for LLM when your main risk is employees pasting data into chatbots and other channels, while an LLM privacy proxy fits when your application must send PII to a model and still return useful answers. Most teams need both.</strong></p>
+
+<p>The right choice starts with where your PII actually travels. Before comparing products, settle four points about your own environment:</p>
+
+<ol>
+
+  <li><strong>Who sends the data:</strong> Your employees, through browsers and desktop apps, or your applications, through model APIs.</li>
+
+  <li><strong>Whether the model needs the data:</strong> A summary of a claims file is useless without the claimant, while a request to rewrite marketing copy may hold no PII at all.</li>
+
+  <li><strong>Whether some content must never leave:</strong> Certain categories call for a hard block, whatever the feature needs.</li>
+
+  <li><strong>Who will own the control:</strong> Your security team, your engineering team or both.</li>
+
+</ol>
+
+<p>If most answers point to people and channels, DLP is your starting point. If they point to applications that need PII to work, start with a privacy proxy. Most mid-size and enterprise teams end up running both.</p>
+
+<p><strong>Choose DLP for LLM when:</strong></p>
+
+<ul>
+
+  <li>Staff pasting client lists, contracts or case notes into consumer chatbot websites from company laptops is the main risk you face. Endpoint and browser DLP catch that moment, before the text leaves the device.</li>
+
+  <li>One policy and one audit trail need to span email, uploads, cloud storage and chat, managed inside the security stack you already run.</li>
+
+  <li>Your most sensitive content carries no personal identifiers. Source code, pricing models and board decks need fingerprinting and classifiers, since a privacy proxy looks for PII and secrets.</li>
+
+  <li>Certain data must never leave in any form, and a hard block is the only acceptable outcome.</li>
+
+</ul>
+
+<p><strong>Choose an LLM privacy proxy when:</strong></p>
+
+<ul>
+
+  <li>Your application sends customer records to a model provider, whether those records are support tickets, claims files, intake notes or resumes.</li>
+
+  <li>Users of the feature expect replies with real names and account details, without someone filling in blanks by hand.</li>
+
+  <li>Conversations run across many turns with the same people, so the model must remember which person said what.</li>
+
+  <li>Review has stalled your LLM launch because nobody will approve raw PII reaching a provider. A proxy changes what the provider receives, which gives reviewers a concrete control to assess.</li>
+
+  <li>More than one provider or framework sits behind your features, and you want a single point of protection in front of all of them.</li>
+
+</ul>
+
+<p><strong>Run both when:</strong></p>
+
+<ul>
+
+  <li>You ship your own LLM features while your staff also use public chatbots, which describes most companies.</li>
+
+  <li>Security owns endpoint controls and engineering owns the application layer, so each team needs a control it can run.</li>
+
+</ul>
+
+<p>Take an insurance carrier as an example. Your adjusters want an internal assistant that summarizes claims files, and your service team wants a chat feature that drafts replies to policyholders. Both send PII to a model on purpose, so both belong behind the privacy proxy. An adjuster who pastes the same claim into a consumer chatbot website to reword a denial letter sits outside the proxy's view, and endpoint DLP is the control that catches that paste.</p>
+
+<p>In the industries where PII appears in almost every LLM request, blocking or redacting has a clear cost:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Industry</th><th>LLM feature that carries PII</th><th>Cost of blocking or redacting it</th></tr></thead>
+    <tbody>
+      <tr><td>Healthcare and life sciences</td><td>Chart abstraction and ambient documentation from transcripts with patient names and dates of birth</td><td>Notes the model can't tie to the right patient</td></tr>
+      <tr><td>Pharmacovigilance and clinical operations</td><td>Adverse event intake and triage from narratives that name patients and medications</td><td>Reports where the model loses track of which patient took which drug</td></tr>
+      <tr><td>Legal</td><td>Claimant intake and deposition summaries built from files with SSNs and medical history</td><td>Chronologies where the claimant on page one no longer matches page nine hundred</td></tr>
+      <tr><td>Financial services</td><td>Support copilots and fraud narratives that include account numbers</td><td>Fraud stories that can't follow one account across events</td></tr>
+      <tr><td>Insurance</td><td>Claims summarization and correspondence drafting from files mixing medical and payment details</td><td>Summaries missing the details adjusters need to act</td></tr>
+      <tr><td>Customer support</td><td>Ticket summarization and live chat with streamed replies</td><td>Replies addressed to no one in the middle of a conversation</td></tr>
+      <tr><td>HR and people operations</td><td>Resume screening and performance review summaries</td><td>Candidate comparisons where every applicant becomes the same placeholder</td></tr>
+      <tr><td>Software teams</td><td>Debugging assistants handed stack traces with connection strings and cloud keys</td><td>Sessions blocked whenever a log contains a credential</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Across all eight, the application side calls for a privacy proxy, and staff use of consumer chatbots calls for DLP. Regulatory pressure differs by sector, and the <a class="bl-link" href="/solutions/industries/">industry pages on AI data security</a> show how those obligations shape each one.</p>
+
+<h2>How DLP and an LLM Privacy Proxy Work Together in One PII Strategy</h2>
+
+<p><strong>DLP and an LLM privacy proxy work together by splitting the job. DLP governs what people send to outside chatbots and channels, while the proxy tokenizes PII in every application call to a model and restores it before replies reach users.</strong></p>
+
+<p>A layered setup usually comes together in this order:</p>
+
+<ol>
+
+  <li><strong>Map every route to a model:</strong> List consumer chatbot use, internal copilots, customer-facing LLM features, every provider in use and each framework that calls them.</li>
+
+  <li><strong>Assign one control per route:</strong> Endpoint and browser DLP take the routes people use directly. The privacy proxy takes every route an application uses.</li>
+
+  <li><strong>Trim each request first:</strong> Include only the fields the task depends on. If the model needs the literal value of something, such as an exact ID to sort by, keep that step in application code.</li>
+
+  <li><strong>Route every provider through the proxy:</strong> A second provider added for fallback or cost reasons needs the same protection as the first.</li>
+
+  <li><strong>Keep records clean:</strong> Traces and audit logs should hold tokens and masked values. DLP incident records should sit behind tight access because they may contain matched content.</li>
+
+  <li><strong>Test both layers before launch:</strong> Send real record formats through the application and compare what leaves the backend with what reaches the provider. Trigger a detection failure on purpose and check that the request never leaves, then confirm that endpoint DLP catches a test paste into a consumer chatbot.</li>
+
+</ol>
+
+<p>Ownership matters as much as tooling. Security teams tend to run DLP, while engineering owns the application layer, so the strategy works best when both teams agree on which routes belong to which control.</p>
+
+<p>LLM features often grow into AI agents that look up customer records, carry payment cards or documents and act on a user's behalf over many steps. <a class="bl-link" href="/ai-vault/">Enigma AI Vault</a> extends protection to those agents, keeping decisions about releasing real values outside the model.</p>
+
+<h2>How Enigma NoPII Protects PII in LLM Calls Alongside Existing DLP</h2>
+
+<p>Security teams don't have to choose between their DLP program and the company's LLM roadmap. Whatever LLM provider or framework a product team builds on, Enigma Vault remains the underlying infrastructure that secures the PII. On top of it, <a class="bl-link" href="/nopii/">NoPII</a> works as the LLM privacy proxy in front of nine providers, OpenAI, Anthropic and Google Gemini among them, and setup is a two-line change to the SDK's base URL.</p>
+
+<p>NoPII was designed for LLM requests from the start, and it doesn't retrofit a data-loss tool. Next to an existing DLP program, that shows up in a few ways:</p>
+
+<ul>
+
+  <li><strong>Tokens in place of blocks:</strong> Each detected value becomes a deterministic token, so the request goes through and the model reasons over consistent stand-ins.</li>
+
+  <li><strong>Real values in every reply:</strong> Detokenization restores names and account details before the response reaches the application, including streamed replies.</li>
+
+  <li><strong>Fewer refusals:</strong> Context phrase neutralization turns labels such as credit card number into account number before the model reads them.</li>
+
+  <li><strong>Closed by default:</strong> If detection or tokenization fails, the request is blocked by architecture.</li>
+
+  <li><strong>Whole-request coverage:</strong> Message content and system prompts are scanned, along with tool calls in both directions, across the Responses API, Chat Completions and Anthropic Messages, and embeddings requests are covered on supported providers.</li>
+
+  <li><strong>Clean records:</strong> Langfuse traces carry tokens only, and the audit log stores each token with a masked value and never the plaintext.</li>
+
+</ul>
+
+<p>Detection covers eleven entity types by default, more than 25 opt-in regional identifiers and 14 secret pattern families that run on every request.</p>
+
+<p>NoPII is open about where endpoint DLP belongs. When the problem is employees pasting data into consumer chatbots, endpoint data-loss prevention is the right control, and NoPII protects the LLM requests a business's own applications generate. Detection also reads text only, and names written in Thai, Chinese, Japanese or Korean script aren't yet reliably detected.</p>
+
+<p>Teams can run NoPII Cloud or deploy the self-hosted edition inside their own environment. Both run on Enigma Vault, whose infrastructure is PCI DSS Level 1 and SOC 2 Type II, and a BAA can be signed for healthcare work.</p>
+
+<p>Watch a sample request get tokenized and restored in the <a class="bl-link" href="/nopii/demo/">NoPII live demo</a>.</p>
+
+<p>When the next LLM feature reaches security review, <a class="bl-link" href="https://app.nopii.co">create a free NoPII account</a> with a million protected tokens included every month and no credit card needed.</p>

@@ -1,0 +1,368 @@
+---
+title: "AI Data Leakage Prevention: How to Stop Sensitive Data Leakage in LLMs"
+slug: "ai-data-leakage-prevention"
+layout: "pii-style"
+metaTitle: "AI Data Leakage Prevention: How to Stop Sensitive Data Leakage in LLMs"
+description: "AI data leakage prevention keeps customer data and secrets from leaking through LLM requests and the systems around them. Learn which controls work and how to build them in."
+subtitle: "AI data leakage is the unintended exposure of sensitive data through AI systems, from model requests and logs to generated replies. Prevention matters because the business keeps the liability even after the data sits with a third party."
+date: 2026-12-02T14:30:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 20
+heroImage: "/assets/blog/img-01.png"
+heroAlt: "AI Data Leakage Prevention: How to Stop Sensitive Data Leakage in LLMs"
+excerpt: "AI data leakage prevention keeps customer data and secrets from leaking through LLM requests and the systems around them. Learn which controls work and how to build them in."
+tags: ["nopii", "ai", "pii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "How is AI DLP different from traditional DLP?"
+    a: "Traditional DLP watches files and email, usually blocking anything that matches a rule. AI data leakage prevention protects text inside LLM API requests, replacing sensitive values with tokens so the model can still answer."
+  - q: "Is tokenization enough to prevent AI data leakage?"
+    a: "Tokenization covers the largest share, but it works best alongside minimizing requests and blocking on failure, with logs kept tokenized. Text that describes something sensitive without naming anyone still needs minimization."
+  - q: "Does AI data leakage prevention slow down LLM responses?"
+    a: "Tokenization adds a small step, usually measured in milliseconds, between your application and the provider. Benchmark it with your real workload, and check that streamed replies are restored in flight so answers still form in real time."
+  - q: "How do you test whether an AI application still leaks data?"
+    a: "Send real record formats through the protection layer and check the text leaving your backend against what arrives at the provider. Then review detections by entity type and force a failure to confirm the request is blocked."
+  - q: "Does AI data leakage prevention help with GDPR and HIPAA compliance?"
+    a: "Yes, it reduces the personal data that reaches third parties and simplifies erasure. Compliance still depends on contracts, a BAA where required, access controls and a review of every data flow involved."
+---
+
+<p>A product team adds an AI assistant to its support desk. Within a week, the assistant is reading ticket histories and pulling account details, then sending all of it to a model provider with every reply it drafts. Nobody exported a file or emailed a spreadsheet, yet customer data has left the company thousands of times.</p>
+
+<p>Most advice on AI data leakage prevention focuses on employees pasting text into chatbots. That matters, but for any business building LLM features, the larger flow runs through its own applications. Each prompt holding customer data counts as a data transfer, yet few teams treat it that way. Preventing leakage means controlling that transfer before it happens, then controlling every copy that follows.</p>
+
+<h2>What Is AI Data Leakage and Why Prevention Matters for Businesses</h2>
+
+<p><strong>AI data leakage is the unintended exposure of sensitive data through AI systems, from model requests and logs to generated replies. Prevention matters because the business keeps the liability even after the data sits with a third party.</strong></p>
+
+<p>AI data leakage happens whenever personal details or credentials travel somewhere they shouldn't through an AI feature. The most common destination is a model provider. Once a request leaves your application, the data inside it falls under the provider's logs, the provider's retention rules and the provider's jurisdiction. Your liability under HIPAA, GDPR and every contract you have signed stays exactly where it was.</p>
+
+<p>Legal and compliance teams feel this first. When a product team asks to share customer records with an LLM provider, the only assurance on offer is often the provider's promise about logging and retention, so the cautious answer is no. The roadmap stalls, or teams quietly route around the review, which creates a bigger exposure than the one compliance was worried about.</p>
+
+<p>AI data leakage prevention changes the question compliance has to answer. When the provider never receives the real values, approval can rest on your own architecture. The business keeps building AI features, and the data that creates liability stays inside systems it controls.</p>
+
+<p>Prevention starts with knowing what counts as sensitive. <a class="bl-link" href="/blog/what-is-pii/">Types of personally identifiable information</a> go well beyond names and email addresses, and combinations of ordinary fields can identify a person too.</p>
+
+<h2>Where AI Data Leakage Starts in LLM Applications and Model API Calls</h2>
+
+<p><strong>AI data leakage starts wherever personal data enters an LLM request or a copy of it: user messages, prompt assembly, retrieval, tool calls, the model API call itself, and the outputs, logs and indexes that follow.</strong></p>
+
+<p>An LLM feature is a chain of components, and personal data can enter at any link and get copied into several others. Following one support request from the customer's screen to the model and back shows where each leak begins:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Where it starts</th><th>What enters or gets copied</th><th>Support desk example</th></tr></thead>
+    <tbody>
+      <tr><td>User input</td><td>Text that customers and staff type or paste</td><td>Customer pastes an error log carrying a live cloud API key</td></tr>
+      <tr><td>Prompt assembly</td><td>System prompt context and conversation history resent each turn</td><td>Account details placed in the system prompt travel again with every message</td></tr>
+      <tr><td>Retrieval</td><td>CRM records and documents added to the request</td><td>Order lookup pulls in the full customer profile, billing address included</td></tr>
+      <tr><td>Tool calls</td><td>Arguments the model sends and results your system returns</td><td>Lookup results return phone and email along with order status</td></tr>
+      <tr><td>The model API call</td><td>Everything above, delivered to the provider</td><td>Provider request logs now hold the whole ticket thread</td></tr>
+      <tr><td>Responses and outputs</td><td>Replies saved to tickets, emails and CRM notes</td><td>Drafted reply repeats an account number in a note the whole team can open</td></tr>
+      <tr><td>Logs and traces</td><td>Request and response bodies captured for debugging</td><td>Tracing tool stores every prompt in plaintext</td></tr>
+      <tr><td>Embedding requests</td><td>Documents sent to be turned into vectors</td><td>Knowledge base index keeps its own copy of every name it holds</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Almost none of these starting points involve an attacker. They come from features working as designed, and each one usually has a different owner inside the business, so leakage spreads without anyone seeing the full path.</p>
+
+<p>Routes that skip the protected path deserve a separate check. A newer feature may call a different provider directly, and browser code runs where people type, so it can read that text before any server-side control sees it. The seams between systems are where data leaks most often.</p>
+
+<p>Strong <a class="bl-link" href="/blog/pii-protection-for-llm/">PII protection in LLM apps</a> treats the moment a request leaves for the provider as the one place every starting point meets. Later sections cover the controls for each link, from retrieval and tool calls to logs and erasure.</p>
+
+<h2>Types of Sensitive Data Most at Risk of Leaking Through AI Systems</h2>
+
+<p><strong>The data most at risk of leaking through AI systems includes personal identifiers, regional ID numbers, payment details, secrets such as API keys, and health or employee records. Sensitive meaning can also leak in text that names nobody.</strong></p>
+
+<p>Different features expose different data, but these categories turn up in almost every LLM application:</p>
+
+<ul>
+
+  <li><strong>Everyday identifiers:</strong> person names, phone numbers, email and street addresses, plus dates such as birthdays. These appear in nearly every support ticket and case note.</li>
+
+  <li><strong>Payment and account details:</strong> credit and debit card numbers, IBANs, bank account numbers and crypto wallet addresses, often pasted into billing disputes.</li>
+
+  <li><strong>Regional ID numbers:</strong> Social Security, passport, driver's license and Medicare Beneficiary numbers in the US, Aadhaar and PAN in India, National Insurance and NHS numbers in the UK, tax and identity codes in Spain, Italy, Poland and Finland, plus tax file numbers in Australia and NRIC numbers in Singapore. Some of these only become recognizable when a label like NRIC or TFN appears right before the number.</li>
+
+  <li><strong>Technical identifiers:</strong> IP addresses and URLs that carry account or session references.</li>
+
+  <li><strong>Secrets and credentials:</strong> cloud and model provider keys, code-platform and payment tokens, private keys, auth tokens and database connection strings, which can unlock systems on their own.</li>
+
+  <li><strong>Regulated records:</strong> patient information, claims files, client matters and employee data such as salaries or reviews.</li>
+
+</ul>
+
+<p>The last category is the hardest to protect. A ticket describing a medical condition carries sensitive meaning even when no name appears, so detection alone never covers everything. Minimizing what goes into each request belongs in every prevention approach.</p>
+
+<p>Secrets carry a different kind of risk. A leaked email address exposes one person, while a leaked database connection string can expose every record behind it. Customers paste these into support chats more often than most teams expect, usually inside error messages or configuration snippets.</p>
+
+<h2>AI Data Leakage Prevention vs Traditional DLP for LLM Traffic</h2>
+
+<p><strong>Traditional DLP monitors files and email for known patterns, whereas AI data leakage prevention protects free text inside LLM API requests and keeps it usable. Most businesses need both, since each covers traffic the other can't see.</strong></p>
+
+<p>Data loss prevention tools were built for a world of attachments and outbound email. LLM traffic looks different. It is free-form text that an application assembles automatically and sends through an API, expecting a useful answer back within seconds.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Question</th><th>Traditional DLP</th><th>AI data leakage prevention</th></tr></thead>
+    <tbody>
+      <tr><td>What does it watch?</td><td>Files, email, endpoints and web uploads</td><td>Requests and responses between your applications and LLM providers</td></tr>
+      <tr><td>What does it do on a match?</td><td>Blocks the transfer or raises an alert</td><td>Replaces sensitive values before the request leaves and restores them in the reply</td></tr>
+      <tr><td>What happens to the AI feature?</td><td>A blocked request means no answer</td><td>The model still answers, working with tokens</td></tr>
+      <tr><td>How does it handle multi-turn chats?</td><td>Each message is judged on its own</td><td>The same customer keeps the same token across turns</td></tr>
+      <tr><td>Where are its blind spots?</td><td>API traffic generated inside your own applications</td><td>Staff pasting records into public chatbots</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The two approaches complement each other. Endpoint DLP remains the right control for staff using public chatbots in a browser, because that traffic never touches your applications. AI data leakage prevention covers the LLM traffic your own products generate, which traditional DLP was never designed to inspect or keep useful.</p>
+
+<h2>Why Redaction and Masking Fall Short for AI Data Leakage Prevention</h2>
+
+<p><strong>Redaction and masking stop raw values from leaving, but they break model reasoning and leave nothing to restore in the reply. Homegrown versions also fail quietly, so data can leak while the team believes it is protected.</strong></p>
+
+<p>Deleting sensitive values before a model call seems like the obvious fix. In practice it causes four problems:</p>
+
+<ol>
+
+  <li><strong>Lost track of people:</strong> placeholders destroy entity relationships, so a thread involving two customers turns into a guessing game about who said what.</li>
+
+  <li><strong>Refused requests:</strong> prompts full of blanks, or labels such as SSN next to a gap, often make models decline to answer.</li>
+
+  <li><strong>Nothing to restore:</strong> a redacted value is gone for good, so the reply can't include the real name or account the user expects to see.</li>
+
+  <li><strong>Silent failures:</strong> scripts that run on a best-effort basis tend to let the request through when they error out, which means data leaks on exactly the requests nobody checks.</li>
+
+</ol>
+
+<p>All four hurt the feature itself. A team protects the data by removing the intelligence it shipped the feature for, and users notice the weaker answers long before anyone notices the leaks. Simple approaches to <a class="bl-link" href="/blog/pii-masking-for-llm/">masking data in LLM requests</a> hold up for short, single-person prompts and struggle as conversations grow.</p>
+
+<h2>How Tokenization Prevents AI Data Leakage Without Breaking LLM Answers</h2>
+
+<p><strong>Tokenization prevents AI data leakage by replacing every sensitive value with a stable token before the request leaves, then restoring the real value in the reply. The provider never sees the data, and the model still reasons correctly.</strong></p>
+
+<p>A token is a stand-in that means nothing outside the vault that issued it. Deterministic tokenization adds one important property: an identical value always yields an identical token within your tenant. A customer mentioned in the first message and again in the twentieth keeps one consistent reference, so the model can follow the conversation. The model never needed the real values. It needed consistent ones.</p>
+
+<p>Here is an illustrative billing request before and after tokenization:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Before: Refund the duplicate charge for Priya Shah, phone 415-555-0142, email priya.shah@example.com
+After:  Refund the duplicate charge for [NAME: Kd8Wq3x], phone [PHONE: Hv2Lp9c], email [EMAIL: Tm5Rz2v]</code></pre>
+</div>
+
+<p>The model drafts its reply using the tokens. On the way back, round-trip detokenization swaps each token for the original value, so the support agent reads Priya's real name, phone number and email.</p>
+
+<p>Two features keep tokenized requests safe and usable:</p>
+
+<ul>
+
+  <li><strong>Context phrase neutralization:</strong> labels near a value, such as social security number or date of birth, can trigger refusals. Neutralization swaps them for plain wording like ID number or date, so the model keeps enough meaning to do the task.</li>
+
+  <li><strong>Safe failure on the way back:</strong> if restoring a token ever fails, the token stays visible in the reply. An error can produce an odd-looking answer, but it never exposes the secret.</li>
+
+</ul>
+
+<p>For a fuller primer, see <a class="bl-link" href="/blog/what-is-tokenization/">how tokenization works</a>, where each value gets a stand-in alias that only your vault can map back.</p>
+
+<h2>How to Prevent AI Data Leakage Through RAG Retrieval and Tool Calls</h2>
+
+<p><strong>Prevent AI data leakage in RAG and tool calls by retrieving only the fields a task needs, tokenizing system prompts and tool traffic, and tokenizing documents before they are embedded into a vector database.</strong></p>
+
+<p>A large share of the data in an LLM request comes from the application itself, with no user typing it. These are the routes to watch.</p>
+
+<h3>Retrieval That Fetches Whole Records</h3>
+
+<p>Retrieval code often grabs an entire customer profile because that query was easiest to write. Narrowing it to the fields the task needs, such as order status in place of the full account, removes data before any other control has to handle it.</p>
+
+<h3>System Prompts Built From Account Data</h3>
+
+<p>Many applications place account context in the system prompt so the model knows the customer from the first message. That field travels again on each call during a session, so tokenizing it matters as much as tokenizing what the user types.</p>
+
+<h3>Tool Calls in Both Directions</h3>
+
+<p>When a model calls a function, two kinds of text move:</p>
+
+<ul>
+
+  <li>Arguments the model passes, like an email address it uses for a lookup</li>
+
+  <li>Records your system hands back, usually containing far more than the question needed</li>
+
+</ul>
+
+<p>Both reach the provider on the next turn, so both need the same protection. Streamed tool call arguments often arrive in pieces, and a value split across chunks can slip past a filter that checks each piece alone. Holding streamed arguments until the call completes lets detection see the whole value.</p>
+
+<h3>Embeddings and the Second Copy</h3>
+
+<p>RAG systems send documents through an embedding API before storing them, and the resulting vector database becomes a second store holding your customer data. Tokenizing text before it is embedded keeps names out of that index, while search still works because identical values share one token. Embedding support varies by provider, so confirm which of your providers a protection layer covers. Plan for this copy early when you weigh <a class="bl-link" href="/blog/data-redaction-for-ai/">data redaction for AI</a> against tokenization.</p>
+
+<h2>AI Data Leakage Prevention Best Practices for LLM Requests and Logs</h2>
+
+<p><strong>AI data leakage prevention best practices include sending only the data a task needs, tokenizing every part of each request, blocking on failure, keeping logs tokenized, limiting who can restore values and testing with real records.</strong></p>
+
+<h3>Limit Each Request to the Fields a Task Needs</h3>
+
+<p>The safest data is the data that never enters the request. Review each LLM feature and remove fields the model doesn't use to do its job. A refund assistant needs the order and the amount, while the customer's date of birth and home address can stay in your database. A protection layer should never become the reason to send whole records.</p>
+
+<h3>Tokenize Every Part of the Request, Including Streaming</h3>
+
+<p>Protection has to reach more than the user's latest message:</p>
+
+<ul>
+
+  <li>Earlier user and assistant turns in the conversation history</li>
+
+  <li>System prompt content</li>
+
+  <li>Tool call arguments and tool results</li>
+
+  <li>Streamed responses, restored in flight so real-time chat keeps streaming</li>
+
+  <li>Embedding requests, before text reaches a vector store</li>
+
+</ul>
+
+<h3>Block Requests When Detection Fails</h3>
+
+<p>A protection layer should be closed by default. If tokenization errors out, the request stops before anything reaches the provider. A best-effort filter that lets traffic through on failure leaks quietly, while a blocked request shows up as a visible error the team can trace.</p>
+
+<h3>Keep Logs and Traces Tokenized</h3>
+
+<p>Application logs and tracing platforms capture full request bodies by design, and they are usually open to more engineers than the production database. When those tools only ever see tokenized content, observability never becomes a PII store. Audit records should hold the token and a masked form of each value, with plaintext never written to the log, so you keep evidence of what was protected without creating a new copy to defend.</p>
+
+<h3>Control Who Can Restore Real Values</h3>
+
+<p>Tokenizing can be open to every service. Revealing needs limits. Once data is tokenized, the weak point becomes whoever can turn tokens back into values, so reveals should be refused unless a clear condition is met:</p>
+
+<ul>
+
+  <li>Requests from the end user who created the token</li>
+
+  <li>Tokens created in a session that belongs to no other user</li>
+
+  <li>Callers holding an expiring grant tied to a logged reason, for example a support ticket number</li>
+
+  <li>Server-side keys given an opt-in scope to reveal any token</li>
+
+</ul>
+
+<p>If the service that checks these conditions is unavailable, reveals should be refused until it returns.</p>
+
+<h3>Plan Erasure Before a Deletion Request Arrives</h3>
+
+<p>Erasure looks very different depending on where the real data lives:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Where real values ended up</th><th>What erasure involves</th></tr></thead>
+    <tbody>
+      <tr><td>Provider logs and abuse monitoring stores</td><td>Chasing a third party's retention schedule</td></tr>
+      <tr><td>Your own logs and vector stores</td><td>Finding and deleting every copy by hand</td></tr>
+      <tr><td>Only in your own token vault</td><td>Purging the tokens for those values in one request, leaving downstream copies pointing to nothing</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Test Detection With Real Records</h3>
+
+<p>Run real ticket formats and regional IDs through the protection layer before launch, along with names from your customer base. Regional identifier types may be off by default, so switch on the ones that match the markets you serve and tune detection sensitivity per tenant. After launch, keep checking detections by entity type, since a type you expected but never see usually points to a format the detector misses.</p>
+
+<p><strong>When your LLM features grow into AI agents:</strong> an agent goes beyond a single model call, pulling records and taking actions for the user while carrying payment details or documents between steps. <a class="bl-link" href="/ai-vault/">Enigma AI Vault</a> applies the same thinking across that wider scope, tying each agent's access to its task and governing when protected values leave the vault.</p>
+
+<h2>AI Data Leakage Prevention Checklist for Choosing the Right Tool</h2>
+
+<p><strong>Choose an AI data leakage prevention tool by checking its provider and request coverage, detection breadth and failure behavior. Then confirm that its restore controls, logging, erasure and deployment options fit your needs.</strong></p>
+
+<p>Use these questions when comparing options:</p>
+
+<ol>
+
+  <li><strong>Provider coverage:</strong> will protection follow your traffic to every model you use today, along with the ones you add next year?</li>
+
+  <li><strong>Request coverage:</strong> messages alone aren't enough, so check for the system prompt, tool arguments, tool results and conversation history.</li>
+
+  <li><strong>Streaming and embeddings:</strong> streamed replies need restoring as chunks arrive, and embedding requests need tokenizing before text reaches the vector store.</li>
+
+  <li><strong>Answer quality:</strong> look for deterministic tokens and label neutralization, since plain redaction weakens replies.</li>
+
+  <li><strong>Detection breadth:</strong> confirm coverage for the identifiers and regional IDs your customers actually send, plus secrets, and ask which formats are known gaps.</li>
+
+  <li><strong>Failure behavior:</strong> a tokenization error should end in a blocked request, and a restore error should leave tokens in place.</li>
+
+  <li><strong>Restore controls:</strong> reveal rules should be strict by default, with time-limited access for exceptions.</li>
+
+  <li><strong>Log contents:</strong> audit records and traces should carry tokens and masked values, never plaintext.</li>
+
+  <li><strong>Erasure:</strong> purging tokens in your own vault is far simpler than chasing copies across third parties.</li>
+
+  <li><strong>Tenant separation:</strong> separate workspaces per customer or business unit keep settings and tokens apart.</li>
+
+  <li><strong>Deployment options:</strong> some teams want a managed service, while others must keep the proxy and vault on infrastructure they control.</li>
+
+  <li><strong>Integration effort:</strong> a tool that sits in front of existing SDKs is easier to roll out than one that needs every feature rewritten.</li>
+
+</ol>
+
+<p>Requirements also vary by sector, and Enigma's overview of <a class="bl-link" href="/solutions/industries/">AI data security across industries</a> shows where the data an AI sees carries the highest stakes.</p>
+
+<h2>How Enigma NoPII Supports AI Data Leakage Prevention Across LLM Providers</h2>
+
+<p>It doesn't matter which LLM your team picks or which SDK sits in front of it. NoPII covers the model traffic your applications produce, and Enigma Vault is the infrastructure holding every token. As an LLM privacy proxy, it sits in front of nine providers, including OpenAI, Anthropic and Google Gemini, and connecting it takes a two-line code change that points your SDK at the NoPII base URL.</p>
+
+<p>Every request then moves through the same five steps:</p>
+
+<ol>
+
+  <li><strong>Intercept:</strong> your application sends its normal request to NoPII.</li>
+
+  <li><strong>Detect:</strong> NoPII scans messages, the system prompt and both sides of every tool call for PII and secrets.</li>
+
+  <li><strong>Tokenize:</strong> each value becomes a deterministic token held in Enigma Vault, and context phrases are neutralized.</li>
+
+  <li><strong>Forward:</strong> the provider receives the tokenized request and answers it.</li>
+
+  <li><strong>Detokenize:</strong> real values return to the reply, in flight for streamed responses, before your application receives it.</li>
+
+</ol>
+
+<p>Here is how <a class="bl-link" href="/nopii/">NoPII</a> changes each starting point covered earlier:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Without NoPII</th><th>With NoPII</th></tr></thead>
+    <tbody>
+      <tr><td>Customer data accumulates in model provider logs</td><td>Providers get tokens with no meaning beyond your own vault</td></tr>
+      <tr><td>Redaction breaks the model's reasoning</td><td>Deterministic tokens preserve it in both directions</td></tr>
+      <tr><td>Models often refuse scrubbed prompts</td><td>Context phrase neutralization prevents refusals</td></tr>
+      <tr><td>API keys travel inside customer text</td><td>14 secret pattern families are caught on every request, including streaming</td></tr>
+      <tr><td>System prompts and tool results go out raw</td><td>Each part of the request is scanned before it leaves</td></tr>
+      <tr><td>A detection failure leaks silently</td><td>A detection failure blocks loudly</td></tr>
+      <tr><td>Traces fill up with customer PII</td><td>Langfuse traces record tokenized content, and audit entries keep only masked values</td></tr>
+      <tr><td>Compliance approval rests on provider promises</td><td>Compliance approval rests on your own architecture</td></tr>
+      <tr><td>Erasure means chasing third-party retention</td><td>Deletion requests resolve in your own vault with a token purge</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Teams manage all of this from one admin console, with a dashboard, PII settings per tenant, a live chat playground for testing detection, an audit log and token purge. NoPII runs as a managed service, and a self-hosted option lets you run both the proxy and the vault on your own infrastructure.</p>
+
+<p>NoPII covers the LLM traffic your applications send. A few areas still need other controls:</p>
+
+<ul>
+
+  <li>Staff copying records into consumer chatbot sites, which endpoint DLP is built to catch</li>
+
+  <li>Images and audio files, because NoPII scans text</li>
+
+  <li>Names in Thai script or in Chinese, Japanese and Korean characters, where detection is not yet reliable</li>
+
+  <li>Values in formats the detector doesn't recognize, which is why minimization and testing still matter</li>
+
+</ul>
+
+<p>NoPII is built on Enigma Vault, which is PCI DSS Level 1 and SOC 2 Type II, and BAAs are available for healthcare workloads. To see the difference on sample data, <a class="bl-link" href="/nopii/demo/">try the live demo</a>.</p>
+
+<p>When you're ready to protect real traffic, <a class="bl-link" href="https://app.nopii.co">start free with NoPII</a> on a free tier of one million protected tokens a month, no credit card required.</p>

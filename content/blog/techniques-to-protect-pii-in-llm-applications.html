@@ -1,0 +1,372 @@
+---
+title: "Techniques to Protect PII in LLM Applications and How to Choose the Right One"
+slug: "techniques-to-protect-pii-in-llm-applications"
+layout: "pii-style"
+metaTitle: "Techniques to Protect PII in LLM Applications: When to Use Each"
+description: "Compare techniques to protect PII in LLM applications, including redaction, masking, format-preserving encryption, tokenization and self-hosted models, and learn when to use each."
+subtitle: "The most effective techniques to protect PII in LLM applications combine detection, data minimization and reversible tokenization, backed by access controls and clean logs. Redaction, masking, encryption and self-hosting each fit narrower jobs."
+date: 2026-12-03T05:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 22
+heroImage: "/assets/blog/img-06.png"
+heroAlt: "Techniques to Protect PII in LLM Applications and How to Choose the Right One"
+excerpt: "Compare techniques to protect PII in LLM applications, including redaction, masking, format-preserving encryption, tokenization and self-hosted models, and learn when to use each."
+tags: ["nopii", "ai", "pii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What is the most effective technique to protect PII in LLM applications?"
+    a: "When PII has to reach an LLM, reversible tokenization paired with data minimization works best. The provider receives only tokens, the model still reasons correctly and replies return real values, while minimization keeps each request small."
+  - q: "What is the difference between pseudonymization and tokenization?"
+    a: "Pseudonymization is the broad category of replacing identifiers with references that need separate information to link back. Tokenization is one method within it, keeping the original values in a secure vault and restoring them under rules."
+  - q: "Is format-preserving encryption the same as tokenization?"
+    a: "No. Format-preserving encryption scrambles a value with a key, and anyone holding that key can decrypt it. Tokenization replaces the value with a reference whose original lives only in a vault, so the token itself carries nothing."
+  - q: "What is the difference between redaction and masking for LLMs?"
+    a: "Redaction deletes a value and leaves a fixed placeholder, while masking hides part of it or swaps in a fake of the same shape. Both are one-way, so neither lets the real value come back in the model's reply."
+  - q: "Do self-hosted models remove the need for PII protection?"
+    a: "They keep prompts away from outside providers, but PII still lands in your own logs, caches and vector stores. Minimization, access controls and clean logs still matter, and many teams prefer hosted models for quality."
+---
+
+<p><strong>The most effective techniques to protect PII in LLM applications combine detection, data minimization and reversible tokenization, backed by access controls and clean logs. Redaction, masking, encryption and self-hosting each fit narrower jobs.</strong></p>
+
+<p>Most teams meet this problem one technique at a time. A regex script appears first, then a name detector, then a debate about hosting a model in-house. Each one covers a slice of what reaches the provider, and the gaps surface later in tool results, in logs and in replies that come back with blanks where names should be.</p>
+
+<p>The techniques also behave very differently once a model has to reason over the data. Some remove information for good, some hide it behind a key, and one family swaps values for stand-ins the model can still work with. Each technique gets its own section below, followed by a side-by-side comparison and a clear recommendation on which one to choose.</p>
+
+<h2>What Are the Main Techniques to Protect PII in LLM Applications</h2>
+
+<p><strong>The main techniques to protect PII in LLM applications are detection, data minimization, access controls, redaction, masking, format-preserving encryption, pseudonymization, reversible tokenization, synthetic data and self-hosted models.</strong></p>
+
+<p>Every technique starts from the same fact. Each prompt your application sends to a model provider is a data transfer, and personal data inside it falls under that provider's logs, retention and jurisdiction. The techniques differ in what they do to the data before, during and after that transfer.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Technique</th><th>How it protects PII</th></tr></thead>
+    <tbody>
+      <tr><td>PII detection</td><td>Finds names, IDs, card numbers and secrets in text so other techniques can act on them</td></tr>
+      <tr><td>Data minimization</td><td>Keeps fields out of the request when the task doesn't need them</td></tr>
+      <tr><td>Access controls</td><td>Limits which people and systems can see real values</td></tr>
+      <tr><td>Redaction</td><td>Deletes a value and leaves a fixed placeholder behind</td></tr>
+      <tr><td>Masking</td><td>Hides part or all of a value, sometimes with a fake value of the same shape</td></tr>
+      <tr><td>Format-preserving encryption</td><td>Encrypts a value so the output keeps the original length and format</td></tr>
+      <tr><td>Pseudonymization</td><td>Replaces identifiers with references that can only be linked back using separate information</td></tr>
+      <tr><td>Reversible tokenization</td><td>Swaps each value for a consistent token held in a vault, then restores it in the reply</td></tr>
+      <tr><td>Synthetic data</td><td>Generates realistic records that describe no real person</td></tr>
+      <tr><td>Self-hosted models</td><td>Keeps the model on your own infrastructure, so no outside provider receives requests</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>PII doesn't only arrive in the message a user types. It also travels in system prompts, in what flows into and out of tool calls, in earlier conversation turns, streamed replies, documents sent for embeddings, and the logs and traces that capture all of it. A technique that covers one of these and misses the rest leaves real gaps. A clear grasp of <a class="bl-link" href="/blog/what-is-pii/">types of personally identifiable information</a> is the starting point for deciding what each technique has to catch.</p>
+
+<h2>PII Detection Techniques That Every Protection Method Depends On</h2>
+
+<p><strong>Detection techniques find PII using patterns, checksums, named entity recognition, nearby labels and secret signatures. Every protection method depends on them, because a value that isn't detected can't be redacted, masked or tokenized.</strong></p>
+
+<p>Redaction, masking and tokenization all act on what detection finds. When detection misses a value, every downstream technique misses it too. Most production systems combine several methods:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Detection method</th><th>How it finds PII</th><th>Best at</th><th>Weak spot</th></tr></thead>
+    <tbody>
+      <tr><td>Pattern matching</td><td>Matches known shapes such as email formats, phone layouts and card number lengths</td><td>Structured values with predictable formats</td><td>Values written in unusual formats or split across lines</td></tr>
+      <tr><td>Checksum validation</td><td>Runs the math built into some identifiers, such as the Luhn check on card numbers</td><td>Separating real IDs from random digit strings</td><td>Identifiers that have no checksum</td></tr>
+      <tr><td>Named entity recognition</td><td>Uses a language model to spot names, places and organizations in free text</td><td>Person names and locations</td><td>Names in languages or scripts the model wasn't trained on</td></tr>
+      <tr><td>Label and context detection</td><td>Looks for an identifying label like TFN or NRIC placed right before a number</td><td>IDs that look like ordinary numbers on their own</td><td>Values that appear without their label</td></tr>
+      <tr><td>Secret signatures</td><td>Matches credential formats, from cloud and model API keys to private keys, connection strings and auth tokens</td><td>Credentials pasted into logs and support chats</td><td>Custom or internal secret formats</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Two settings shape how well detection performs in practice. A confidence threshold, often called detection sensitivity, decides how sure the detector must be before it acts. Too low, and ordinary words get replaced. Too high, and real values slip past. Custom terms let you add identifiers specific to your business, such as employee numbers or matter IDs, which no off-the-shelf detector knows about.</p>
+
+<p>Detection has limits too. Coverage for regional IDs varies widely between tools, names in some scripts are harder to recognize, and text that describes a medical condition or a debt can be sensitive without containing a single identifier. Any serious approach to <a class="bl-link" href="/blog/pii-protection-for-llm/">PII protection in LLM apps</a> handles detection as a layer to test and tune, never as a solved problem.</p>
+
+<h2>Data Minimization and Access Controls as the Base Layer of PII Protection</h2>
+
+<p><strong>Data minimization keeps unneeded fields out of every request, and access controls limit who can see real values. Together they shrink what needs protecting before any other technique runs, so every later layer has less to catch.</strong></p>
+
+<h3>Data Minimization</h3>
+
+<p>The safest PII is the PII that never enters the request. Minimization means sending a model only the fields its task needs, narrowing retrieval queries and keeping attachments such as IDs or bank statements out of prompts.</p>
+
+<p>Take an assistant that summarizes client contracts. A summary of payment terms needs the clauses, the amounts and the dates. It doesn't need the client's home address, the signatory's passport number or the email thread the contract arrived in. Removing those fields costs nothing in answer quality and removes a whole category of risk. Minimization can't handle sensitive meaning inside the text itself, which is why it works as a base layer beneath the other techniques.</p>
+
+<h3>Access Controls and Least Privilege</h3>
+
+<p>Access controls decide who and what can touch real values once they exist in your systems. In an LLM application, that usually covers:</p>
+
+<ul>
+
+  <li>Service keys scoped so each application can only call the actions it needs</li>
+
+  <li>Separate workspaces for each tenant or business unit, so settings and data never mix</li>
+
+  <li>Roles for administrators and members, with changes to detection settings limited to a few people</li>
+
+  <li>Least privilege for staff, so support agents see what their job requires and nothing more</li>
+
+</ul>
+
+<h3>Reveal Rules and Log Hygiene</h3>
+
+<p>When values are protected by a reversible technique, the next question is who can turn them back into real data. Sensible reveal rules return real values only to the user who created them, give everyone else access through time-limited grants with a recorded reason, and refuse reveals when the system checking those rules is unavailable.</p>
+
+<p>Logs need the same care. Tracing tools and audit logs capture request bodies by design, so they should hold only protected content and masked values. Retention rules then decide how long protected values live, and a purge process removes them when a deletion request arrives.</p>
+
+<p><strong>When LLM features grow into AI agents:</strong> agents retrieve records, hold cards or files and take actions across many steps, which widens the access question considerably. <a class="bl-link" href="/ai-vault/">Enigma AI Vault</a> extends these controls to agents, keeping release decisions for real values outside the model.</p>
+
+<h2>Redaction and Masking Techniques for LLMs and Where Each One Breaks</h2>
+
+<p><strong>Redaction deletes a value and leaves a placeholder, whereas masking hides part of a value or swaps in a fake one of the same shape. Both are one-way techniques that protect data by removing information the model may need.</strong></p>
+
+<h3>Redaction</h3>
+
+<p>Redaction replaces each detected value with a fixed label. It is the simplest technique to build and the easiest to explain to an auditor.</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Original: Send the signed NDA to Marcus Lee and copy his counsel, Dana Ortiz, at dana.ortiz@example.com.
+Redacted: Send the signed NDA to [REDACTED] and copy his counsel, [REDACTED], at [REDACTED].</code></pre>
+</div>
+
+<p>The model can no longer tell the two people apart, and the reply can't include either name because nothing is kept to restore. A blank sitting beside a label like SSN also raises the chance of a refusal. Redaction fits values the model never needs and the user never expects back, such as a card number pasted into a complaint about delivery times.</p>
+
+<h3>Partial and Format-Preserving Masking</h3>
+
+<p>Masking keeps some of the original visible or replaces the value with a realistic fake. Common variants look like this:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Masking style</th><th>Original</th><th>Masked</th></tr></thead>
+    <tbody>
+      <tr><td>Partial masking</td><td>4111 1111 1111 1234</td><td>XXXX XXXX XXXX 1234</td></tr>
+      <tr><td>Partial masking</td><td>dana.ortiz@example.com</td><td>d***@example.com</td></tr>
+      <tr><td>Format-preserving masking</td><td>Dana Ortiz</td><td>Leah Brandt</td></tr>
+      <tr><td>Format-preserving masking</td><td>415-555-0142</td><td>628-555-0199</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Partial masking suits screens and reports where staff need to confirm a record without seeing all of it. Format-preserving masking keeps downstream code working, since an email still looks like an email. Inside LLM requests, both have limits. Partial values still leak fragments, and fake values can confuse a model if the same person gets a different fake name in each request.</p>
+
+<h3>Generalization</h3>
+
+<p>Generalization replaces an exact value with a range or category. An age of 34 becomes 30 to 39, a street address becomes a city, and a salary becomes a band. It works well for analytics-style questions where precision doesn't matter, such as asking a model to describe trends across a client base. It breaks down for any task about a specific person, and careless bands can still single someone out in a small group. Teams moving beyond basic <a class="bl-link" href="/blog/pii-masking-for-llm/">masking data in LLM requests</a> usually find these one-way techniques hit their limits as soon as a conversation involves several people.</p>
+
+<h2>How Format-Preserving Encryption Protects PII in LLM Applications</h2>
+
+<p><strong>Format-preserving encryption scrambles a value with a secret key while keeping its length and character set, so a card number stays sixteen digits. Anyone holding the key can decrypt it, which makes key control the real security boundary.</strong></p>
+
+<p>Format-preserving encryption, often shortened to FPE, applies a keyed cipher that outputs a value in the same format as the input. Standardized modes such as FF1 are commonly used for structured fields like card numbers, account numbers and national IDs.</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Original card number:  4111 1111 1111 1111
+FPE output (example):  7294 5302 8817 6643</code></pre>
+</div>
+
+<p>The output fits the same database column and passes the same format checks, which is why FPE is popular when older systems can't accept a different field shape. The same key that encrypts the value can decrypt it.</p>
+
+<p>How it compares in practice:</p>
+
+<ul>
+
+  <li><strong>Strong fit:</strong> structured fields in databases, payment systems and file exports, where schemas are fixed and changing field formats is expensive.</li>
+
+  <li><strong>Weaker fit inside LLM prompts:</strong> an encrypted card number still looks like a card number, so models may treat it as real, and labels around it can still trigger refusals.</li>
+
+  <li><strong>Key exposure:</strong> any application holding the key can see plaintext again, so the key management behind it sets the real level of protection.</li>
+
+  <li><strong>Free text:</strong> FPE needs to know exactly where a value starts and ends, so it relies on detection as heavily as any other technique when values sit inside sentences.</li>
+
+</ul>
+
+<p>Encryption remains essential for data at rest and in transit. On its own, though, it doesn't stop an authorized application from retrieving plaintext, and it doesn't reduce who receives the data in the first place.</p>
+
+<h2>How Pseudonymization and Reversible Tokenization Protect PII in LLMs</h2>
+
+<p><strong>Pseudonymization replaces identifiers with references that need separate information to link back, whereas reversible tokenization is one specific way to do it, holding every original value in a vault and restoring it on demand.</strong></p>
+
+<h3>Pseudonymization</h3>
+
+<p>Pseudonymization is a broad category. The defining idea is that the data can no longer be tied to a person without extra information kept somewhere else. Two common approaches show up in LLM applications.</p>
+
+<p>Keyed hashing runs each value through a hash function with a secret key, so the same name always produces the same output. It keeps references consistent across requests, but it is one-way, so the original can't be restored in a reply. Unkeyed hashes are weaker still, since short values such as phone numbers can be guessed by hashing every possible number.</p>
+
+<p>Session placeholders swap values for labels such as PERSON_1 and PERSON_2, and keep the mapping for the length of one conversation. They restore values within that session, then forget the mapping, so the same customer gets a new label the next day.</p>
+
+<h3>Reversible Tokenization</h3>
+
+<p>With reversible tokenization, each sensitive value becomes a token whose mapping sits in a secure vault. In the format the NoPII page uses, a request looks like this:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Before: Send the signed NDA to Marcus Lee and copy his counsel, Dana Ortiz, at dana.ortiz@example.com.
+After:  Send the signed NDA to [NAME: Lm8Qa2v] and copy his counsel, [NAME: Kt4Pw9s], at [EMAIL: Dx7Hn3c].</code></pre>
+</div>
+
+<p>Four properties make the approach work when PII is sent to an LLM:</p>
+
+<ol>
+
+  <li>Deterministic tokens give the same value the same token every time, so Marcus stays one person from the first message onward.</li>
+
+  <li>Round-trip detokenization swaps tokens back for real values before the reply reaches your application, so users read normal answers.</li>
+
+  <li>Context phrase neutralization replaces labels that trigger refusals, so a model sees ID number where the text said social security number, account number in place of credit card number and date where it said date of birth.</li>
+
+  <li>Blocking on failure stops a request when tokenization can't run, and a restore that fails leaves the token in the reply, so an error never reveals the original.</li>
+
+</ol>
+
+<h3>How the Two Differ</h3>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Point of comparison</th><th>Keyed hashing</th><th>Session placeholders</th><th>Reversible tokenization</th></tr></thead>
+    <tbody>
+      <tr><td>Real value restored in replies</td><td>No</td><td>Within one session</td><td>Yes, under reveal rules</td></tr>
+      <tr><td>Same reference across sessions</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Location of the mapping</td><td>Nowhere, only the key</td><td>Application memory</td><td>Secure vault</td></tr>
+      <tr><td>Handling of deletion requests</td><td>Hard, outputs stay linkable</td><td>Mapping expires on its own</td><td>Tokens purged at the vault</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Tokenized data still counts as pseudonymous, because whoever controls the vault can link it back. That link is what makes restoring values possible, and it is also why the vault needs strict controls. For a broader primer, see <a class="bl-link" href="/blog/what-is-tokenization/">how tokenization works</a> and why a token carries none of the value it replaces.</p>
+
+<h2>When Synthetic Data and Self-Hosted Models Fit PII Protection for LLMs</h2>
+
+<p><strong>Synthetic data suits testing, evaluation and fine-tuning where no real person needs to appear, and self-hosted models suit isolated environments. Neither replaces protection for live requests that must answer questions about real customers.</strong></p>
+
+<h3>Synthetic Data</h3>
+
+<p>Synthetic data generators produce records that look and behave like real ones without describing any real person. Teams use them to build test suites, evaluate prompts before launch, and create fine-tuning sets without copying customer records into training data. Fidelity is the weak point. A synthetic contract set may miss the odd clauses and formatting quirks that real contracts contain, so results need checking against real samples under controlled access. Synthetic data also can't help a live assistant answer a question about an actual client, because the whole point of that request is the real client.</p>
+
+<h3>Self-Hosted Models</h3>
+
+<p>Running an open model on your own infrastructure means requests never reach an outside provider. That takes provider logs and retention out of the equation entirely, which matters in air-gapped or highly regulated settings. The trade-offs are real:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Benefit</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td>No third-party provider receives prompts</td><td>Hardware, scaling and model updates become your responsibility</td></tr>
+      <tr><td>Full control over where data and logs live</td><td>Open models may trail frontier models on complex reasoning tasks</td></tr>
+      <tr><td>Fits environments with no outside network access</td><td>PII still lands in your own logs, caches and vector stores</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Self-hosting moves the boundary without removing the need for minimization, access controls and clean logs inside your own walls. Many teams also want the strongest available models for customer-facing features, which usually means a hosted provider.</p>
+
+<h3>Differential Privacy</h3>
+
+<p>Differential privacy adds carefully calibrated noise to statistics or training processes so no single record can be singled out from the results. It belongs in analytics and model training, where you care about patterns across many people. It doesn't fit live LLM requests, since an assistant summarizing a contract needs the actual clauses of the actual contract.</p>
+
+<h2>How PII Protection Techniques for LLM Applications Differ</h2>
+
+<p><strong>Redaction, masking and hashing remove information for good, whereas encryption and tokenization can be reversed. With hosted models, only tokenization keeps reasoning intact while the provider gets nothing usable.</strong></p>
+
+<p>The matrix below compares every technique on the points that matter most when PII is headed for an LLM:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Technique</th><th>Reversibility</th><th>Model reasoning</th><th>What the provider receives</th><th>Best fit</th><th>Avoid when</th></tr></thead>
+    <tbody>
+      <tr><td>Data minimization</td><td>Not needed</td><td>Intact for the fields kept</td><td>Only the fields the task uses</td><td>Every request, as a first step</td><td>Never, it always helps</td></tr>
+      <tr><td>Redaction</td><td>None</td><td>Weakened</td><td>Fixed placeholders</td><td>Values the model and user never need</td><td>Several people appear in one thread</td></tr>
+      <tr><td>Partial masking</td><td>None</td><td>Partly kept</td><td>Fragments of real values</td><td>Screens and reports for staff</td><td>Fragments still identify someone</td></tr>
+      <tr><td>Format-preserving masking</td><td>None</td><td>Partly kept</td><td>Fake but realistic values</td><td>Test data and downstream code</td><td>Consistency across requests matters</td></tr>
+      <tr><td>Generalization</td><td>None</td><td>Trends only</td><td>Ranges and categories</td><td>Analytics questions</td><td>Tasks about one specific person</td></tr>
+      <tr><td>Format-preserving encryption</td><td>Possible with the key</td><td>Partly kept</td><td>Encrypted values in the original format</td><td>Structured fields in fixed schemas</td><td>Free text inside prompts</td></tr>
+      <tr><td>Keyed hashing</td><td>None</td><td>Consistent references only</td><td>Consistent one-way values</td><td>Linking records across analytics</td><td>Users expect real values in replies</td></tr>
+      <tr><td>Reversible tokenization</td><td>Under reveal rules</td><td>Fully intact</td><td>Tokens that reference nothing</td><td>Live LLM features on customer data</td><td>Tasks needing the literal value</td></tr>
+      <tr><td>Synthetic data</td><td>Not applicable</td><td>Intact on fake records</td><td>Generated records</td><td>Testing, evaluation, fine-tuning</td><td>Answering questions about real people</td></tr>
+      <tr><td>Self-hosted models</td><td>Not applicable</td><td>Depends on the model</td><td>Nothing, no provider involved</td><td>Isolated or air-gapped environments</td><td>Frontier model quality is required</td></tr>
+      <tr><td>Differential privacy</td><td>Not applicable</td><td>Aggregates only</td><td>Noisy aggregates</td><td>Analytics and training</td><td>Any task about one record</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Look across the rows and the trade-off becomes clear. Techniques that remove information protect the provider boundary but weaken the answer. Techniques that keep information usable, such as encryption, often leave something the provider or the model can misread. Choosing well means weighing those trade-offs against what each feature does, and deciding where <a class="bl-link" href="/blog/data-redaction-for-ai/">data redaction for AI</a> still makes sense alongside more capable options.</p>
+
+<h2>Why Reversible Tokenization Should Be Your Choice to Protect PII in LLMs</h2>
+
+<p><strong>Reversible tokenization should be your default whenever PII has to reach an LLM, since the provider gets only meaningless tokens, the model keeps reasoning and replies come back with real values, with requests blocked when protection fails.</strong></p>
+
+<h3>Why Tokenization Wins When PII Goes to an LLM</h3>
+
+<p>For features that send customer data to a hosted model and need useful answers back, tokenization is the only technique that solves both sides of the problem at once. Here is why it comes out ahead:</p>
+
+<ol>
+
+  <li><strong>Nothing usable reaches the provider:</strong> tokens reference nothing outside your vault, so provider logs and retention hold no real identifiers. Partial masking and generalization still pass fragments of the truth along.</li>
+
+  <li><strong>Model reasoning survives:</strong> deterministic tokens keep different people distinct and each person consistent, which holds long conversations and chained reasoning together. Redaction collapses everyone into one placeholder.</li>
+
+  <li><strong>Users get real answers:</strong> round-trip detokenization restores names, emails and account references before the reply reaches your application. Redaction and hashing leave blanks.</li>
+
+  <li><strong>Refusals drop:</strong> context phrase neutralization removes the labels that make models decline scrubbed requests.</li>
+
+  <li><strong>Plaintext lives somewhere else:</strong> tokenization removes plaintext from ordinary systems, while encryption leaves it one key away for any application that holds that key.</li>
+
+  <li><strong>You keep your choice of model:</strong> tokenization sits in front of any hosted provider, so teams don't have to trade frontier model quality for privacy the way self-hosting often demands.</li>
+
+  <li><strong>Failures stay safe:</strong> a tokenization layer that blocks the request on error never sends data out by accident, while best-effort filters let it through.</li>
+
+  <li><strong>Governance gets simpler:</strong> logs and traces hold only tokens, reveal rules decide who sees real values, and deletion requests resolve at the vault. Sign-off from compliance can then depend on controls you own.</li>
+
+</ol>
+
+<h3>Where Other Techniques Still Fit</h3>
+
+<p>Choosing tokenization as the default doesn't make the other techniques obsolete. Each still has a job:</p>
+
+<ul>
+
+  <li>Redaction for values nobody downstream needs, such as card numbers in an unrelated complaint</li>
+
+  <li>Synthetic data and differential privacy for testing, evaluation, fine-tuning and analytics</li>
+
+  <li>Format-preserving encryption for structured fields in databases with fixed schemas</li>
+
+  <li>Self-hosted models for environments that can't reach an outside network at all</li>
+
+</ul>
+
+<p>Tokenization also has limits to plan around. It depends on detection, so values in unrecognized formats pass through. Fuzzy matching on names doesn't work once each name is a token, and tasks that need the literal value, such as sorting ID numbers numerically, belong in your own code.</p>
+
+<h3>How to Combine Tokenization With Other Controls</h3>
+
+<p>The strongest setups layer techniques in a deliberate order. Minimization comes first, so fewer values reach the tokenization layer. Tokenization then protects everything that remains, whether it sits in a message, a tool call, a streamed reply or a document headed for an embedding index. Access controls, reveal rules and clean logs govern what happens after the reply. Testing with representative records before launch, and monitoring detections by entity type afterward, confirms the layers work together. Stakes vary by sector, and Enigma's breakdown of <a class="bl-link" href="/solutions/industries/">AI data security across industries</a> explains how regulated sectors such as healthcare and financial services weigh them.</p>
+
+<h2>How Enigma NoPII Combines PII Protection Techniques for LLM Apps</h2>
+
+<p>For this layer, it doesn't matter which LLM or framework a team chooses. Acting as a reverse proxy ahead of the provider, NoPII relies on Enigma Vault as the underlying infrastructure where each token is kept. <a class="bl-link" href="/nopii/">NoPII</a> supports nine providers, Anthropic, Gemini and OpenAI among them, and setup means pointing your SDK's base URL at NoPII with two lines of code.</p>
+
+<p>Here is how the techniques in this article map to what NoPII does:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Technique</th><th>How NoPII applies it</th></tr></thead>
+    <tbody>
+      <tr><td>PII detection</td><td>A default set of eleven entity types, over two dozen opt-in regional types, checksums where formats support them, 14 secret pattern families, tunable sensitivity and custom terms</td></tr>
+      <tr><td>Reversible tokenization</td><td>Deterministic tokens with round-trip detokenization, including streamed replies restored in flight</td></tr>
+      <tr><td>Context phrase neutralization</td><td>Labels such as social security number become neutral wording before the request leaves</td></tr>
+      <tr><td>Blocking on failure</td><td>Any tokenization failure stops the request, by design</td></tr>
+      <tr><td>Coverage across the request</td><td>Messages, system prompt content and tool calls in both directions, served through Chat Completions, the Responses API and Anthropic Messages, plus embeddings on supported providers</td></tr>
+      <tr><td>Access controls</td><td>Reveal policy, reveal grants with a recorded reason, roles and separate workspaces per tenant</td></tr>
+      <tr><td>Logging and retention</td><td>Langfuse traces with tokenized content only, an audit log with masked values, configurable token retention and token purge</td></tr>
+      <tr><td>Encryption</td><td>Per-customer AES-256 keys on vaulted data</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Minimization stays with your team, since NoPII protects whatever you send and sending less is still the best start. Teams can use NoPII as a hosted service or deploy both components inside their own environment. The underlying Enigma Vault platform holds PCI DSS Level 1 and SOC 2 Type II, with a BAA on offer for healthcare workloads.</p>
+
+<p>A few boundaries apply. NoPII scans text, so images and audio need separate handling. Staff using consumer chatbot sites need endpoint data-loss prevention, and detection isn't yet dependable for names written in Thai or in East Asian scripts.</p>
+
+<p>The <a class="bl-link" href="/nopii/demo/">NoPII live demo</a> runs a sample request through tokenization and back.</p>
+
+<p>To start protecting PII in your own LLM requests, <a class="bl-link" href="https://app.nopii.co">start free with NoPII</a> on a plan that includes one million protected tokens monthly and asks for no credit card.</p>

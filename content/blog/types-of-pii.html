@@ -1,0 +1,476 @@
+---
+title: "Types of PII Explained With Examples and How to Protect Each One"
+slug: "types-of-pii"
+layout: "pii-style"
+metaTitle: "Types of PII: Categories and Examples With Protection for Each"
+description: "Learn the main types of PII, from direct and indirect identifiers to sensitive, regulated and emerging categories, with examples and the right protection for each."
+subtitle: "The main types of PII are direct and indirect identifiers, grouped by how easily they reveal a person, and sensitive and non-sensitive PII, grouped by potential harm. Regulated categories such as PHI and cardholder data add legal rules on top."
+date: 2026-12-03T09:00:00
+category: "PII"
+author: "abhilash-kumar"
+readTime: 21
+heroImage: "/assets/blog/img-09.png"
+heroAlt: "Types of PII Explained With Examples and How to Protect Each One"
+excerpt: "Learn the main types of PII, from direct and indirect identifiers to sensitive, regulated and emerging categories, with examples and the right protection for each."
+tags: ["nopii", "ai", "pii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What are the main types of PII that businesses need to protect?"
+    a: "Businesses need to protect direct identifiers like SSNs, quasi-identifiers like a birth date or ZIP code, and sensitive data like card numbers and health records. Regulated types such as PHI and cardholder data carry extra legal duties."
+  - q: "Is an IP address considered personally identifiable information?"
+    a: "In many cases, yes. An IP address is an indirect identifier that can link activity to a household or device, and laws such as GDPR and CCPA treat it as personal data. HIPAA also lists it among identifiers in health data."
+  - q: "Is a date of birth considered sensitive PII or non-sensitive PII?"
+    a: "On its own, a date of birth is usually non-sensitive PII. Combined with a name or ZIP code it becomes a strong identifier that supports identity theft, so most businesses protect it almost as closely as sensitive data."
+  - q: "Do login credentials and API keys count as a type of PII?"
+    a: "Account logins with passwords count as sensitive personal information under CPRA. API keys and connection strings aren't personal data themselves, but they unlock the systems holding PII, so they need the same care."
+  - q: "Which types of PII require the highest level of protection?"
+    a: "Government ID numbers, card numbers, health records, biometric data and account credentials need the strongest protection, because exposure causes lasting harm and most of these values are difficult or impossible to change."
+---
+
+<p><strong>The main types of PII are direct and indirect identifiers, grouped by how easily they reveal a person, and sensitive and non-sensitive PII, grouped by potential harm. Regulated categories such as PHI and cardholder data add legal rules on top.</strong></p>
+
+<p>A single mortgage application can hold a borrower's name, Social Security number, bank statements, employer details and the IP address of the laptop used to submit it. Every one of those fields is PII, yet each belongs to a different type, carries a different level of risk and falls under different rules.</p>
+
+<p>Treating all PII the same way usually goes wrong in one of two directions. Teams either lock down harmless fields so tightly that nobody can work with them, or they leave the dangerous ones sitting in logs, exports and LLM requests. Knowing the types is what lets you protect each field at the level it actually needs.</p>
+
+<h2>What Are the Different Types of PII and How Are They Categorized</h2>
+
+<p><strong>Types of PII are grouped three ways: by how easily data identifies someone, by how much harm its exposure causes and by which laws regulate it. Most real records mix several types, so one field can belong to more than one group.</strong></p>
+
+<p>The US National Institute of Standards and Technology describes PII as information that is either linked to a person or linkable to one. That idea underpins the first classification. Privacy laws and security teams then add a second lens based on harm, and regulators layer specific categories on top.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Classification</th><th>Types within it</th><th>Typical examples</th></tr></thead>
+    <tbody>
+      <tr><td>Identifiability</td><td>Direct identifiers and indirect identifiers</td><td>Passport number, ZIP code</td></tr>
+      <tr><td>Sensitivity</td><td>Sensitive PII and non-sensitive PII</td><td>Card number, business email</td></tr>
+      <tr><td>Regulation</td><td>PHI, cardholder data, non-public financial data, special category data, sensitive personal information</td><td>Medical record number, card number with expiry date</td></tr>
+      <tr><td>Format</td><td>Structured PII and unstructured PII</td><td>Database column, support ticket</td></tr>
+      <tr><td>Emerging use</td><td>Chat transcripts, model responses, embeddings, inferred data</td><td>Chatbot conversation log</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>These classifications overlap constantly. A Social Security number is a direct identifier, sensitive PII and a regulated data element all at once. When a record holds several types, protect it at the level its most sensitive field demands.</p>
+
+<p>The broader <a class="bl-link" href="/blog/what-is-pii/">definition of personally identifiable information</a> covers the basics, while each type gets a closer look below.</p>
+
+<h2>What Is the Difference Between Direct and Indirect PII Identifiers</h2>
+
+<p><strong>Direct identifiers point to one person on their own, such as a Social Security or passport number, whereas indirect identifiers such as a ZIP code or birth date identify someone only when combined with other details.</strong></p>
+
+<h3>Direct Identifiers</h3>
+
+<p>Direct identifiers, sometimes called linked PII, need no extra context. If a Social Security number shows up in a support ticket, there is no doubt whose record it belongs to. Exposure of a single direct identifier is enough to cause harm, which is why these fields need the strongest isolation.</p>
+
+<ul>
+
+  <li><strong>Government-issued numbers:</strong> Social Security numbers, driver's license and passport numbers, and taxpayer IDs such as an ITIN or EIN. Outside the US, the same role is played by numbers like India's Aadhaar and PAN or the UK National Insurance number.</li>
+
+  <li><strong>Biometric and genetic data:</strong> Fingerprints, face geometry, voiceprints and DNA results. Unlike a password, a fingerprint can't be reissued once it leaks.</li>
+
+  <li><strong>Contact details tied to one person:</strong> Full legal name in most contexts, plus personal email, mobile number and home street address.</li>
+
+  <li><strong>Financial and account numbers:</strong> Credit and debit card numbers, bank account and routing numbers, IBANs and crypto wallet addresses linked to a verified customer.</li>
+
+  <li><strong>Medical identifiers:</strong> Medical record numbers, health plan member numbers and the Medicare Beneficiary Identifier.</li>
+
+</ul>
+
+<p>Government identifiers change from country to country, and any business serving customers abroad will meet many of them:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Country</th><th>Government and national identifiers</th></tr></thead>
+    <tbody>
+      <tr><td>United States</td><td>Social Security number, passport and driver's license numbers, bank account number, Medicare Beneficiary Identifier, ITIN, TIN and EIN</td></tr>
+      <tr><td>India</td><td>Aadhaar, PAN, passport number, voter ID and vehicle registration number</td></tr>
+      <tr><td>United Kingdom</td><td>National Insurance number and NHS number</td></tr>
+      <tr><td>Australia</td><td>Tax File Number, ABN, ACN and Medicare number</td></tr>
+      <tr><td>Singapore</td><td>NRIC and FIN</td></tr>
+      <tr><td>Spain</td><td>DNI, NIE and NIF</td></tr>
+      <tr><td>Italy</td><td>Codice fiscale, VAT number, passport, identity card and driving licence numbers</td></tr>
+      <tr><td>Poland</td><td>PESEL number</td></tr>
+      <tr><td>Finland</td><td>Personal identity code (henkilötunnus)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Many of these carry a built-in checksum, such as Aadhaar or a card number's Luhn digit, which helps separate a real identifier from a random string of digits. Others, like Australia's TFN or Singapore's NRIC, look like ordinary numbers unless a label sits beside them.</p>
+
+<h3>Indirect Identifiers and Quasi-Identifiers</h3>
+
+<p>Indirect identifiers, also called linkable PII or quasi-identifiers, describe a person without naming them. Each one could fit thousands of people on its own.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Group</th><th>Examples</th><th>How it narrows identity</th></tr></thead>
+    <tbody>
+      <tr><td>Location</td><td>ZIP code, city, GPS coordinates</td><td>Shrinks the pool to people in one area</td></tr>
+      <tr><td>Demographics</td><td>Date of birth, gender, nationality, marital status</td><td>Splits that pool by age and background</td></tr>
+      <tr><td>Device and network data</td><td>IP addresses, device IDs, browser fingerprints, cookies</td><td>Links activity across sessions to one device</td></tr>
+      <tr><td>Employment and education</td><td>Job title, employer, professional license number, graduation year</td><td>Points to a small group inside one organization</td></tr>
+      <tr><td>Behavioral and transactional records</td><td>Purchase history, search activity, app usage logs, vehicle registration numbers</td><td>Reveals habits unique to one person</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>How Indirect Identifiers Combine Into One Identity</h3>
+
+<p>The real risk appears when indirect identifiers meet. Take a CRM record holding a customer's ZIP code and birth date, and a support ticket that mentions where she works. None of those fields names her, yet together they may describe exactly one person.</p>
+
+<p>A quick way to test a dataset for this risk:</p>
+
+<ol>
+
+  <li>List every field that could act as a quasi-identifier, including dates, locations and job details.</li>
+
+  <li>Count how many records share each combination of those fields.</li>
+
+  <li>Treat any combination shared by only one or a handful of records as a direct identifier in practice.</li>
+
+  <li>Generalize or drop fields until no small group stands out, for example by using age ranges or only the first part of a postal code.</li>
+
+</ol>
+
+<p>This is also why removing names rarely makes a dataset anonymous, and it sits at the heart of <a class="bl-link" href="/blog/pseudonymization-vs-anonymization/">the difference between pseudonymization and anonymization</a>.</p>
+
+<h2>What Is the Difference Between Sensitive and Non-Sensitive PII</h2>
+
+<p><strong>Sensitive PII can cause serious harm if exposed, such as identity theft or fraud, whereas non-sensitive PII like a business email carries low risk on its own. Context can turn non-sensitive data into sensitive data very quickly.</strong></p>
+
+<p>Identifiability measures how easily data points to a person. Sensitivity measures how badly that person could be hurt if the data leaked. The two lenses answer different questions, so security teams use both.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Dimension</th><th>Sensitive PII</th><th>Non-sensitive PII</th></tr></thead>
+    <tbody>
+      <tr><td>What it means</td><td>Data whose exposure could lead to identity theft, financial loss, discrimination or physical harm</td><td>Information that rarely harms anyone on its own</td></tr>
+      <tr><td>Public availability</td><td>Almost never public, since it stays private by design</td><td>Often visible on company websites, professional profiles and directories</td></tr>
+      <tr><td>Result of a leak</td><td>Account takeover, fraudulent credit, medical identity theft and regulatory penalties</td><td>Spam, cold calls and better-targeted phishing</td></tr>
+      <tr><td>Examples</td><td>SSNs, card numbers, diagnoses, biometric templates, passwords, precise location</td><td>Business email, work phone, job title, company name, city</td></tr>
+      <tr><td>Expected controls</td><td>Encryption, tokenization, strict access rules and audit logging</td><td>Standard access controls and minimization in logs</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>When Context Changes the Risk</h3>
+
+<p>Sensitivity isn't fixed to a field. A person's name on a public conference attendee list is low-risk. The same name on a clinic's appointment schedule reveals who is receiving treatment, and on a loan application it sits beside income and credit details.</p>
+
+<p>A few other shifts businesses run into:</p>
+
+<ul>
+
+  <li><strong>Phone numbers:</strong> A work number on a business card is harmless, while the personal number used for two-factor codes attracts SIM-swap fraud.</li>
+
+  <li><strong>Employee lists:</strong> A staff directory is routine, yet the same list with salaries or performance ratings is sensitive.</li>
+
+  <li><strong>Email addresses:</strong> A newsletter list carries little risk, but the inbox of a debt collection agency reveals who owes money.</li>
+
+</ul>
+
+<p>Several laws turn this idea into formal categories, which is where regulated types of PII come in.</p>
+
+<h2>Which Types of PII Are Regulated Under US and Global Privacy Laws</h2>
+
+<p><strong>Regulated types of PII include protected health information under HIPAA, cardholder data under PCI DSS, non-public financial data under GLBA, special category data under GDPR and sensitive personal information under California's CPRA.</strong></p>
+
+<p>Each framework below defines its own category, with its own duties around storage, sharing and breach notice. Requirements differ by sector and by where customers live, so legal teams decide how each one applies.</p>
+
+<h3>Protected Health Information Under HIPAA</h3>
+
+<p>Health data becomes protected health information when a covered entity, such as a provider or health plan, or one of its business associates holds it and it can be tied to a patient. HIPAA's Safe Harbor method names 18 identifiers, and every one of them has to go before a health dataset is treated as de-identified:</p>
+
+<ol>
+
+  <li>Names</li>
+
+  <li>Geographic units smaller than a state, including street address, city, county and ZIP code</li>
+
+  <li>Dates tied to a person other than the year, such as birth, admission, discharge and death dates, plus ages over 89</li>
+
+  <li>Telephone numbers</li>
+
+  <li>Fax numbers</li>
+
+  <li>Email addresses</li>
+
+  <li>Social Security numbers</li>
+
+  <li>Medical record numbers</li>
+
+  <li>Health plan beneficiary numbers</li>
+
+  <li>Account numbers</li>
+
+  <li>Certificate and license numbers</li>
+
+  <li>Vehicle identifiers and serial numbers, including license plates</li>
+
+  <li>Device identifiers and serial numbers</li>
+
+  <li>Web URLs</li>
+
+  <li>IP addresses</li>
+
+  <li>Biometric identifiers such as fingerprints and voiceprints</li>
+
+  <li>Full-face photos and comparable images</li>
+
+  <li>Any other number, code or characteristic unique to the patient</li>
+
+</ol>
+
+<p>Deleting a patient's name is nowhere near enough. A visit date paired with a five-digit ZIP code keeps the record as PHI. Where the line between the two labels falls in day-to-day systems is explained in <a class="bl-link" href="/blog/pii-vs-phi-in-ai-agents/">this comparison of PII and PHI</a>.</p>
+
+<h3>Cardholder Data and Sensitive Authentication Data Under PCI DSS</h3>
+
+<p>PCI DSS splits payment data into two tiers with very different rules:</p>
+
+<ul>
+
+  <li>Cardholder data covers the primary account number, cardholder name, expiration date and service code. Once a PAN is stored with any of the others, the full set of PCI DSS requirements applies.</li>
+
+  <li>Sensitive authentication data covers full track data from the magnetic band or chip, the card verification code and PINs or PIN blocks. None of it may be stored after authorization, even when encrypted.</li>
+
+</ul>
+
+<p>Letting raw card numbers reach application servers, databases or logs pulls those systems into PCI DSS scope, which is why many businesses tokenize card data at the point of capture.</p>
+
+<h3>Non-Public Personal Information Under GLBA</h3>
+
+<p>The Gramm-Leach-Bliley Act applies to banks, lenders, insurers, investment advisers and many fintech companies. Its non-public personal information comes from three sources:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Source</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td>Details a consumer provides to get a product</td><td>Income, assets, Social Security number on a loan application</td></tr>
+      <tr><td>Records created by the relationship</td><td>Account balances, payment history, wire transfers</td></tr>
+      <tr><td>Information gathered while serving the customer</td><td>Data from consumer credit reports</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Publicly available records fall outside the definition unless they are derived from non-public data.</p>
+
+<h3>Special Category Data Under GDPR</h3>
+
+<p>GDPR treats certain personal data as so sensitive that processing it is prohibited by default unless a specific exception applies, such as explicit consent. Article 9 covers data revealing:</p>
+
+<ul>
+
+  <li>Racial or ethnic origin</li>
+
+  <li>Political opinions</li>
+
+  <li>Religious or philosophical beliefs</li>
+
+  <li>Trade union membership</li>
+
+  <li>Genetic data</li>
+
+  <li>Biometric data used to identify a person</li>
+
+  <li>Health data</li>
+
+  <li>Sex life or sexual orientation</li>
+
+</ul>
+
+<p>Article 10 adds separate restrictions for data about criminal convictions and offenses.</p>
+
+<h3>Sensitive Personal Information Under CPRA</h3>
+
+<p>California's CPRA created a defined set of sensitive personal information that consumers can ask businesses to limit:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Group</th><th>What CPRA includes</th></tr></thead>
+    <tbody>
+      <tr><td>Identity numbers</td><td>Passport, state ID, driver's license and Social Security numbers</td></tr>
+      <tr><td>Account access</td><td>Account logins, financial account or card numbers combined with security codes or passwords</td></tr>
+      <tr><td>Location</td><td>Precise geolocation</td></tr>
+      <tr><td>Background and beliefs</td><td>Racial or ethnic origin, religious or philosophical beliefs, union membership</td></tr>
+      <tr><td>Private communications</td><td>Contents of mail, email and text messages, unless the business is the intended recipient</td></tr>
+      <tr><td>Body and health</td><td>Genetic data, biometric data used for identification, health information, sex life or sexual orientation</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Emerging Categories of PII in Modern AI and Digital Applications</h2>
+
+<p><strong>Emerging categories of PII include chat transcripts and LLM requests, model responses, embeddings, inferred data, call transcripts and the secrets that travel alongside them. Each can identify someone without a labeled field.</strong></p>
+
+<p>Classic classifications were built around forms and databases. Newer systems create PII in shapes those frameworks didn't anticipate:</p>
+
+<ol>
+
+  <li><strong>Chat transcripts and LLM requests:</strong> A support chat, an internal copilot session or a request to a model provider can carry names, order numbers, account details and medical history in a single block of text. Once that text reaches a model provider, the provider's logging and retention terms govern everything inside it.</li>
+
+  <li><strong>Model responses that repeat PII:</strong> Replies can contain personal data as well, pulled from retrieved documents, earlier turns or the request itself. Any log that stores responses holds the same PII as one that stores requests.</li>
+
+  <li><strong>Embeddings and retrieval indexes:</strong> When support tickets or contracts are turned into vectors for search, the vector database becomes a second copy of customer data, usually stored with metadata that points back to the original record.</li>
+
+  <li><strong>Inferred and generated data:</strong> Predictions about a person, such as a credit risk score or a likely health condition, can be personal data in their own right. California's privacy law explicitly counts inferences used to build a profile of a consumer.</li>
+
+  <li><strong>Call recordings and transcripts:</strong> Contact center calls, telehealth sessions and ambient documentation tools turn spoken names, dates of birth and account numbers into text that flows into other systems.</li>
+
+  <li><strong>Secrets that travel with PII:</strong> API keys and database connection strings aren't personal data on their own, yet they unlock the systems that hold it and turn up in the same tickets and stack traces as customer details.</li>
+
+</ol>
+
+<h2>What Is Unstructured PII and Why Is It Harder to Detect and Protect</h2>
+
+<p><strong>Unstructured PII is personal data inside free text, documents, images and recordings, whereas structured PII sits in labeled database fields. It is harder to protect because nothing marks where a name or account number begins.</strong></p>
+
+<p>A database column called ssn tells every system exactly what it holds. A support ticket gives no such clue. Consider this message:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Hi, it's Arjun Mehta. My refund still hasn't arrived. PAN is ABCDE1234F and you can reach me on +91 98765 43210.</code></pre>
+</div>
+
+<p>A name, an Indian tax ID and a phone number all sit in one sentence, with nothing to separate them from ordinary words. Unstructured PII typically hides in:</p>
+
+<ul>
+
+  <li>Support tickets and live chat transcripts</li>
+
+  <li>Email threads and their attachments</li>
+
+  <li>Scanned IDs, PDFs and photos of documents</li>
+
+  <li>Call recordings and meeting transcripts</li>
+
+  <li>Free-text notes fields inside CRM and case management systems</li>
+
+</ul>
+
+<p>Finding PII in this kind of content takes several detection methods working together. Pattern matching catches values with predictable formats, such as email addresses and card numbers. Checksum validation confirms that a string of digits is a real card or ID number and not an order reference. Language models spot names and places in running text, and some IDs, like Australia's TFN or Singapore's NRIC, are only reliable when a label appears right before the number.</p>
+
+<p>Detection still has gaps. Values written in unusual formats slip past, and names in some scripts are harder for models to recognize. Once PII is found, it can be removed, masked or tokenized, and the trade-offs of <a class="bl-link" href="/blog/data-redaction-for-ai/">redacting data for AI</a> depend on whether anyone needs the values back later.</p>
+
+<h2>How to Protect Different Types of PII With the Right Controls</h2>
+
+<p><strong>Protect each type of PII by matching the control to its risk: minimize indirect identifiers, tokenize or encrypt sensitive values, never store card authentication data, restrict access to regulated records and keep logs free of plaintext.</strong></p>
+
+<p>No single control fits every type, so protection usually maps across the categories like this:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Type of PII</th><th>Recommended control</th><th>Why it fits</th></tr></thead>
+    <tbody>
+      <tr><td>Government ID numbers</td><td>Tokenize, with strict rules on who can reveal the real value</td><td>Most systems only need to reference the ID, never read it</td></tr>
+      <tr><td>Card numbers</td><td>Vault-based tokenization at the point of capture</td><td>Keeps raw PANs away from servers, databases and logs</td></tr>
+      <tr><td>Card verification codes and PINs</td><td>Never store after authorization</td><td>PCI DSS prohibits keeping them</td></tr>
+      <tr><td>Health records and PHI</td><td>Encrypt records, tokenize identifiers and limit access by role</td><td>Health data stays sensitive for a lifetime</td></tr>
+      <tr><td>Biometric templates</td><td>Isolated, encrypted storage</td><td>Fingerprints and face data can't be replaced once stolen</td></tr>
+      <tr><td>Credentials and API keys</td><td>Secret manager plus rotation after any exposure</td><td>Leaked keys open every system they guard</td></tr>
+      <tr><td>Indirect identifiers</td><td>Minimize and generalize, such as age ranges or partial postal codes</td><td>Combinations cause re-identification</td></tr>
+      <tr><td>Non-sensitive contact data</td><td>Role-based access and exclusion from logs</td><td>Low risk alone, useful for phishing in bulk</td></tr>
+      <tr><td>Unstructured text</td><td>Detection followed by tokenization before data leaves your systems</td><td>Free text hides every other type</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Two distinctions matter when choosing between controls. Encryption protects data at rest and in transit, yet an authorized application holding the key can still retrieve plaintext. Tokenization replaces the real value with a token, so ordinary systems never hold it at all. Tokenized data remains pseudonymous under most privacy laws, since the vault holder can reconnect each token to a person, so the vault needs tight access rules of its own.</p>
+
+<p>Teams evaluating vendors for this layer can compare options in this roundup of <a class="bl-link" href="/blog/best-pii-tokenization-software-for-enterprises/">PII tokenization software for enterprises</a>.</p>
+
+<h2>Which Types of PII Appear in LLM Requests and How to Keep Them Safe</h2>
+
+<p><strong>Customer names and contact details appear most in LLM requests, then account numbers, IDs, health details and secrets. Tokenizing them before the request reaches the provider keeps answers useful, whereas redaction removes context the model needs.</strong></p>
+
+<p>Once a business adds LLM features, every type above can end up inside a request to a model provider. The mix depends on the feature:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>LLM feature</th><th>Types of PII it usually carries</th></tr></thead>
+    <tbody>
+      <tr><td>Support ticket summaries and reply drafting</td><td>Customer names, emails, phone numbers, order details, partial card numbers</td></tr>
+      <tr><td>Claims summarization in insurance</td><td>Policyholder names, medical details, payment information, identity documents</td></tr>
+      <tr><td>Clinical documentation and intake notes</td><td>Patient names, dates of birth, medical record numbers</td></tr>
+      <tr><td>Resume screening and review summaries</td><td>Candidate names, addresses, work history, compensation</td></tr>
+      <tr><td>Fraud narratives in financial services</td><td>Account numbers and transaction histories</td></tr>
+      <tr><td>Debugging assistants for software teams</td><td>Connection strings, API keys and customer emails inside stack traces</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Keeping these types safe comes down to a few habits:</p>
+
+<ol>
+
+  <li><strong>Send only what the task needs:</strong> A claims summary depends on the incident details and policy terms, so a policyholder's home address and birth date can stay in your systems.</li>
+
+  <li><strong>Tokenize what remains:</strong> Deterministic tokens give the same person the same token every time, so the model still reasons correctly, and real values are restored in the reply.</li>
+
+  <li><strong>Cover every part of the request:</strong> Tool calls, streamed replies, system prompts and documents sent for embeddings carry PII as well.</li>
+
+  <li><strong>Block on failure:</strong> If protection can't run, the request should stop before it leaves.</li>
+
+  <li><strong>Keep records clean:</strong> Logs and traces should hold tokens and masked values, never plaintext.</li>
+
+</ol>
+
+<p>Redaction looks simpler but deletes the information a model uses to tell people apart. Teams weighing the options can see how this plays out for providers like OpenAI and Anthropic in <a class="bl-link" href="/blog/pii-protection-for-llm/">PII protection for LLMs</a>.</p>
+
+<h2>How Enigma NoPII Detects and Tokenizes Common Types of PII in LLM Calls</h2>
+
+<p>The LLM provider or framework behind your feature makes no difference here, because Enigma Vault is the underlying infrastructure guarding the PII in every request. Built on top of it, <a class="bl-link" href="/nopii/">NoPII</a> acts as an LLM privacy proxy for nine model providers, including Anthropic, OpenAI and Google Gemini. Connecting it means changing two lines that set your SDK's base URL.</p>
+
+<p>Here is how NoPII's detection lines up with each type of PII described earlier:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Type of PII</th><th>How NoPII handles it</th></tr></thead>
+    <tbody>
+      <tr><td>Direct contact identifiers</td><td>Person names, email addresses, phone numbers and street addresses by default, plus Indian address formats and PIN codes and UK street address formats as opt-in types</td></tr>
+      <tr><td>Financial identifiers</td><td>Credit and debit card numbers, IBANs and crypto wallet addresses by default, with US bank account numbers as an opt-in type</td></tr>
+      <tr><td>Government IDs</td><td>US Social Security, passport, driver's license and tax ID numbers, plus the regional identifiers listed earlier as opt-in types, enabled workspace by workspace</td></tr>
+      <tr><td>Medical identifiers</td><td>Medicare Beneficiary Identifier in the US, NHS numbers in the UK and Medicare numbers in Australia</td></tr>
+      <tr><td>Indirect identifiers</td><td>Dates, IP addresses in both v4 and v6 formats and URLs, detected by default</td></tr>
+      <tr><td>Secrets traveling with PII</td><td>14 secret pattern families, on by default for new accounts and checked on every request, streaming included</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>A few details shape what gets caught:</p>
+
+<ul>
+
+  <li>Several regional types are still in Beta.</li>
+
+  <li>Identifiers such as an Australian TFN or a Singapore NRIC are caught when their label sits next to the number.</li>
+
+  <li>Checksum validation runs where the format allows it, with Aadhaar as one example.</li>
+
+  <li>English names and places are recognized, as are names written in Hindi Devanagari script, a Beta capability.</li>
+
+  <li>Detection sensitivity can be adjusted for each workspace.</li>
+
+</ul>
+
+<p>Once a value is detected, NoPII swaps it for a deterministic token, so the model keeps track of each person across a conversation, and restores the real value before the response reaches your application, streamed replies included. Detection reads message content and system prompts, plus whatever a model passes into a tool call and whatever comes back from it. Embedding requests sent to Gemini, OpenAI, Fireworks, Mistral or Together are tokenized too.</p>
+
+<p>Two safeguards sit around that process:</p>
+
+<ul>
+
+  <li><strong>Context phrase neutralization:</strong> Labels that push models toward refusals are rewritten, so passport number reaches the model as document number.</li>
+
+  <li><strong>Fail-closed design:</strong> When detection or tokenization can't complete, the request is blocked and never forwarded.</li>
+
+</ul>
+
+<p>Some limits remain. NoPII reads text only, so PII inside images and audio needs separate handling. Name detection still struggles with Thai script and with names written in East Asian characters, and employees pasting data into consumer chatbot websites need endpoint data-loss prevention.</p>
+
+<p>NoPII runs as a cloud service or as a self-hosted edition, both on Enigma Vault infrastructure that is PCI DSS Level 1 and SOC 2 Type II, and healthcare teams can sign a BAA.</p>
+
+<p>The <a class="bl-link" href="/nopii/demo/">NoPII live demo</a> shows names, card numbers and ID numbers being swapped for tokens and then restored in a sample reply.</p>
+
+<p>To see how your own records are handled, <a class="bl-link" href="https://app.nopii.co">sign up for NoPII free</a>, which covers a million protected tokens every month without a credit card.</p>

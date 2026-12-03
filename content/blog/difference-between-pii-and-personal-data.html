@@ -1,0 +1,394 @@
+---
+title: "PII vs Personal Data: What Is the Difference Under GDPR and US Law"
+slug: "difference-between-pii-and-personal-data"
+layout: "pii-style"
+metaTitle: "PII vs Personal Data: What Is the Difference and Why It Matters"
+description: "PII is a US term for data that identifies a person, while personal data is GDPR's broader term for any information about an identifiable person. See how they differ, with examples."
+subtitle: "PII is a US term for information that can identify or trace a specific person, whereas personal data is the GDPR's broader legal term for any information relating to an identified or identifiable living person, including online identifiers."
+date: 2026-12-03T07:30:00
+category: "PII"
+author: "abhilash-kumar"
+readTime: 20
+heroImage: "/assets/blog/img-08.png"
+heroAlt: "PII vs Personal Data: What Is the Difference Under GDPR and US Law"
+excerpt: "PII is a US term for data that identifies a person, while personal data is GDPR's broader term for any information about an identifiable person. See how they differ, with examples."
+tags: ["nopii", "ai", "pii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "Is personal data the same thing as PII under privacy laws?"
+    a: "No. All PII counts as personal data, but personal data is broader. GDPR also covers IP addresses, cookie IDs, internal user IDs and opinions about a person, which many US frameworks don't treat as PII on their own."
+  - q: "Is an IP address considered PII or personal data?"
+    a: "Under GDPR, an IP address is personal data in most contexts, and CCPA covers it as personal information. Many US PII definitions treat a standalone IP address as non-PII unless it is linked to a named account or person."
+  - q: "Does the CCPA use the term PII or personal information?"
+    a: "The CCPA uses personal information, defined as data that identifies, relates to or could reasonably be linked with a consumer or household. It also defines sensitive personal information, which consumers can ask businesses to limit."
+  - q: "Is anonymized data still considered personal data under GDPR?"
+    a: "Truly anonymized data falls outside GDPR because no one can reasonably re-identify the person. Pseudonymized data, including hashed or tokenized records, stays personal data while separate information can link it back."
+  - q: "Can a person's name alone count as PII or personal data?"
+    a: "A common name alone may not identify anyone under US PII definitions, yet GDPR treats it as personal data once it relates to a specific person in context, such as a customer record, a ticket or an email thread."
+---
+
+<p><strong>PII is a US term for information that can identify or trace a specific person, whereas personal data is the GDPR's broader legal term for any information relating to an identified or identifiable living person, including online identifiers.</strong></p>
+
+<p>A support platform serving customers in Texas and Germany usually runs into this question during its first privacy review. The engineering team has built controls around PII, meaning names, Social Security numbers and card numbers. The EU customer's legal team asks about personal data, and their list includes IP addresses, cookie IDs, internal user IDs and even the opinions an agent writes in a ticket.</p>
+
+<p>Both teams are describing the same customers, yet they are working from different definitions. That gap decides which fields get protected, which records count in a breach and which obligations apply when that data reaches a vendor or an LLM provider.</p>
+
+<h2>What Is the Difference Between PII and Personal Data Under Privacy Laws</h2>
+
+<p><strong>PII asks whether data can identify a specific person, whereas personal data asks whether data relates to someone who is identified or identifiable. All PII is personal data, yet much personal data never counts as PII.</strong></p>
+
+<p>The two terms come from different legal traditions. PII grew out of US federal guidance, breach notification statutes and sector laws, where the focus is identity: can this data point to a real, named individual? Personal data comes from European data protection law, where privacy is treated as a fundamental right and the focus is identifiability: can this data be used to single out or affect a person, even without knowing their name?</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Term</th><th>Where it is used</th><th>Core test</th></tr></thead>
+    <tbody>
+      <tr><td>PII</td><td>US federal guidance, NIST, breach laws, sector rules</td><td>Can the data identify or trace a specific person</td></tr>
+      <tr><td>Personal data</td><td>GDPR, UK GDPR and several US state privacy laws</td><td>Does the data relate to an identified or identifiable living person</td></tr>
+      <tr><td>Personal information</td><td>CCPA as amended by CPRA, plus some other state laws</td><td>Can the data be linked to a consumer or a household</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The practical consequence is simple to state. A cookie ID or a device advertising ID may fall outside many US definitions of PII, while GDPR treats both as personal data because they let a business recognize and track one person over time.</p>
+
+<h2>What Is PII and How Is It Defined Under NIST and US Privacy Laws</h2>
+
+<p><strong>PII is information that can distinguish or trace an individual's identity, alone or combined with other data. The US has no single federal PII law, so its meaning comes from NIST guidance, sector laws and state breach statutes.</strong></p>
+
+<h3>The NIST Definition</h3>
+
+<p>The most widely used technical definition comes from NIST Special Publication 800-122. It describes PII as any information about an individual that can be used to distinguish or trace that person's identity, plus any other information that is linked or linkable to them, such as medical, educational, financial or employment details.</p>
+
+<p>NIST splits that into two groups. Linked information identifies someone on its own, such as a full name, Social Security number, passport number or biometric record. Linkable information doesn't identify anyone in isolation but can be combined with other data to do so, such as a ZIP code, date of birth, job title or gender. A broader look at <a class="bl-link" href="/blog/what-is-pii/">what PII covers</a> sets out how these groups play out across business systems.</p>
+
+<h3>Sector Definitions Under US Law</h3>
+
+<p>Because US privacy law is written sector by sector, several industries work with their own term:</p>
+
+<ul>
+
+  <li><strong>Healthcare:</strong> HIPAA protects protected health information, and its Safe Harbor standard names 18 identifiers whose removal is required for de-identification.</li>
+
+  <li><strong>Financial services:</strong> GLBA protects non-public personal information that consumers give banks, lenders and insurers, or that results from their transactions.</li>
+
+  <li><strong>Education:</strong> FERPA covers personally identifiable information inside student education records.</li>
+
+  <li><strong>Children's services:</strong> COPPA's definition of personal information includes persistent identifiers such as cookies and device serial numbers when they recognize a child over time.</li>
+
+</ul>
+
+<h3>State Breach Notification Laws</h3>
+
+<p>Every US state has a breach notification law, and most define personal information narrowly around identity theft risk. Notice is usually required when a person's name appears alongside one of these elements:</p>
+
+<ol>
+
+  <li>Social Security number</li>
+
+  <li>Driver's license or state ID number</li>
+
+  <li>Financial account or card number combined with the code or password that unlocks it</li>
+
+  <li>Medical or health insurance information, in a growing number of states</li>
+
+  <li>Username or email address combined with a password or security answer</li>
+
+</ol>
+
+<p>What these lists leave out is as telling as what they include. A standalone IP address, a session cookie or an internal customer ID often doesn't trigger a US breach notice, which is one reason teams that think only in PII terms can underestimate their exposure under GDPR.</p>
+
+<h2>What Is Personal Data and How Is It Defined Under GDPR and CCPA</h2>
+
+<p><strong>Personal data under GDPR is any information relating to an identified or identifiable living person. California's CCPA uses personal information, which reaches further in one way by covering households as well as individuals.</strong></p>
+
+<h3>GDPR Article 4(1)</h3>
+
+<p>GDPR defines personal data as any information relating to an identified or identifiable natural person. A person is identifiable when they can be identified directly or indirectly, for example through a name, an identification number, location data, an online identifier or factors specific to their physical, genetic, economic, cultural or social identity.</p>
+
+<p>Privacy teams usually read that definition in four parts:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Building block</th><th>What it means in practice</th></tr></thead>
+    <tbody>
+      <tr><td>Any information</td><td>Objective facts such as a salary or login timestamp, plus subjective content such as a performance review or an agent's note in a ticket</td></tr>
+      <tr><td>Relating to</td><td>Data about a person, data used to evaluate or treat them, or data whose use affects them</td></tr>
+      <tr><td>Identified or identifiable</td><td>Someone named directly, or someone who can be singled out by means reasonably likely to be used</td></tr>
+      <tr><td>Natural person</td><td>A living individual, so data about companies or deceased people generally falls outside the definition</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Format makes no difference. A database row, a free-text JSON payload, a call recording and a server log can all hold personal data.</p>
+
+<h3>Online Identifiers Under GDPR</h3>
+
+<p>Recital 30 of the GDPR names online identifiers, including IP addresses, cookie identifiers and RFID tags, as data that can be used to build profiles and identify people. Europe's highest court reached a similar conclusion in its Breyer ruling, holding that a dynamic IP address can be personal data when the website operator has legal means to link it to a person. In practice, regulators treat IP addresses, mobile advertising IDs, device fingerprints and persistent cookies as personal data by default.</p>
+
+<h3>Personal Information Under CCPA and US State Laws</h3>
+
+<p>California's CCPA, as amended by the CPRA, protects personal information: data that identifies, relates to, describes or could reasonably be linked with a particular consumer or household. Three features set it apart:</p>
+
+<ul>
+
+  <li><strong>Online and commercial data:</strong> IP addresses, browsing and search history, geolocation and inferences drawn to build a consumer profile are all covered, which brings it close to GDPR.</li>
+
+  <li><strong>Household scope:</strong> Data tied to a household, such as shared device or smart home usage, counts even when no single person can be named.</li>
+
+  <li><strong>Publicly available exclusion:</strong> Information lawfully made available in government records falls outside the definition, whereas GDPR still covers public data.</li>
+
+</ul>
+
+<p>Several newer state laws, including those in Virginia, Colorado and Connecticut, use the term personal data and define it in ways closer to GDPR than to traditional US PII.</p>
+
+<h2>What Are the Different Types of PII and Personal Data Identifiers</h2>
+
+<p><strong>PII and personal data identifiers fall into three groups: direct identifiers that point to one person, indirect identifiers such as device and online IDs, and quasi-identifiers that identify someone only in combination.</strong></p>
+
+<h3>Direct Identifiers</h3>
+
+<p>Direct identifiers point to one specific person without any other data. They count as PII in the US and as personal data under every major framework:</p>
+
+<ul>
+
+  <li>Full legal name, especially alongside another attribute</li>
+
+  <li>Social Security, National Insurance or taxpayer identification numbers</li>
+
+  <li>Passport, national ID and driver's license numbers</li>
+
+  <li>Personal email addresses and mobile numbers</li>
+
+  <li>Biometric templates such as fingerprints and face geometry</li>
+
+  <li>Card numbers, IBANs and bank account numbers</li>
+
+</ul>
+
+<h3>Indirect Identifiers Such as Device and Online IDs</h3>
+
+<p>Indirect identifiers don't reveal a real name, yet they distinguish one device, session or account over time. These are the fields where US PII assumptions most often break down under GDPR and CCPA. IPv4 and IPv6 addresses, cookie and local storage IDs, mobile advertising IDs, device serial and IMEI numbers, crypto wallet addresses and internal primary keys such as a user_id all belong here. A user_id of 84920194 says nothing to an outsider, but inside your systems it connects every order, ticket and login to one customer.</p>
+
+<h3>Quasi-Identifiers and Combination Risk</h3>
+
+<p>Quasi-identifiers are attributes shared by many people that become identifying when combined. A birth date, a five-digit ZIP code, an employer, a job title, a rare diagnosis or a graduation year can each describe thousands of people. Put three of them in the same row and the group often shrinks to one.</p>
+
+<p>Regulators judge this through what is often called the mosaic effect. If someone could reasonably combine your data with public records, data broker files or social profiles to re-identify a person, the dataset holds personal data even when no name appears.</p>
+
+<h2>What Are Common Examples of PII and Personal Data in Practice</h2>
+
+<p><strong>Names, government IDs and card numbers count as both PII and personal data, whereas IP addresses, cookie IDs, internal user IDs and opinions about a person are always personal data under GDPR but not always PII in the US.</strong></p>
+
+<p>The table below shows how the same data elements are usually treated on each side of the Atlantic:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Data element</th><th>Treatment under US PII frameworks</th><th>Treatment under GDPR</th></tr></thead>
+    <tbody>
+      <tr><td>Full name with home address</td><td>Clearly PII</td><td>Personal data</td></tr>
+      <tr><td>Social Security or passport number</td><td>Sensitive PII in every framework</td><td>Personal data, often protected under national law</td></tr>
+      <tr><td>Personal email address</td><td>PII, and a breach trigger when paired with a password</td><td>Personal data</td></tr>
+      <tr><td>IP address</td><td>Often treated as non-PII unless linked to a named account</td><td>Personal data in most contexts</td></tr>
+      <tr><td>Cookie or advertising ID</td><td>Usually outside traditional PII, though covered by COPPA and CCPA</td><td>Personal data</td></tr>
+      <tr><td>Internal user or customer ID</td><td>Rarely seen as PII on its own</td><td>Personal data, since it singles out one person across systems</td></tr>
+      <tr><td>Precise location history</td><td>PII when tied to an account, and sensitive under CPRA</td><td>Personal data</td></tr>
+      <tr><td>Agent notes or performance reviews</td><td>Generally outside PII definitions</td><td>Personal data, because opinions about a person relate to them</td></tr>
+      <tr><td>Inferred profile or credit score</td><td>Covered as an inference under CCPA</td><td>Personal data</td></tr>
+      <tr><td>Medical diagnosis tied to a patient</td><td>PHI when held by a HIPAA covered entity</td><td>Special category data</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Health data shows how a single field can move between labels depending on who holds it, a point covered in more detail in <a class="bl-link" href="/blog/pii-vs-phi-in-ai-agents/">the comparison of PII and PHI</a>.</p>
+
+<p>Some data is neither PII nor personal data. Aggregated statistics such as total weekly signups by country, truly anonymized records with no realistic way back to a person, and business contact details for a company switchboard generally fall outside both definitions. Data about a sole trader can still count, though, because the business and the person are the same.</p>
+
+<h2>PII vs Personal Data vs Personal Information Compared Side by Side</h2>
+
+<p><strong>PII centers on identity under US guidance, whereas GDPR personal data centers on identifiability and CCPA personal information adds households. The three overlap heavily but treat online IDs, public data and pseudonymized records differently.</strong></p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Dimension</th><th>PII (US frameworks)</th><th>Personal data (GDPR and UK GDPR)</th><th>Personal information (CCPA and state laws)</th></tr></thead>
+    <tbody>
+      <tr><td>Primary jurisdiction</td><td>United States federal guidance, sector laws and breach statutes</td><td>European Union, EEA and United Kingdom</td><td>California and a growing list of US states</td></tr>
+      <tr><td>Core threshold</td><td>Can the data identify or trace a specific person</td><td>Does the data relate to an identified or identifiable living person</td><td>Can the data be linked to a consumer or a household</td></tr>
+      <tr><td>IP addresses and cookies</td><td>Often non-PII unless combined with identity data</td><td>Treated as personal data under Article 4(1) and Recital 30</td><td>Covered when linkable to a device, consumer or household</td></tr>
+      <tr><td>Internal user IDs</td><td>Usually not PII once separated from name and email</td><td>Personal data, since they single out a person across systems</td><td>Covered as a unique persistent identifier</td></tr>
+      <tr><td>Pseudonymized data</td><td>Frequently treated as de-identified when keys are kept separately</td><td>Still personal data while additional information can re-identify it</td><td>Still personal information unless strict de-identification standards are met</td></tr>
+      <tr><td>Household data</td><td>Outside scope unless tied to one individual</td><td>Covered only when attributable to a natural person</td><td>Explicitly covered</td></tr>
+      <tr><td>Publicly available data</td><td>Varies by statute</td><td>Still protected</td><td>Government records lawfully made public are excluded</td></tr>
+      <tr><td>High-risk subset</td><td>Sensitive PII such as SSNs, financial credentials and biometrics</td><td>Special category data under Article 9</td><td>Sensitive personal information</td></tr>
+      <tr><td>Default legal posture</td><td>Permitted unless a sector law or breach rule restricts it</td><td>Processing needs a lawful basis under Article 6</td><td>Notice at collection plus rights to opt out of sale and sharing</td></tr>
+      <tr><td>Individual rights</td><td>Limited and sector-specific</td><td>Access, rectification, erasure, portability and objection</td><td>Access, deletion, correction and opt-out rights</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The rows that cause the most trouble are online identifiers and pseudonymized data. A US team may classify a hashed email or a cookie ID as safe, while a European regulator sees both as personal data that needs a lawful basis and appears in access and deletion requests.</p>
+
+<h2>How Compliance Requirements Differ for PII and Personal Data</h2>
+
+<p><strong>PII compliance in the US depends on sector laws and state breach rules, whereas GDPR applies one set of obligations to all personal data. CCPA and newer state laws sit between them, with notice, opt-out and deletion rights.</strong></p>
+
+<h3>GDPR Obligations for Personal Data</h3>
+
+<p>Under GDPR, every use of personal data needs a lawful basis, such as a contract, legal obligation or legitimate interest. On top of that, the regulation sets duties that apply to every record a business holds, from a CRM entry to a support transcript:</p>
+
+<ol>
+
+  <li><strong>Purpose and minimization:</strong> Collect only what a stated purpose needs and keep it no longer than necessary.</li>
+
+  <li><strong>Security:</strong> Protect personal data with measures that match the risk, such as encryption and pseudonymization.</li>
+
+  <li><strong>Individual rights:</strong> Honor requests for access, correction, erasure and portability.</li>
+
+  <li><strong>Breach reporting:</strong> Notify the regulator of breaches that risk harm to individuals, generally within 72 hours.</li>
+
+</ol>
+
+<h3>CCPA and US State Privacy Laws</h3>
+
+<p>The CCPA works on notice and choice, so it doesn't ask for a lawful basis behind each use. Businesses must tell consumers what they collect at or before the point of collection, and consumers then hold these rights:</p>
+
+<ul>
+
+  <li>Know what personal information a business holds and how it is shared</li>
+
+  <li>Delete personal information, subject to legal exceptions</li>
+
+  <li>Correct inaccurate personal information</li>
+
+  <li>Opt out of the sale or sharing of personal information</li>
+
+  <li>Limit the use of sensitive personal information</li>
+
+</ul>
+
+<p>Other comprehensive state laws follow a similar pattern. Definitions, thresholds and enforcement differ from state to state, so a business serving customers across the country usually maps each law separately.</p>
+
+<h3>HIPAA, GLBA and PCI DSS for Specific PII</h3>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Framework</th><th>Data it governs</th><th>What it requires</th></tr></thead>
+    <tbody>
+      <tr><td>HIPAA</td><td>PHI that covered entities or their business associates create, receive or keep</td><td>Safeguards, minimum necessary use, business associate agreements and breach notice</td></tr>
+      <tr><td>GLBA</td><td>Non-public personal information at financial institutions</td><td>Privacy notices, opt-out rights for certain sharing and a written security program</td></tr>
+      <tr><td>PCI DSS</td><td>Cardholder data and sensitive authentication data</td><td>Protection of stored card numbers, and no storage of card verification codes after authorization</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Pseudonymization vs Anonymization and Tokenized Data</h3>
+
+<p>This is where engineering and legal teams most often disagree. GDPR Article 4(5) defines pseudonymization as processing data so it cannot be attributed to a specific person unless extra information, stored separately under protection, is used. Pseudonymized data remains personal data, as Recital 26 confirms.</p>
+
+<p>Anonymization is different. Once the link to a person is destroyed so thoroughly that no one can reasonably reverse it, the data falls outside GDPR. Hashing an email address does not reach that bar, especially when the hash is unsalted, because common values can be guessed and matched.</p>
+
+<p>Tokenization follows the same logic. When values are swapped for tokens and the originals sit in a separate vault, the tokenized records remain pseudonymous personal data, since anyone with access to the vault could map each token to the customer behind it. That still reduces risk a great deal, because ordinary systems no longer hold the real values. The full distinction is laid out in <a class="bl-link" href="/blog/pseudonymization-vs-anonymization/">pseudonymization vs anonymization</a>.</p>
+
+<h2>Sensitive PII vs Special Category Data and Which Needs Stronger Security</h2>
+
+<p><strong>Sensitive PII in the US centers on data that enables fraud or identity theft, whereas GDPR special category data centers on data that could lead to discrimination. Both need the strongest controls, and the safest approach protects both.</strong></p>
+
+<h3>Sensitive PII in the United States</h3>
+
+<p>In the US, sensitive PII refers to data whose exposure could cause substantial harm, embarrassment or unfairness to a person. It usually includes Social Security, passport and driver's license numbers, financial account and card numbers with their credentials, medical records, biometric identifiers and precise geolocation. CPRA formalizes a similar list as sensitive personal information, adding the contents of private mail, email and text messages.</p>
+
+<h3>Special Category Data Under GDPR</h3>
+
+<p>GDPR Article 9 prohibits processing certain data unless a narrow exception applies, such as explicit consent:</p>
+
+<ol>
+
+  <li>Racial or ethnic origin</li>
+
+  <li>Political opinions</li>
+
+  <li>Religious or philosophical beliefs</li>
+
+  <li>Trade union membership</li>
+
+  <li>Genetic data</li>
+
+  <li>Biometric data used to uniquely identify a person</li>
+
+  <li>Health data</li>
+
+</ol>
+
+<p>Criminal convictions and offenses get their own restrictions under Article 10.</p>
+
+<h3>Where the Two Lists Differ</h3>
+
+<p>The overlap is real, yet the gaps matter. Financial account numbers and national ID numbers are heavily protected in the US but are not Article 9 special category data, while religious beliefs, union membership and political opinions are special category data even when they carry no financial risk at all.</p>
+
+<p>So which needs stronger security? In practice, the answer is whichever data would cause the most harm if it leaked, measured against every framework that applies to your customers. A sensible order looks like this:</p>
+
+<ul>
+
+  <li>Highest priority goes to government IDs, card numbers with credentials, health information, biometrics and any Article 9 data.</li>
+
+  <li>Next come direct identifiers such as names, personal emails and phone numbers.</li>
+
+  <li>After that come indirect and online identifiers, which still need protection because they connect records to people.</li>
+
+</ul>
+
+<p>That order applies with extra force once data starts flowing into LLM features, where free text from tickets, claims and chats can carry several categories in one request. The specific risks there are covered in <a class="bl-link" href="/blog/pii-protection-for-llm/">PII protection for LLMs</a>.</p>
+
+<h2>A Framework for Protecting PII and Personal Data in Modern Applications</h2>
+
+<p><strong>A framework for protecting PII and personal data starts with discovery and classification, then minimizes collection, tokenizes or encrypts sensitive fields, controls access, keeps logs clean, enforces retention and tests the controls regularly.</strong></p>
+
+<p>Treat the broader GDPR definition as the baseline. A system built to protect personal data automatically covers US PII, while a system built only around PII leaves online identifiers and free text exposed.</p>
+
+<ol>
+
+  <li><strong>Discover and classify:</strong> Map where PII and personal data live, from databases and CRMs to support tickets, logs, analytics tools and vector stores. Tag each field by identifier type and sensitivity.</li>
+
+  <li><strong>Minimize collection:</strong> Ask whether each field is needed for the task. Processing a refund depends on the order reference and the amount, so a customer's full date of birth can usually stay out.</li>
+
+  <li><strong>Encrypt and tokenize:</strong> Encrypt data at rest and in transit, and replace sensitive values with tokens so most systems never hold the real data. Encryption still lets any application with the key read plaintext, which is why <a class="bl-link" href="/blog/what-is-tokenization/">tokenization</a> is often used for the highest-risk fields.</li>
+
+  <li><strong>Control access and reveals:</strong> Give each role only the data it needs, and record who restored a real value and why.</li>
+
+  <li><strong>Keep logs and LLM requests clean:</strong> Application logs, traces and requests to model providers capture full payloads by design, so they should carry tokens and masked values only.</li>
+
+  <li><strong>Retain and delete on schedule:</strong> Set retention periods per data type and make sure deletion reaches backups, vendors and token vaults.</li>
+
+  <li><strong>Test and review:</strong> Run real record formats through your controls, review detections and access logs, and revisit classifications whenever a new feature or provider is added.</li>
+
+</ol>
+
+<h2>How Enigma NoPII Protects PII in LLM Requests Across Providers</h2>
+
+<p>No matter which model provider or framework sits behind a feature, Enigma Vault provides the underlying infrastructure that keeps PII protected in each call. Built on it, <a class="bl-link" href="/nopii/">NoPII</a> is an LLM privacy proxy supporting nine model providers, including Mistral, Google Gemini, Anthropic and OpenAI, and it connects through a two-line change to your SDK's base URL.</p>
+
+<p>Each request passes through five steps:</p>
+
+<ol>
+
+  <li><strong>Intercept:</strong> The application points its existing SDK call at the NoPII endpoint.</li>
+
+  <li><strong>Detect:</strong> Eleven default entity types are scanned, from person names, emails and phone numbers to card numbers, IBANs, IP addresses and secrets, with over two dozen regional identifiers, such as SSNs, Aadhaar and NHS numbers, available as opt-in types.</li>
+
+  <li><strong>Tokenize:</strong> Detected values become deterministic tokens, so one customer maps to one token for the whole conversation.</li>
+
+  <li><strong>Forward:</strong> Only the tokenized request reaches the model provider.</li>
+
+  <li><strong>Detokenize:</strong> Real values are put back into the response on its way to the application, and streamed output is restored chunk by chunk.</li>
+
+</ol>
+
+<p>Coverage extends to system prompts and tool calls, and embedding requests on supported providers are tokenized as well. Context phrase neutralization turns labels like social security number into ID number to prevent refusals, and a tokenization failure stops the request before anything leaves.</p>
+
+<p>NoPII reads text only, so PII in images and audio needs other handling, and names in Thai or East Asian scripts are not yet reliably recognized. It runs as a cloud service or a self-hosted edition, backed by Enigma Vault's PCI DSS Level 1 and SOC 2 Type II infrastructure, and a BAA is available.</p>
+
+<p>To see the full round trip on sample data, open the <a class="bl-link" href="/nopii/demo/">NoPII live demo</a>.</p>
+
+<p>When your team is ready to protect PII in its own LLM features, <a class="bl-link" href="https://app.nopii.co">start with NoPII for free</a>, with a million protected tokens a month included and no card needed.</p>

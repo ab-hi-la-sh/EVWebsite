@@ -1,0 +1,504 @@
+---
+title: "How to Use Customer Data in AI Without Sending Identifiers to Your LLM Provider"
+slug: "how-to-use-customer-data-in-ai-without-sending-identifiers"
+layout: "pii-style"
+metaTitle: "How to Use Customer Data in AI Without Sending Identifiers"
+description: "Learn how to use customer data in AI without sending identifiers by tokenizing sensitive values before each LLM API call and restoring them when the response returns."
+subtitle: "To use customer data in AI without sending identifiers, route LLM API calls through a privacy proxy. It swaps each customer identifier for a deterministic token before the provider sees the request, then puts real values back in the reply."
+date: 2026-12-01T09:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 23
+heroImage: "/assets/blog/img-01.png"
+heroAlt: "How to Use Customer Data in AI Without Sending Identifiers to Your LLM Provider"
+excerpt: "Learn how to use customer data in AI without sending identifiers by tokenizing sensitive values before each LLM API call and restoring them when the response returns."
+tags: ["nopii", "ai", "pii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "Can an LLM give useful answers if it never sees customer names?"
+    a: "Yes, for most language tasks. Labels and stable tokens keep the role of each value, so the model can summarize a ticket or draft a reply. Tasks that depend on the literal value, such as sorting SSNs numerically, lose accuracy."
+  - q: "Is tokenized customer data the same as anonymized data?"
+    a: "No. Tokens are pseudonymous because the vault can restore the original values, so tokenized records are generally still personal data under laws like GDPR. Tokenization lowers exposure without removing your obligations."
+  - q: "Does NoPII need its own API key?"
+    a: "No. You register your provider key once in the NoPII console and point your client at the NoPII base URL. NoPII identifies your account from the provider key in the request and never stores the key itself."
+  - q: "What happens when tokenization fails on an LLM request?"
+    a: "NoPII blocks the request and logs the decision, so the raw text never reaches the provider. If restoring a response fails, tokens stay in the output and the real values stay hidden, which keeps the failure safe."
+  - q: "Does NoPII work with streaming responses?"
+    a: "Yes. Server-sent event streams are detokenized as chunks arrive. For tool calls, arguments are released once the streamed call finishes, so a token split across two chunks never breaks the JSON output."
+---
+
+<p>The LLM features customers notice most run on customer data. A support assistant answers better when it can read the ticket history, and a claims summarizer is useless without the case file. Every API call that carries that data is also a transfer to a model provider, which keeps its own logs under its own retention rules. That provider may also process the request in a different jurisdiction from your customers.</p>
+
+<p>The model rarely needs the identifiers themselves. To draft a reply, it needs to know which customer is which across the conversation and what kind of detail appeared in the text. A stable token can carry both. This article explains how to use customer data in AI while your LLM provider receives tokens in place of real names and account numbers, where those identifiers hide in a request, and what the approach leaves uncovered. It is one part of a wider approach to <a class="bl-link" href="/ai-vault/">controlling what your AI systems can see and hold</a>.</p>
+
+<h2>Steps to Use Customer Data in AI While Your LLM Provider Sees Only Tokens</h2>
+
+<p><strong>To use customer data in AI without sending identifiers, route LLM API calls through a privacy proxy. It swaps each customer identifier for a deterministic token before the provider sees the request, then puts real values back in the reply.</strong></p>
+
+<h3>1. Send LLM API Calls Through a Privacy Proxy With a Base URL Change</h3>
+
+<p>Your application keeps the same model and the same SDK. What changes is the address each request goes to, and the setup takes three moves:</p>
+
+<ol>
+
+  <li>Register your existing provider key once in the proxy's console.</li>
+
+  <li>Change the base URL in your LLM client to the proxy endpoint.</li>
+
+  <li>Send a test request with sample customer details and confirm the dashboard shows the detections.</li>
+
+</ol>
+
+<p>From then on, the proxy tokenizes the customer data it finds in each request before forwarding it to the provider you chose. Because the change happens at the API layer, your support agents and claims handlers keep using the app the way they always have. Nobody has to remember to remove an email address before asking a question.</p>
+
+<h3>2. Detect Customer Identifiers and Secrets in One Pass</h3>
+
+<p>Customer text carries more than personal details. Secrets end up in it whenever people paste what they're looking at into a support thread:</p>
+
+<ul>
+
+  <li><strong>Error logs:</strong> a stack trace copied into a ticket can include a cloud API key.</li>
+
+  <li><strong>Troubleshooting threads:</strong> a developer may share a database connection string while helping a customer.</li>
+
+  <li><strong>Configuration snippets:</strong> private keys sometimes travel inside a pasted config file.</li>
+
+  <li><strong>Integration questions:</strong> auth tokens appear when customers describe a failed API call.</li>
+
+</ul>
+
+<p>When secret detection runs in the same pass as PII detection, one scan covers both before anything leaves your environment. NoPII replaces detected secrets with vault tokens and restores them in the response, logging each detection.</p>
+
+<h3>3. Replace Each Value With a Deterministic Token</h3>
+
+<p>Every detected value is swapped for a token that names its type and holds a stable reference. Deterministic means the same plaintext always produces the same token, which is what lets the model follow one customer through a long conversation:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Turn</th><th>What the customer wrote</th><th>What the provider receives</th></tr></thead>
+    <tbody>
+      <tr><td>First message</td><td>My email is john@acme.com</td><td>My email is [EMAIL: bN3dF5h]</td></tr>
+      <tr><td>Tenth message</td><td>Send the refund confirmation to john@acme.com</td><td>Send the refund confirmation to [EMAIL: bN3dF5h]</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The model sees one token in both places and links the two requests to the same person. Teams that have tried <a class="bl-link" href="/blog/pii-masking-for-llm/">PII masking for LLMs</a> often hit the opposite problem: every masked value looks identical, so the model can no longer tell one customer from another.</p>
+
+<h3>4. Neutralize Context Phrases That Reveal What a Token Hides</h3>
+
+<p>A token can still give away more than you intend when the words beside it describe the value. Context phrase neutralization rewrites those labels into generic ones. NoPII's own examples include:</p>
+
+<ul>
+
+  <li>Social security number is rewritten as ID number</li>
+
+  <li>Credit card number and bank account number both become account number</li>
+
+  <li>Date of birth is shortened to date</li>
+
+  <li>Passport number turns into document number</li>
+
+</ul>
+
+<p>The model still knows an identifier is present and what role it plays in the request. The surrounding text no longer announces which kind of identifier sat behind the token, and NoPII credits this neutralization with preventing model refusals.</p>
+
+<h3>5. Restore Real Values When the Response Comes Back</h3>
+
+<p>The provider's answer arrives with tokens in it, and the return trip runs in a fixed order:</p>
+
+<ol>
+
+  <li>Provider sends back a response that refers to customers by their tokens.</li>
+
+  <li>Proxy looks up each token in the vault and replaces it with the original value.</li>
+
+  <li>Application receives the restored response and carries on as if no tokenization happened.</li>
+
+</ol>
+
+<p>NoPII calls this round-trip detokenization, and your users never see a token. With streaming, the same replacement happens as chunks arrive, so a live chat reply shows real names while it is still being written.</p>
+
+<h3>6. Block the Request When Tokenization Fails</h3>
+
+<p>Detection can error out, and what the proxy does next decides whether the failure stays harmless. A proxy that forwards the raw text when something breaks leaks customer data without anyone noticing, because the request still succeeds and the application looks healthy.</p>
+
+<p>NoPII blocks the request whenever tokenization fails and logs the decision. The failure surfaces as an error your team can see and fix, and the provider never receives the raw customer data. NoPII describes this as architecture, which means it is not a setting someone can turn off.</p>
+
+<h2>Which Customer Identifiers an LLM Privacy Proxy Should Detect Before a Model Call</h2>
+
+<p><strong>An LLM privacy proxy should detect common direct identifiers such as names, emails, phone numbers and card numbers by default. It should also support regional IDs for the countries your customers live in, plus API keys hidden in customer text.</strong></p>
+
+<p>Start with the identifiers that appear in almost every customer record. NoPII detects 11 types everywhere by default:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Group</th><th>Identifier types</th></tr></thead>
+    <tbody>
+      <tr><td>People and contact</td><td>Person names, email addresses, phone numbers, street addresses</td></tr>
+      <tr><td>Payments and finance</td><td>Credit and debit cards, IBAN, crypto wallet addresses</td></tr>
+      <tr><td>Network and web</td><td>IP addresses (v4 and v6), URLs</td></tr>
+      <tr><td>Credentials</td><td>API keys and connection strings, along with other secrets</td></tr>
+      <tr><td>Time</td><td>Dates</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Regional identifiers come next. More than 25 country-specific types can be switched on per workspace, covering:</p>
+
+<ul>
+
+  <li><strong>United States:</strong> SSNs, US passport numbers, driver's license numbers, bank account numbers, Medicare Beneficiary Identifiers and tax IDs</li>
+
+  <li><strong>India:</strong> Aadhaar (checksum-validated), PAN, Indian address formats with PIN codes and Devanagari digits, with passport and voter ID numbers among the beta types</li>
+
+  <li><strong>United Kingdom:</strong> National Insurance and NHS numbers, along with UK street address formats</li>
+
+  <li><strong>Europe:</strong> Spanish tax and identity numbers, Italian fiscal codes and VAT numbers, Polish PESEL and Finnish personal identity codes, all in beta</li>
+
+  <li><strong>Australia and Singapore:</strong> Tax File Numbers, ABN, ACN and Medicare numbers, along with Singapore NRIC and FIN, all in beta</li>
+
+</ul>
+
+<p>Some of these are detected only when a label such as TFN or NRIC sits before the number. Plain numbers match check digits too often to be treated as identifiers on their own.</p>
+
+<p>Secrets get their own coverage. NoPII ships with 14 secret pattern families switched on for new accounts. They range from cloud credentials and LLM provider keys to private keys, with code-platform tokens and database connection strings in between.</p>
+
+<p>Language matters too. Pattern-based types are detected in most languages, including non-Latin scripts and full-width digits. Names and places are detected in English, with Devanagari Hindi in beta.</p>
+
+<p>One more point belongs in any list of <a class="bl-link" href="/blog/what-is-pii/">what counts as PII</a>. A single field can look harmless while a combination of fields identifies a person. A postcode plus a job title plus a purchase date may point to one customer even though none of them is an identifier by itself. Detection handles the recognizable values, and deciding which fields a request needs in the first place handles the rest.</p>
+
+<h2>Why Tokenization Keeps LLM Answers Accurate When Redaction Breaks Them</h2>
+
+<p><strong>Redaction deletes identifiers and leaves gaps the model can't reason over, whereas tokenization gives every value a stable stand-in. The LLM can still tell customers apart across turns, and the original values return to your app in the reply.</strong></p>
+
+<p>Here is a request as your application builds it:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Please update the account for John Smith (SSN: 123-45-6789) at john@acme.com</code></pre>
+</div>
+
+<p>Redacted, it reaches the provider like this:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Please update the account for [REDACTED] (SSN: [REDACTED]) at [REDACTED]</code></pre>
+</div>
+
+<p>Tokenized through NoPII, the provider receives this:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Please update the account for [NAME: Ry0Ixd1] (ID number: [IDENTIFIER: k8Lm2n]) at [EMAIL: bN3dF5h]</code></pre>
+</div>
+
+<p>The redacted version tells the model that three things were removed and nothing else. It can't tell whether the email belongs to the same person as the name. Once two customers appear in one thread, every reference collapses into the same placeholder. Models also tend to hedge or refuse when a request is full of blanks.</p>
+
+<p>The tokenized version keeps the structure intact. The model can see that the name and the email belong to the same request, with an ID number between them. The SSN label has been neutralized to ID number. When the answer comes back, the proxy puts the real values in place.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Question</th><th>Redaction</th><th>Tokenization</th></tr></thead>
+    <tbody>
+      <tr><td>Can the model link a name to its email?</td><td>Relationships between values are lost</td><td>Each value keeps a stable token, so links survive</td></tr>
+      <tr><td>Does the same customer stay recognizable across turns?</td><td>Every mention becomes an identical blank</td><td>One customer maps to one token in every message</td></tr>
+      <tr><td>Can real values reach the user in the reply?</td><td>Nothing remains to put back</td><td>Tokens are swapped back on the return path</td></tr>
+      <tr><td>How does the model react?</td><td>Gaps can trigger refusals</td><td>Neutralized labels help prevent refusals</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Tokens are pseudonymous. The vault can map them back to real values, so tokenized customer records are generally still personal data under laws such as GDPR. Tokenization reduces what the provider receives, and your privacy obligations for that data still apply. Teams comparing <a class="bl-link" href="/blog/data-redaction-for-ai/">data redaction for AI</a> with tokenization should weigh that alongside answer quality.</p>
+
+<h2>Where Customer Identifiers Travel in an LLM Request Beyond the Chat Message</h2>
+
+<p><strong>Customer identifiers travel well beyond the message a user typed. They sit in system prompt fields and tool call results, and they ride along in conversation history and streamed output, so detection has to cover the whole request.</strong></p>
+
+<h3>System Prompt Fields Loaded With Account Context</h3>
+
+<p>Applications often load account details into the system prompt field so the model starts with context. That field travels to the provider with every call, so it needs the same treatment as user messages. Here is a typical field before and after tokenization:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Before: You are helping Priya Nair (priya.nair@example.com), Gold plan, open ticket about a delayed refund.
+After:  You are helping [NAME: Tq7Lm2a] ([EMAIL: Hx4Rb9c]), Gold plan, open ticket about a delayed refund.</code></pre>
+</div>
+
+<p>NoPII scans the system prompt field along with user and assistant messages. The plan tier and ticket topic stay readable to the model, while the customer's identity stays in the vault.</p>
+
+<h3>Tool Call Arguments and Tool Results</h3>
+
+<p>When a model calls a function to look up an order, customer data moves in both directions:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Part of the call</th><th>What it can carry</th><th>How NoPII handles it</th></tr></thead>
+    <tbody>
+      <tr><td>Arguments in the tool call</td><td>An email or account number used to find the record</td><td>Detected and tokenized whenever they travel to the provider</td></tr>
+      <tr><td>Results your system returns</td><td>The full order record, often with a delivery address</td><td>Sanitized before the next turn reaches the provider</td></tr>
+      <tr><td>OpenAI Responses API</td><td>Function calls in the newer response format</td><td>Served alongside Chat Completions</td></tr>
+      <tr><td>Anthropic Messages endpoint</td><td>Tool use and tool result blocks</td><td>Sanitized inside the Messages endpoint</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Tool results can hold far more customer detail than the original question needed, which makes them easy to overlook when you review what an LLM request contains.</p>
+
+<h3>Earlier Turns in the Conversation</h3>
+
+<p>Most chat applications resend the full conversation history with each call, because the model keeps no memory between requests. A phone number a customer shared in turn two goes to the provider again on every later turn. Without protection, one disclosure turns into many.</p>
+
+<p>Deterministic tokens keep those repeats consistent. The phone number appears as the same token every time the history is resent, so the thread keeps its meaning for the model without carrying the real number.</p>
+
+<h3>Streamed Responses</h3>
+
+<p>Streaming creates its own problem, because a token can be split across two chunks. NoPII handles the two cases differently:</p>
+
+<ol>
+
+  <li>Text responses streamed as server-sent events are detokenized in flight, so real values appear as each chunk arrives.</li>
+
+  <li>Streamed tool-call arguments are held until the call completes, then released as one piece.</li>
+
+</ol>
+
+<p>The second rule matters for any application that parses tool calls as JSON. A token cut in half mid-stream would otherwise produce malformed output your code can't read.</p>
+
+<h3>Traces and Observability</h3>
+
+<p>Tracing tools capture request and response bodies by design, and traces are often read by more people than the app itself. NoPII's Langfuse integration is set up to keep customer values out of them:</p>
+
+<ul>
+
+  <li><strong>Availability:</strong> opt-in for each workspace</li>
+
+  <li><strong>Trace shape:</strong> each request produces a trace that starts at the sanitize step and ends at the desanitize step, with the model call between them</li>
+
+  <li><strong>Logged content:</strong> input and output are tokenized, and output is captured before detokenization</li>
+
+  <li><strong>Existing tracing:</strong> the W3C traceparent header is honored</li>
+
+  <li><strong>Failure handling:</strong> tracing failures never affect requests</li>
+
+</ul>
+
+<p>This kind of coverage is central to <a class="bl-link" href="/blog/pii-protection-for-llm/">PII protection for LLM applications</a>, since customer values in a trace store are as exposed as values sent to the provider.</p>
+
+<h2>How to Use Customer Data in RAG and Embeddings Without Sending Identifiers</h2>
+
+<p><strong>To use customer data in RAG without sending identifiers, tokenize each text before it goes to the embedding model. The provider embeds tokens in place of names and emails, and the vectors come back unchanged for your vector store.</strong></p>
+
+<p>Retrieval-augmented generation pulls in exactly the documents that carry the most customer detail: support tickets, case files, contracts and clinical notes. Each of those texts passes through an embedding API before it is stored, which makes the embedding call a second route to the provider.</p>
+
+<p>NoPII tokenizes each text before the embedding provider sees it:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Before: Case notes for John Smith, john@example.com. Follow-up scheduled.
+After:  Case notes for [PERSON: aBcDeFgH12], [EMAIL: bN3dF5h]. Follow-up scheduled.</code></pre>
+</div>
+
+<p>The vectors return unchanged, so search and retrieval behave as usual. Embedding protection works with OpenAI, Mistral, Together, Fireworks and Gemini.</p>
+
+<p>Two practical points shape how well this works:</p>
+
+<ul>
+
+  <li><strong>Match names before they reach the proxy:</strong> J. Smith and John Smith produce different tokens. Tokenization ignores how alike two names look, so deduplicate customer records on your side first if you want one person to map to one token.</li>
+
+  <li><strong>Keep semantic search on the content:</strong> retrieval works on the meaning of the surrounding text. Fuzzy matching over the identifier values themselves won't survive tokenization, so design queries around the issue or product.</li>
+
+</ul>
+
+<p>Deterministic tokenization is what makes RAG over tokenized data hang together. Anyone new to <a class="bl-link" href="/blog/what-is-tokenization/">how tokenization works</a> can think of it as a consistent alias for each value: the same input gives the same alias every time.</p>
+
+<h2>Who Can Reveal Real Customer Values After an LLM Response Is Detokenized</h2>
+
+<p><strong>Real customer values should be revealed only to the user or session that created a token, or to someone holding an explicit grant. Every other request should be refused, with each event recorded in an audit log that holds no plaintext.</strong></p>
+
+<p>Restoring values in the response path covers the normal case. Your application also needs rules for anyone who later asks to see the value behind a token. NoPII reveals a token only when one of four conditions holds:</p>
+
+<ol>
+
+  <li>End user who created the token makes the request.</li>
+
+  <li>Session the token was created in, which belongs to no other user, asks for it.</li>
+
+  <li>Reveal grant covering that token is in place. Grants last from 60 seconds to one day, and each one carries a recorded reason such as a ticket number.</li>
+
+  <li>Server-side key carrying the opt-in detokenize-any scope makes the call.</li>
+
+</ol>
+
+<p>Anything outside those conditions is refused. The policy fails closed as well: when the shared reveal cache is unavailable, reveals are refused. Key types add another layer. Secret keys stay on servers, publishable keys are origin-restricted for in-page use, and device keys handle enrollment. Privileged scopes on publishable or device keys are dropped.</p>
+
+<p>Failure on the return path also lands on the safe side. If detokenization fails, tokens stay visible in the output and the real value stays hidden.</p>
+
+<p><strong>What the audit log keeps:</strong> each detection is recorded with the token, a masked value, the entity type, a confidence score, the session, provider and model, and a timestamp. Plaintext is never written to the log.</p>
+
+<p><strong>How long tokens live:</strong> set a retention period that matches how long your application needs to restore a value. Short retention suits one-off chats, while longer retention suits support cases that reopen weeks later. When a token expires, the underlying data is permanently deleted from the vault. With NoPII, retention ranges from a single day to permanent depending on the plan, as shown on the <a class="bl-link" href="/pricing/#nopii">NoPII pricing page</a>.</p>
+
+<p><strong>Handling an erasure request:</strong> the token purge deletes every token for a list of values in one request. The audit entry stays, stamped with when and by whom the purge happened, so you keep the record without keeping the data.</p>
+
+<h2>How One Privacy Proxy Covers Customer Data Across Every LLM Provider You Use</h2>
+
+<p><strong>One privacy proxy can sit in front of nine LLM providers, from OpenAI and Anthropic to Groq and Fireworks. Customer data gets the same tokenization and audit trail whichever model you call, so changing models doesn't mean rebuilding protection.</strong></p>
+
+<p>Many teams use more than one model. A cheaper model handles classification, a stronger one handles drafting, and a third gets trialed every quarter. NoPII works across nine providers:</p>
+
+<ul>
+
+  <li>OpenAI</li>
+
+  <li>Anthropic</li>
+
+  <li>Google Gemini</li>
+
+  <li>xAI</li>
+
+  <li>DeepSeek</li>
+
+  <li>Mistral</li>
+
+  <li>Groq</li>
+
+  <li>Together</li>
+
+  <li>Fireworks</li>
+
+</ul>
+
+<p>Setup stays light. NoPII needs no API key or header of its own. You register each provider key once in the console, and NoPII identifies your account from the provider key already in the request and never stores your key. Several providers can sit under one account with one audit log, so a privacy review covers every model your application calls.</p>
+
+<p>Public examples also cover LangChain, LangGraph, LlamaIndex, LiteLLM and the Vercel AI SDK, since these frameworks accept a configurable base URL.</p>
+
+<p>Where the proxy runs is a separate decision:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Edition</th><th>Where it runs</th><th>What your team handles</th></tr></thead>
+    <tbody>
+      <tr><td>NoPII Cloud</td><td>Managed service operated by Enigma Vault</td><td>Registering a provider key and changing the base URL</td></tr>
+      <tr><td>Self-hosted</td><td>Proxy and vault inside your own environment</td><td>Running the containers under an annual Enterprise license</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Detection, tokenization, restoration and fail-closed behavior are identical in both editions. Workspaces let you separate tenants, each holding its own provider keys and PII settings. Every workspace also keeps a separate audit log.</p>
+
+<p>A browser SDK is in preview. Its second tier lets the browser tokenize messages before they reach your own API, so your servers forward tokens and the reply is revealed in the browser. The page your user loads still runs your JavaScript, which can read the text.</p>
+
+<h2>What Tokenizing Customer Data Before LLM Calls Does Not Protect</h2>
+
+<p><strong>Tokenizing customer data before LLM calls protects the text your application routes through the proxy. It does not cover consumer chatbots, images or audio, providers you never routed, or identifiers the detector doesn't recognize.</strong></p>
+
+<h3>Traffic That Never Passes Through the Proxy</h3>
+
+<p>NoPII protects the route you integrate. Anything that reaches a model by another path keeps its plaintext:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Situation</th><th>Why the proxy never sees it</th></tr></thead>
+    <tbody>
+      <tr><td>Employee pastes a customer list into a consumer chatbot website</td><td>Browser traffic goes straight to the chatbot provider</td></tr>
+      <tr><td>Browser extension sends text to a model on its own</td><td>Extension calls the vendor's API directly</td></tr>
+      <tr><td>Application uses three providers and routes only one through the proxy</td><td>Calls to the other two skip the base URL change</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>For employee use of consumer chatbots, Enigma points to endpoint DLP as the right control. For your own applications, every provider needs to go through the proxy.</p>
+
+<h3>Content and Languages Detection Can't Read Yet</h3>
+
+<p>Some customer data reaches a model in forms the detector doesn't handle reliably:</p>
+
+<ul>
+
+  <li><strong>Non-text content:</strong> detection works on text, so a scanned ID or a call recording sent to a model isn't tokenized. Convert the content to text in your own environment first if a feature needs it.</li>
+
+  <li><strong>Names in Chinese, Japanese, Korean or Thai script:</strong> these aren't yet reliably detected, so test real records before relying on coverage.</li>
+
+  <li><strong>Regional numbers without a label:</strong> several regional types are detected only when a label sits before the number.</li>
+
+  <li><strong>Phone numbers without a country code:</strong> these are recognized only for the United States, the United Kingdom, Canada, India, Germany, France, Brazil and Israel.</li>
+
+</ul>
+
+<h3>Values the Detector Misses</h3>
+
+<p>Detection is not perfect, and an unrecognized identifier can pass through to the provider. A customer might type an account number in an unusual format, or mention a relative's name in a way the detector doesn't catch.</p>
+
+<p>Sensitive details that aren't identifiers raise a related issue. A ticket describing a health condition carries meaning the proxy isn't designed to remove, and Enigma is clear that tokenization doesn't guarantee removal of every sensitive inference. The answer is data minimization before the proxy: send only the fields a task needs, and treat detection as the second layer.</p>
+
+<h3>Compliance by Itself</h3>
+
+<p>NoPII is built for teams working under HIPAA, GDPR, CCPA, PCI DSS, SOX and the EU AI Act, and a BAA is available. Tokenizing model traffic supports those programs. Each one still calls for work the proxy doesn't do:</p>
+
+<ul>
+
+  <li>Mapping every data flow that touches customer records, including routes outside the proxy</li>
+
+  <li>Confirming contracts with model providers and other subprocessors</li>
+
+  <li>Setting retention and access controls for logs and traces</li>
+
+  <li>Deciding whether a BAA or similar agreement is required for your use</li>
+
+</ul>
+
+<p>Those obligations vary by sector, so check the <a class="bl-link" href="/solutions/industries/">industry-specific requirements</a> that apply to your customer data.</p>
+
+<h2>How to Check That Customer Identifiers No Longer Reach Your LLM Provider</h2>
+
+<p><strong>To check that identifiers no longer reach your LLM provider, run real sample records through the proxy and compare your input with what the model received. Then review the audit log and traces for any value that still appears in plaintext.</strong></p>
+
+<p>Testing is where the approach earns trust. These checks move from a quick look to a proper pilot:</p>
+
+<ol>
+
+  <li><strong>Try the live demo:</strong> send a message containing a name and an SSN, then compare what your backend sees with what the provider receives.</li>
+
+  <li><strong>Use the live chat playground:</strong> the admin console shows your raw input beside the tokenized version, with the restored response alongside. Paste in real ticket formats and regional IDs, then try names written in other languages.</li>
+
+  <li><strong>Read the audit log by entity type:</strong> look for identifier types you expected to see but never appear. A missing type often points to a format the detector doesn't recognize or a regional type that isn't switched on.</li>
+
+  <li><strong>Compare the provider breakdown with your code:</strong> the dashboard shows requests by provider. A model your application calls that never appears there is a route that skips the proxy.</li>
+
+  <li><strong>Search traces and error logs:</strong> count plaintext sightings of customer values across logs and traces before and after the change.</li>
+
+  <li><strong>Force a failure:</strong> confirm that a request is blocked and logged when tokenization can't complete.</li>
+
+</ol>
+
+<p>Enigma Vault also publishes the results of 109 automated tests on the NoPII engine, which help you see how detection was validated before you run your own data through it.</p>
+
+<h2>How Enigma NoPII Lets You Use Customer Data in AI Without Sending Identifiers</h2>
+
+<p>It doesn't matter which LLM provider or framework you use. NoPII sits between your application and the model, with Enigma Vault as the underlying infrastructure. Within Enigma AI Vault, NoPII handles the Minimize exposure step. The model works with deterministic references, and real values come back only through controlled restoration.</p>
+
+<p>The change in your code is two lines:</p>
+
+<div class="bl-code">
+  <div class="bl-code__topbar" style="padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.08)"></div>
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;display:block;">from openai import OpenAI
+client = OpenAI(base_url=<span class="tok-s">"https://api.nopii.co"</span>)</code></pre>
+</div>
+
+<p>Once that change is live, <a class="bl-link" href="/nopii/">NoPII</a> gives your application the following:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Area</th><th>What NoPII provides</th></tr></thead>
+    <tbody>
+      <tr><td>Providers</td><td>Nine LLM providers behind one proxy</td></tr>
+      <tr><td>Coverage</td><td>30+ identifier types across nine countries, plus 14 secret pattern families</td></tr>
+      <tr><td>Request paths</td><td>Messages, system prompt fields, tool calls and results, streaming, embeddings</td></tr>
+      <tr><td>Failure behavior</td><td>Requests blocked and logged when tokenization fails</td></tr>
+      <tr><td>Restoration</td><td>Real values returned to your application, with a reveal policy for any later access</td></tr>
+      <tr><td>Records</td><td>Plaintext-free audit log, plus token retention by plan with purge for erasure requests</td></tr>
+      <tr><td>Deployment</td><td>NoPII Cloud or self-hosted on Enterprise</td></tr>
+      <tr><td>Foundation</td><td>Enigma Vault infrastructure (PCI DSS Level 1 and SOC 2 Type II) using AES-256 keys held per customer</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The free tier covers one million protected tokens each month, with no credit card required, so you can <a class="bl-link" href="https://app.nopii.co">start free</a> on your own traffic. To see what your provider would receive first, <a class="bl-link" href="/nopii/demo/">try the live demo</a>.</p>

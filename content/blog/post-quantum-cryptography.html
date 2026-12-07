@@ -1,0 +1,145 @@
+---
+title: "The Post-Quantum Question on Your Desk: A Practical Path, and Where Enigma Vault Stands"
+slug: "post-quantum-cryptography"
+layout: "pii-style"
+metaTitle: "Post-Quantum Cryptography: Protect Card and Personal Data With Hybrid Key Exchange"
+description: "The NSA wants a faster move to post-quantum cryptography. If you handle card or personal data, here is a path to start this quarter and what to ask vendors. See how Enigma Vault protects your data with hybrid key exchange today."
+subtitle: "Post-quantum cryptography migration replaces quantum-vulnerable public-key encryption with NIST’s ML-KEM and ML-DSA, and protects against “harvest now, decrypt later” attacks. Enigma Vault offers hybrid post-quantum key exchange on every connection today."
+date: 2026-12-04T12:00:00
+category: "Card Vault"
+author: "abhilash-kumar"
+readTime: 6
+heroImage: "/assets/blog/img-06.png"
+heroAlt: "Post-Quantum Cryptography: Protect Card and Personal Data With Hybrid Key Exchange"
+excerpt: "The NSA wants a faster move to post-quantum cryptography. If you handle card or personal data, here is a path to start this quarter and what to ask vendors."
+tags: ["post-quantum", "encryption", "card-data", "pci"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+---
+
+<p>The NSA has told operators of national security systems to speed up their move to post-quantum cryptography, after AI labs reported advances against the math behind RSA and elliptic-curve encryption. If you run technology for a company that handles card or personal data, someone has probably asked you since whether you are exposed.</p>
+
+<p>This post is meant to help you answer. It covers what the news means, a path you can start on this quarter, the questions to put to every vendor that carries your sensitive data, and our own answers to those questions. In short: data stored in Enigma Vault was never exposed to this risk, and our API, token endpoint and portal offer hybrid post-quantum key exchange on every connection today. So does our card proxy when it connects to your payment processor.</p>
+
+<p>If you would like a second opinion on your own plan, <a href="mailto:support@enigmavault.io">write to us</a>. You do not need to be a customer.</p>
+
+<h2>What the News Says, and What It Does Not</h2>
+
+<p>No one has publicly shown RSA or elliptic-curve encryption being broken. A joint US government statement says the advances "do not present an immediate and widespread threat." The guidance is still to move now, and we agree with it.</p>
+
+<p>The reason is a risk called "harvest now, decrypt later." An attacker can record encrypted traffic today and wait until the math behind its key exchange can be broken. Anything sent over a connection that relies only on RSA or elliptic curves could then be read years later. Card numbers and personal data have a long shelf life, so this is the risk worth closing first.</p>
+
+<p>The accepted answer is hybrid key exchange. It combines today's elliptic-curve method with a new post-quantum one (ML-KEM, standardized by NIST in 2024). A recorded connection stays private as long as either of the two holds.</p>
+
+<h2>Post-Quantum Cryptography: A Path You Can Start on This Quarter</h2>
+
+<p>The work is smaller than the headlines suggest, and it has an order.</p>
+
+<ul>
+  <li><strong>List where long-lived sensitive data crosses a network.</strong> Card numbers, identity data, financial and health records. That list is your scope. Most of your traffic is not on it.</li>
+  <li><strong>Confirm how that data is stored.</strong> Data encrypted at rest with AES-256 is not what this news is about. Confirm it and move on.</li>
+  <li><strong>Turn on hybrid key exchange where your platforms already support it.</strong> Current browsers and current TLS libraries offer it by default, so much of this is a version upgrade or a setting, not a rebuild.</li>
+  <li><strong>Ask every vendor that carries that data the same questions.</strong> Your exposure includes theirs. The questions are below.</li>
+  <li><strong>Keep certificates and signatures on the roadmap, not the emergency list.</strong> Breaking them takes a live attack on a connection in progress, not a recording. Plan to move as certificate authorities and standards make post-quantum signatures available.</li>
+</ul>
+
+<h2>What to Ask Every Vendor That Carries Your Sensitive Data</h2>
+
+<ul>
+  <li>How is our data encrypted when it is stored?</li>
+  <li>Which of your endpoints offer hybrid post-quantum key exchange today?</li>
+  <li>What about the connections you make onward on our behalf?</li>
+  <li>What do we have to change on our side?</li>
+  <li>What is not done yet, and what is your plan for it?</li>
+</ul>
+
+<p>A vendor that has done the work can answer all five in a page. The rest of this post is our answers, in that order.</p>
+
+<h2>Your Stored Data Was Never Exposed to This</h2>
+
+<p>Everything the vault stores is encrypted with AES-256, using keys that are unique to each customer. That covers cards, security codes, Data Vault fields and File Vault files.</p>
+
+<p>AES is a symmetric cipher. The attacks in the news target public-key math (RSA and elliptic curves), which we do not use to encrypt stored data. AES-256 is the strength that post-quantum guidance, including the NSA's, already calls for. Nothing about your stored tokens or data needs to change.</p>
+
+<h2>Data in Transit: Hybrid Post-Quantum Key Exchange Is Available Today</h2>
+
+<p>The place this risk does apply is the connection between you and us. We offer hybrid post-quantum key exchange (X25519 combined with ML-KEM-768) on the endpoints that carry sensitive data. It is available today and needs no change on your side.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+  <thead>
+    <tr>
+      <th>What you connect to</th>
+      <th>Hybrid post-quantum key exchange</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>API in the US and EU, including the hosted card forms</td>
+      <td>Available today</td>
+    </tr>
+    <tr>
+      <td>Token endpoint</td>
+      <td>Available today</td>
+    </tr>
+    <tr>
+      <td>Portal</td>
+      <td>Available today; older cipher suites are refused</td>
+    </tr>
+    <tr>
+      <td>Customer Vault, documentation, website, tool servers for AI assistants</td>
+      <td>Available today</td>
+    </tr>
+    <tr>
+      <td>File Vault status channel (WebSocket)</td>
+      <td>Not yet available for this connection type; it carries status updates, not the files themselves</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>The hosted card forms matter most here. A card number typed into a form travels to the vault over this connection, and current browsers protect it with the hybrid exchange.</p>
+
+<h2>Connections to Your Payment Processor: Protecting Card Data With Hybrid Post-Quantum Key Exchange</h2>
+
+<p>Card Vault's proxy sends card data on to the processor you choose, so that connection matters as much as the one into the vault. Our side offers hybrid post-quantum key exchange on these outbound connections today. Whenever your processor's endpoint accepts it, the card travels to them under the same protection it had on its way to us.</p>
+
+<p>In a recent check of the processor endpoints our customers send cards to, 41 of 68 already accepted the hybrid exchange. The others connect with classical key exchange and switch over automatically once the processor adds support. Nothing in your proxy requests changes.</p>
+
+<h2>What You Need to Do to Enable Post-Quantum TLS</h2>
+
+<p>Nothing is required. Your integration, hostnames and API calls stay as they are.</p>
+
+<p>To get this protection, your side of the connection has to offer it too:</p>
+
+<ul>
+  <li><strong>Browsers:</strong> current versions of Chrome, Edge, Firefox and Safari offer it by default. That covers the hosted forms and the portal.</li>
+  <li><strong>Server-side code:</strong> it depends on the TLS library your runtime uses. OpenSSL 3.5 or later and Go 1.24 or later offer it by default. Older libraries still connect, with classical key exchange, until you upgrade them.</li>
+</ul>
+
+<p>To check what your environment negotiates with us, run this with OpenSSL 3.5 or later:</p>
+
+<div class="bl-code bl-code--light"><pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">openssl s_client -connect api.enigmavault.io:443 -groups X25519MLKEM768 &lt;/dev/null 2&gt;/dev/null | grep "Negotiated TLS1.3 group"</code></pre></div>
+
+<p>The expected answer is <code>Negotiated TLS1.3 group: X25519MLKEM768</code>.</p>
+
+<h2>What Comes Next</h2>
+
+<p>Key exchange comes first, because it is the only part that recorded traffic can be turned against later. The rest of the work is under way:</p>
+
+<ul>
+  <li><strong>Retiring older cipher suites on the API.</strong> The portal already refuses them. On the API we are measuring which integrations still use them, and we will contact those customers before anything is switched off.</li>
+  <li><strong>Certificates and token signatures.</strong> Ours still use RSA, like nearly every certificate on the internet today. Breaking them would take a live attack on a connection in progress, not a recording. We will move as certificate authorities and standards make post-quantum signatures available.</li>
+  <li><strong>Processors that do not support it yet.</strong> A connection to a processor that does not yet accept the hybrid exchange uses classical key exchange until it does. We track which ones have moved.</li>
+  <li><strong>The File Vault status channel,</strong> as soon as post-quantum key exchange is available for it.</li>
+</ul>
+
+<p>We will update this post as each item lands.</p>
+
+<h2>A Second Opinion, Whether or Not You Are a Customer</h2>
+
+<p>We have done this work on our own platform, and we are glad to share what we learned. Send us your plan, a question your board has asked, or the hostname of an endpoint you are unsure about. We will tell you what we see and what we would do next.</p>
+
+<p>It is a second opinion from people who have been through it, not an audit or a certification. There is no charge.</p>
+
+<p>Write to <a href="mailto:support@enigmavault.io">support@enigmavault.io</a>.</p>

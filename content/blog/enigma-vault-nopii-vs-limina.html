@@ -1,0 +1,302 @@
+---
+title: "Enigma Vault NoPII vs Limina: 2026 Comparison of LLM PII Protection"
+slug: "enigma-vault-nopii-vs-limina"
+layout: "pii-style"
+metaTitle: "Enigma Vault NoPII vs Limina: 2026 Comparison of LLM PII Protection"
+description: "Enigma Vault NoPII vs Limina (formerly Private AI) compared on LLM PII protection, proxy vs de-identification container, accuracy claims, deployment, pricing, compliance, and reviews."
+subtitle: "Choose Enigma Vault NoPII if you want PII tokenized in your application’s LLM requests with a base-URL change and published prices, while you should choose Limina if you want a de-identification engine for text, files, and audio that runs as a container inside your own infrastructure."
+date: 2026-12-04
+category: "NoPII"
+allOnly: true
+author: "abhilash-kumar"
+readTime: 15
+heroImage: "/assets/blog/img-10.png"
+heroAlt: "Enigma Vault NoPII vs Limina comparison"
+excerpt: "An LLM privacy proxy against a self-hosted de-identification engine, compared on integration, coverage, where each runs, and what each costs."
+tags: ["comparison", "llm-privacy", "nopii"]
+ogType: article
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css", "pages/vs-tri-table.css"]
+scripts: ["blog-article.js", "pages/vs-tri-table.js"]
+faqSchema: true
+faqs:
+  - q: "What Is the Main Difference Between Enigma Vault NoPII and Limina?"
+    a: "Enigma Vault NoPII is a proxy in the path of your LLM API calls: you change the base URL, and it tokenizes PII before it reaches the model provider and restores it in the response. Limina is a de-identification engine, usually run as a container in your own environment, that your code calls to process text and files and, for LLM use, to re-identify the response."
+  - q: "Is Limina the Same Company as Private AI?"
+    a: "Yes. Limina’s own “Private AI is now Limina” page describes the same engine under a new name, with no changes to its API, features, or deployment, and says existing contracts and integrations are unaffected. Many of its docs and older G2 reviews still use the Private AI name."
+  - q: "Is Enigma Vault NoPII or Limina Cheaper?"
+    a: "Enigma Vault NoPII publishes its prices: free for one million protected tokens a month, then $49, $249, or $499 a month. Limina publishes a free Starter plan of up to 75 API calls a day, while its Batch and Enterprise plans are quoted. Ask Limina for a quote at your volume before you compare."
+  - q: "Can Limina Run On-Premises?"
+    a: "Yes. Limina’s pricing page and docs describe a container that runs on-premises or in your VPC, and it is also listed on the AWS, Azure, and Snowflake marketplaces. Enigma Vault NoPII is a managed service, with a self-hosted edition on an Enterprise license."
+  - q: "Is Limina More Accurate Than Enigma Vault NoPII?"
+    a: "There is no independent head-to-head. Limina reports 99.5% accuracy on physician conversations for Providence and a miss rate of 0.2% to 7% against 13.8% to 46.5% for general cloud tools, from about 45,000 words it tested. Enigma Vault NoPII publishes the results of 109 automated tests on its engine. Test both on your own data."
+  - q: "Does Limina Have a Free Tier?"
+    a: "Yes. Limina’s Starter plan is free, with up to 75 API calls a day at 10 a minute and file limits of 250KB for text formats and 4MB for others. Enigma Vault NoPII’s Lite tier is free at one million protected tokens a month, with no card."
+  - q: "Which Covers Files, Images, and Audio?"
+    a: "Limina. Its site and docs cover text, PDFs, images, audio, Word, Excel, PowerPoint, DICOM, and structured data. Enigma Vault NoPII scans text only: messages, system messages, tool-call arguments, tool results, and embeddings input."
+  - q: "What Are the Reviews for Enigma Vault NoPII and Limina?"
+    a: "As of 7 December 2026, Limina is rated 4.6/5 from 22 reviews on G2, mostly written when it was Private AI, and Enigma Vault NoPII is rated 5/5 from 1 review. Neither has a Capterra listing we could find."
+---
+<p>Enigma Vault NoPII and Limina both find PII in text and swap it for something a model can still work with, and both can put real values back. Limina is the company formerly called Private AI.</p>
+<p>Limina is best for teams that want to de-identify text, documents, and audio inside their own infrastructure, while Enigma Vault NoPII is best for teams that want every LLM request from their application protected with a base-URL change and published prices.</p>
+<p>This guide compares the two for LLM traffic only. For Limina more broadly, see our <a class="bl-link" href="/blog/limina-alternatives/">Limina alternatives</a> and <a class="bl-link" href="/blog/nightfall-vs-limina/">Nightfall vs Limina</a>.</p>
+
+<h2>Enigma Vault NoPII vs Limina at a Glance</h2>
+<div class="bl-tablewrap bl-tablewrap--tri"><table class="bl-table bl-table--tri"><thead><tr><th>Vendor</th><th class="bl-tri__ev"><span class="bl-tri__tag">Enigma Vault</span>NoPII</th><th>Limina</th></tr></thead><tbody>
+<tr><td>Best for</td><td class="bl-tri__ev">Teams protecting their app’s LLM requests with no per-call code</td><td>Teams de-identifying text, files, and audio inside their own infrastructure</td></tr>
+<tr><td>How it works</td><td class="bl-tri__ev">Inline proxy: change the model base URL</td><td>Process and re-identify API calls to a container you run</td></tr>
+<tr><td>Entry price</td><td class="bl-tri__ev">Free, then $49/mo</td><td>Free, then quoted (Batch or Enterprise)</td></tr>
+<tr><td>Free option</td><td class="bl-tri__ev">Lite: 1M protected tokens a month</td><td>Starter: up to 75 API calls a day</td></tr>
+<tr><td>Deployment</td><td class="bl-tri__ev">Managed; self-hosted on Enterprise</td><td>Container on-premises or in your VPC; a SaaS version; cloud marketplaces</td></tr>
+<tr><td>G2</td><td class="bl-tri__ev"><a class="bl-link" href="https://www.g2.com/products/nopii/reviews" rel="nofollow noopener" target="_blank">5/5 (1)</a></td><td><a class="bl-link" href="https://www.g2.com/products/limina/reviews" rel="nofollow noopener" target="_blank">4.6/5 (22)</a></td></tr>
+<tr class="bl-tri__cta"><td>Next step</td><td class="bl-tri__ev"><div class="bl-tri__acts"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--table-glance" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-tri__more cta-blog cta-enigma-vault-nopii-vs-limina--table-glance-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></td><td class="bl-tri__note">Limina’s paid prices are not published.</td></tr>
+</tbody></table></div>
+<p>Figures are as of 7 December 2026, from each vendor’s own site and docs, and from G2 and Capterra. For more options, see our guide to <a class="bl-link" href="/blog/limina-alternatives/">Limina alternatives</a> and our roundup of the <a class="bl-link" href="/blog/best-pii-tokenization-software-for-llms/">best PII tokenization software for LLMs</a>.</p>
+
+<h2>Enigma Vault NoPII vs Limina: Quick Verdict</h2>
+<p><strong>Enigma Vault NoPII:</strong> A hosted LLM privacy proxy built for PII tokenization for LLMs. It detects PII, secrets, and API keys in messages, system messages, tool calls, and embeddings input, swaps them for consistent tokens before they reach the model provider, and restores real values in the response. It is free for one million protected tokens a month.</p>
+<p><strong>Limina:</strong> A data de-identification platform, formerly Private AI, that finds and redacts, pseudonymizes, or replaces PII, PHI, and payment data in text, documents, images, and audio. It runs mainly as a container in your environment, with a free Starter plan and quoted Batch and Enterprise plans.</p>
+<p>I’d point you to <strong>Enigma Vault NoPII</strong> first if you’re protecting an application that calls LLM APIs:</p>
+<ul>
+<li>You want every model call covered without adding de-identify and re-identify calls around each one.</li>
+<li>You want real values back in streamed responses with no extra code.</li>
+<li>You want a published price for your first production feature, not a sales quote.</li>
+</ul>
+<p>Limina’s real strength is breadth and location: 50+ entity types, about 50 languages, files and audio, and an engine that runs where your data already lives. It matters most if you’re de-identifying data for analytics or model training, or your security team will not let sensitive data leave your network.</p>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault NoPII</span><p>Enigma Vault NoPII sits in the request path, so there is nothing to call before and after each model request, and if tokenization ever fails, the request is blocked rather than sent raw.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--callout-verdict" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-enigma-vault-nopii-vs-limina--callout-verdict-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></div>
+<ul>
+<li><strong>Choose Enigma Vault NoPII if:</strong> Your scope is LLM API traffic, and you want the shortest path, published prices, and a free tier sized for real traffic.</li>
+<li><strong>Choose Limina if:</strong> You need de-identification inside your own infrastructure, or you need to process files, images, and audio as well as text.</li>
+</ul>
+
+<h2>De-identification Engine vs Privacy Proxy: Where Your Code Changes</h2>
+<p>Both products can swap identifiers and restore them. The difference is who makes the calls, and that decides how much engineering each one takes.</p>
+<div class="bl-tablewrap bl-tablewrap--tri"><table class="bl-table bl-table--tri"><thead><tr><th>Step</th><th class="bl-tri__ev"><span class="bl-tri__tag">Enigma Vault</span>NoPII</th><th>Limina</th></tr></thead><tbody>
+<tr><td>1. Get access</td><td class="bl-tri__ev">Sign up and register your provider key</td><td>Get an API key, then run the container or use the SaaS version</td></tr>
+<tr><td>2. Before the model call</td><td class="bl-tri__ev">Nothing: the request goes to the Enigma Vault NoPII base URL</td><td>Your code sends text to the process endpoint and keeps the entity mappings</td></tr>
+<tr><td>3. The model receives</td><td class="bl-tri__ev">Consistent tokens, so the same customer maps to the same token</td><td>Redaction markers, or synthetic replacement values if you enable them</td></tr>
+<tr><td>4. After the model call</td><td class="bl-tri__ev">Nothing: real values are restored in the response</td><td>Your code sends the response and mappings to the re-identify endpoint</td></tr>
+<tr><td>5. Limits to know</td><td class="bl-tri__ev">Text only; requests per minute set by plan</td><td>Free plan: 75 calls a day at 10 a minute; streaming not described in its LLM guide</td></tr>
+<tr class="bl-tri__cta"><td>Next step</td><td class="bl-tri__ev"><div class="bl-tri__acts"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--table-code" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-tri__more cta-blog cta-enigma-vault-nopii-vs-limina--table-code-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></td><td class="bl-tri__note">Limina’s LLM guide shows a single-turn example against a local container.</td></tr>
+</tbody></table></div>
+<p><strong>Limina’s Approach:</strong> A stateless detection engine you call where you choose. Its LLM guide walks through three steps in your own code: de-identify the text, send it to the model, and re-identify the answer with the mappings from step one. That gives you control, and it costs you code around every call.</p>
+<p><strong>Enigma Vault NoPII’s Approach:</strong> The proxy does the swap for every request it sees, including tool calls and embeddings, so one change covers the whole LLM path. It only sees traffic you route through it.</p>
+
+<h2>Enigma Vault NoPII vs Limina Features Compared</h2>
+<p>Compare Enigma Vault NoPII and Limina on approach, detection, coverage, access, and deployment. Limina offers wider data coverage and more deployment control, whereas Enigma Vault NoPII offers more coverage of the LLM path with less work.</p>
+<div class="bl-tablewrap bl-tablewrap--tri"><table class="bl-table bl-table--tri"><thead><tr><th>Feature</th><th class="bl-tri__ev"><span class="bl-tri__tag">Enigma Vault</span>NoPII</th><th>Limina</th></tr></thead><tbody>
+<tr><td>Core approach</td><td class="bl-tri__ev">Reversible tokenization in a proxy</td><td>Detection with redaction, pseudonymization, or synthetic replacement</td></tr>
+<tr><td>Integration</td><td class="bl-tri__ev">Base URL; LangChain, LangGraph, LlamaIndex, LiteLLM, Vercel AI SDK</td><td>REST API and a Python client; AWS, Azure, Snowflake, and NVIDIA NeMo named as integrations</td></tr>
+<tr><td>Entity coverage</td><td class="bl-tri__ev">11 on by default, 25+ opt-in, 14 credential families</td><td>50+ across PII, PHI, and payment data; beta types switched on explicitly</td></tr>
+<tr><td>Languages</td><td class="bl-tri__ev">Pattern-based types in most languages; names in English and Hindi (beta)</td><td>52 on its site; 53 in its docs, 14 at core support</td></tr>
+<tr><td>Restore values</td><td class="bl-tri__ev">Automatic in the response, including streaming</td><td>Re-identify call from your code</td></tr>
+<tr><td>Streaming</td><td class="bl-tri__ev">Tokens replaced as chunks arrive</td><td>Not described in its LLM guide; ask</td></tr>
+<tr><td>Agents and tool calls</td><td class="bl-tri__ev">Tool-call arguments and results tokenized</td><td>Not described; your code would wrap each tool call</td></tr>
+<tr><td>Files, images, and audio</td><td class="bl-tri__ev"><span class="bl-tri__no">Not covered</span> (text only)</td><td>PDFs, images, audio, Office files, DICOM, and structured data</td></tr>
+<tr><td>Synthetic replacement</td><td class="bl-tri__ev"><span class="bl-tri__no">Not offered</span> (consistent tokens instead)</td><td>Yes, including opt-in Contextual Replacement since release 4.5</td></tr>
+<tr><td>Access policy</td><td class="bl-tri__ev">Reveal to the creating user, the owning session, a reveal grant, or an opt-in server key</td><td>Your code holds the mappings and decides who sees them</td></tr>
+<tr><td>Failure behavior</td><td class="bl-tri__ev">Fail-closed block, always</td><td>Errors returned to your code</td></tr>
+<tr><td>Deployment</td><td class="bl-tri__ev">Managed; self-hosted on Enterprise</td><td>Container on-premises or VPC; SaaS; AWS, Azure, and Snowflake marketplaces</td></tr>
+<tr><td>Audit log</td><td class="bl-tri__ev">Token, masked value, entity, confidence, provider, and model; never plaintext</td><td>Not described as a product feature; you log in your own stack</td></tr>
+<tr class="bl-tri__cta"><td>Next step</td><td class="bl-tri__ev"><div class="bl-tri__acts"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--table-features" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-tri__more cta-blog cta-enigma-vault-nopii-vs-limina--table-features-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></td><td class="bl-tri__note">Limina covers far more data types; ask how it handles multi-turn LLM traffic.</td></tr>
+</tbody></table></div>
+<p>Here is how the biggest differences play out in practice.</p>
+
+<h2>Where Limina’s Engine and Enigma Vault NoPII Part Ways</h2>
+
+<h3>Data Breadth vs Path Coverage</h3>
+<p>Limina is built to de-identify data wherever it sits: transcripts, PDFs, scanned images, audio, spreadsheets, and medical images. Its customers use de-identified data for analytics, research, and model training, according to its site. If your goal is a clean dataset as well as safe LLM requests, that breadth matters.</p>
+<p>Enigma Vault NoPII protects the path to the model provider only. In exchange, it covers everything on that path, including system messages, tool calls, and the embeddings endpoint, with no code at each step.</p>
+
+<h3>Running Inside Your Own Network</h3>
+<p>Limina’s docs describe a container deployed and managed only within your environment, with guides for Kubernetes, AWS EKS, and ECS, and GPU options. Its homepage says your data never leaves your infrastructure, apart from simple usage statistics. You own scaling, patching, and availability in that model.</p>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault NoPII</span><p>Enigma Vault NoPII’s self-hosted edition runs the proxy and vault inside your environment under an annual Enterprise license with no token meter, for teams whose residency, network, or procurement rules keep LLM traffic on their own infrastructure.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--callout-deploy" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-enigma-vault-nopii-vs-limina--callout-deploy-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></div>
+
+<h3>Tokens and Replacements That Keep Context</h3>
+<p>Limina can swap identifiers for realistic synthetic values. Its Contextual Replacement, announced on 14 September 2026 in release 4.5, keeps organizations in the same category and related names related. It is opt-in and ships in its GPU Synthetic Enhanced container image.</p>
+<p>Enigma Vault NoPII keeps the same token for the same value across a conversation and restores it in the response. It also neutralizes data-type labels that can trigger model safety refusals, so requests about patients or lawsuits are less likely to be refused once identifiers are tokenized.</p>
+
+<h3>Who Can See Real Values</h3>
+<p>With Limina, your application holds the entity mappings it gets back from the process call, so access control is whatever you build around them. Enigma Vault NoPII reveals a value only to the end user who created it, within the session that created it, under a reveal grant, or to an opt-in server key, and logs every attempt.</p>
+
+<h3>Multi-Turn Conversations and Agents</h3>
+<p>Limina’s LLM guide shows one request and one answer. It does not say whether markers stay consistent across turns or how to handle tool calls. Enigma Vault NoPII tokenizes tool-call arguments and results, holds streamed tool arguments until the call completes, and keeps tokens deterministic across a conversation.</p>
+
+<h2>What Changed When Private AI Became Limina</h2>
+<p>Limina is a new name, not a new product. Here is what its own pages say, so you know what to ask in a demo.</p>
+<div class="bl-tablewrap"><table class="bl-table"><thead><tr><th>Topic</th><th>What Limina says</th><th>What to check</th></tr></thead><tbody>
+<tr><td>Engine and API</td><td>Same technology, with no changes to API, features, or deployment</td><td>Whether your contract names Private AI or Limina</td></tr>
+<tr><td>Existing customers</td><td>Contracts and integrations are unaffected</td><td>Renewal terms under the new entity</td></tr>
+<tr><td>Documentation</td><td>Docs are titled Limina, but several endpoint pages still refer to Private AI’s engine</td><td>Which docs version matches your container</td></tr>
+<tr><td>Client library</td><td>Its LLM guide still uses the <code>privateai_client</code> package</td><td>Package names in your build</td></tr>
+<tr><td>PrivateGPT</td><td>A 2023 launch post remains on its blog; the rebrand page does not mention it</td><td>Whether PrivateGPT is still offered</td></tr>
+<tr><td>Reviews</td><td>Its G2 profile carries reviews written under the Private AI name</td><td>Recent references under the Limina name</td></tr>
+</tbody></table></div>
+<p>None of this is a warning sign. It does mean you should confirm product names, package names, and whether PrivateGPT is still offered, and get it in writing.</p>
+
+<h2>Limina’s Accuracy Claims, Checked</h2>
+<p>Limina leads with accuracy, so it is worth looking at where its figures come from.</p>
+<ul>
+<li><strong>Providence Health:</strong> 99.5% accuracy on physician conversations, presented on Limina’s homepage. This is a figure Limina publishes about its own customer.</li>
+<li><strong>Miss Rate Test:</strong> Limina says it misses 0.2% to 7% of PII, against 13.8% to 46.5% for general-purpose cloud tools, based on about 45,000 words it tested. The comparison is with cloud language services, not with Enigma Vault NoPII.</li>
+<li><strong>Outside Validation:</strong> Limina cites a certification from Armilla AI, which it describes as backed by SwissRe.</li>
+</ul>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault NoPII</span><p>Enigma Vault NoPII publishes the results of 109 automated tests on its engine and makes no independent accuracy claim either. The fair test is the same LLM requests through both products, and Enigma Vault NoPII’s free tier lets you run it on real traffic.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--callout-accuracy" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-enigma-vault-nopii-vs-limina--callout-accuracy-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></div>
+
+<h2>Identifier Coverage: Enigma Vault NoPII vs Limina</h2>
+<div class="bl-tablewrap bl-tablewrap--tri"><table class="bl-table bl-table--tri"><thead><tr><th>Coverage</th><th class="bl-tri__ev"><span class="bl-tri__tag">Enigma Vault</span>NoPII</th><th>Limina</th></tr></thead><tbody>
+<tr><td>Entity types</td><td class="bl-tri__ev">30+ configurable: 11 on by default, 25+ opt-in</td><td>50+ marketed; its docs tables list PII, health, payment, and beta labels</td></tr>
+<tr><td>Credentials and secrets</td><td class="bl-tri__ev">14 pattern families, on by default</td><td>A PASSWORD label covers passwords, PINs, and access keys; API keys not named</td></tr>
+<tr><td>Regional identifiers</td><td class="bl-tri__ev">US, India, UK, Europe, Australia, and Singapore, switched on per workspace</td><td>International equivalents grouped under labels such as SSN; Aadhaar listed</td></tr>
+<tr><td>Languages for names</td><td class="bl-tri__ev">English, and Hindi in Devanagari (beta)</td><td>53 in its docs: 14 core and 39 extended</td></tr>
+<tr><td>Checksum validation</td><td class="bl-tri__ev">Where the format allows, such as Aadhaar</td><td>Aadhaar under strict validation rules</td></tr>
+<tr><td>Custom entities</td><td class="bl-tri__ev">25 to 500 custom terms by plan</td><td>Customizable redaction in its docs</td></tr>
+<tr class="bl-tri__cta"><td>Next step</td><td class="bl-tri__ev"><div class="bl-tri__acts"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--table-coverage" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-tri__more cta-blog cta-enigma-vault-nopii-vs-limina--table-coverage-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></td><td class="bl-tri__note">Run the same multilingual requests through both before you decide.</td></tr>
+</tbody></table></div>
+<p>Here is Enigma Vault NoPII’s coverage by market in detail.</p>
+<p>Limina’s language list is far longer, and its site says it handles regional varieties and code-switching. Enigma Vault NoPII takes a per-market approach: global types are on by default, and regional types are switched on per workspace.</p>
+<div class="bl-tablewrap"><table class="bl-table"><thead><tr><th>Enigma Vault NoPII coverage</th><th>Types</th><th>Examples</th></tr></thead><tbody>
+<tr><td>Everywhere</td><td>11</td><td>Names, emails, phones, addresses, cards, IBAN, IP addresses, secrets, crypto wallets, URLs, dates</td></tr>
+<tr><td>United States</td><td>6</td><td>SSN, passport, driver’s license, bank account, Medicare Beneficiary Identifier, tax IDs</td></tr>
+<tr><td>India</td><td>7</td><td>Aadhaar (checksum-validated), PAN, passport, voter ID, vehicle registration, addresses</td></tr>
+<tr><td>United Kingdom</td><td>3</td><td>National Insurance, NHS numbers, UK addresses</td></tr>
+<tr><td>Europe</td><td>8</td><td>Spanish NIF, DNI, and NIE, Italian fiscal code and IDs, Polish PESEL, Finnish identity code</td></tr>
+<tr><td>Australia and Singapore</td><td>6</td><td>TFN, ABN, ACN, Medicare, NRIC, FIN</td></tr>
+</tbody></table></div>
+<p>Several regional types are in beta, and some are detected only when a label such as “TFN” or “NRIC” precedes the number. Names and places are detected in English and in Hindi written in Devanagari, which is in beta, and names in Chinese, Japanese, Korean, or Thai script are not yet reliably detected.</p>
+<p>If non-English names are central to your use case, Limina’s language coverage is the stronger starting point, so test that first. If your concern is credentials and API keys leaking into LLM requests, Enigma Vault NoPII detects 14 credential families in the same pass as PII.</p>
+
+<h2>Enigma Vault NoPII by Workflow: Legal, Pharmacovigilance, and Insurance</h2>
+<p>These are workflows where both vendors are evaluated, and where Enigma Vault NoPII’s consistent tokens do specific work.</p>
+<div class="bl-tablewrap bl-tablewrap--tri"><table class="bl-table bl-table--tri"><thead><tr><th>Workflow</th><th class="bl-tri__ev"><span class="bl-tri__tag">Enigma Vault</span>NoPII</th><th>Limina</th></tr></thead><tbody>
+<tr><td>Legal chronologies and demand drafting</td><td class="bl-tri__ev">The same claimant is the same token on page one and page nine hundred, so a long chronology stays coherent</td><td>De-identify each document before your drafting pipeline uses it</td></tr>
+<tr><td>Adverse event narratives</td><td class="bl-tri__ev">Each case narrative stays internally consistent for causality assessment, with a per-transaction audit trail</td><td>Container inside the sponsor’s environment, with synthetic replacement</td></tr>
+<tr><td>Insurance claims summaries</td><td class="bl-tri__ev">Medical, financial, identity, and payment data tokenized in one pass, with text extracted from the claim PDF first</td><td>Processes the claim PDF, images, and call audio directly</td></tr>
+<tr class="bl-tri__cta"><td>Next step</td><td class="bl-tri__ev"><div class="bl-tri__acts"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--table-workflows" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-tri__more cta-blog cta-enigma-vault-nopii-vs-limina--table-workflows-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></td><td class="bl-tri__note">Bring one real workflow to a demo and compare the outputs.</td></tr>
+</tbody></table></div>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault NoPII</span><p>Enigma Vault NoPII also rewrites category labels around a value, so “social security number” becomes “ID number” and “date of birth” becomes “date”. That keeps models from refusing requests about patients, claimants, or policyholders once their identifiers are tokenized.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--callout-neutralize" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-enigma-vault-nopii-vs-limina--callout-neutralize-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></div>
+
+<h2>Enigma Vault NoPII vs Limina Pricing</h2>
+
+<h3>Enigma Vault NoPII Plans and Prices</h3>
+<div class="bl-tablewrap"><table class="bl-table"><thead><tr><th>Enigma Vault NoPII plan</th><th>What you get</th></tr></thead><tbody>
+<tr><td>Lite, free</td><td>1M protected tokens a month, hard cap, no card</td></tr>
+<tr><td>Starter, $49/mo ($550/yr)</td><td>50M tokens, then $1.00 per million</td></tr>
+<tr><td>Growth, $249/mo ($2,700/yr)</td><td>500M tokens, then $0.80 per million; workspaces and Langfuse</td></tr>
+<tr><td>Business, $499/mo ($5,500/yr)</td><td>2B tokens, then $0.60 per million; SSO and reveal grants</td></tr>
+<tr><td>Enterprise, custom</td><td>SLA, custom retention, and the self-hosted edition</td></tr>
+<tr class="bl-tri__solo"><td colspan="2"><div class="bl-tri__solo-in"><span class="bl-tri__solo-note">Protected tokens count everything that flows through the proxy, in both directions.</span><div class="bl-tri__acts"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--table-plans" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-tri__more cta-blog cta-enigma-vault-nopii-vs-limina--table-plans-explore" href="/pricing/#nopii">See Enigma Vault NoPII pricing &rarr;</a></div></div></td></tr>
+</tbody></table></div>
+
+<h3>How Limina Prices Its Plans</h3>
+<p>Limina’s <a class="bl-link" href="https://www.getlimina.ai/en/pricing" rel="nofollow noopener" target="_blank">pricing page</a> lists three plans in US dollars, billed monthly, and says price depends on your data volume and deployment model.</p>
+<ul>
+<li><strong>Starter:</strong> Free, with up to 75 API calls a day at 10 a minute, and file limits of 250KB for text, JSON, CSV, and XML, and 4MB for other types.</li>
+<li><strong>Batch:</strong> Volume pricing by quote, for one-time large batches and pipeline-ready data preparation.</li>
+<li><strong>Enterprise:</strong> Custom, with committed volume pricing instead of consumption billing, hybrid or regional deployment, pinned model versions, a customer success manager, and a custom SLA.</li>
+</ul>
+<p>A paid, guided proof of concept on your own data types is available, and expert determination reports are priced separately through partners. The page does not publish a paid price or define a paid billing unit.</p>
+
+<h3>Enigma Vault NoPII vs Limina Cost at Four Stages</h3>
+<div class="bl-tablewrap bl-tablewrap--tri"><table class="bl-table bl-table--tri"><thead><tr><th>Stage</th><th class="bl-tri__ev"><span class="bl-tri__tag">Enigma Vault</span>NoPII</th><th>Limina</th></tr></thead><tbody>
+<tr><td>Trying it out</td><td class="bl-tri__ev">Lite: 1M protected tokens a month</td><td>Starter: 75 API calls a day</td></tr>
+<tr><td>First production feature</td><td class="bl-tri__ev">$49/mo (Starter)</td><td>Quote; not published</td></tr>
+<tr><td>Growing workload</td><td class="bl-tri__ev">$249/mo (Growth)</td><td>Quote (Batch or Enterprise)</td></tr>
+<tr><td>Large or regulated deployment</td><td class="bl-tri__ev">$499/mo (Business), or Enterprise with self-hosting</td><td>Enterprise quote, with committed volume</td></tr>
+<tr class="bl-tri__cta"><td>Next step</td><td class="bl-tri__ev"><div class="bl-tri__acts"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--table-pricing" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-tri__more cta-blog cta-enigma-vault-nopii-vs-limina--table-pricing-explore" href="/pricing/#nopii">See Enigma Vault NoPII pricing &rarr;</a></div></td><td class="bl-tri__note">Add your own hosting and operations cost for a self-run container.</td></tr>
+</tbody></table></div>
+<p><strong>The Practical Takeaway:</strong> A year of Enigma Vault NoPII Starter is $550 and Growth is $2,700. Limina’s paid cost is not published, so ask for a quote at your volume. If you run Limina’s container yourself, add the compute, including any GPUs, and the staff time to operate it.</p>
+
+<h2>Enigma Vault NoPII vs Limina Security and Compliance</h2>
+<p>Enigma Vault NoPII runs on Enigma Vault’s platform, which is PCI DSS Level 1 and SOC 2 Type II, with a BAA available. Limina’s docs say the company holds ISO 27001:2022 and SOC 2 Type 2 for its internal operations, and that these do not cover the container in your environment.</p>
+<div class="bl-tablewrap bl-tablewrap--tri"><table class="bl-table bl-table--tri"><thead><tr><th>Control</th><th class="bl-tri__ev"><span class="bl-tri__tag">Enigma Vault</span>NoPII</th><th>Limina</th></tr></thead><tbody>
+<tr><td>SOC 2</td><td class="bl-tri__ev">Type II (Enigma Vault platform)</td><td>Type 2 for company operations; not applicable to the self-run container</td></tr>
+<tr><td>ISO 27001</td><td class="bl-tri__ev">In progress</td><td>ISO 27001:2022 for company operations</td></tr>
+<tr><td>PCI DSS</td><td class="bl-tri__ev">Level 1 Service Provider (Card, Data, File Vault in scope)</td><td>Detects payment data; no PCI DSS certification stated</td></tr>
+<tr><td>HIPAA</td><td class="bl-tri__ev">BAA available</td><td>Docs mark a BAA not applicable to the self-run product</td></tr>
+<tr><td>Regional rules</td><td class="bl-tri__ev">GDPR erasure by token purge</td><td>GDPR, CPRA, APPI, and Quebec Law 25 named on its site</td></tr>
+<tr><td>Patching</td><td class="bl-tri__ev">Managed service (NoPII Cloud)</td><td>Critical CVEs within 48 hours, high within two weeks</td></tr>
+<tr class="bl-tri__cta"><td>Next step</td><td class="bl-tri__ev"><div class="bl-tri__acts"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--table-security" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-tri__more cta-blog cta-enigma-vault-nopii-vs-limina--table-security-explore" href="/platform/data-security/">Explore security controls &rarr;</a></div></td><td class="bl-tri__note">Ask both vendors for audit reports under NDA.</td></tr>
+</tbody></table></div>
+<p>Limina’s model has a real advantage for some buyers: when the container runs in your environment, Limina never holds your data, so the compliance boundary is your own. If data location is your main constraint, weigh that, and ask Limina what applies to its SaaS version.</p>
+
+<h2>Enigma Vault NoPII vs Limina Reviews</h2>
+<p>Limina has the longer review record, most of it from its Private AI days. Enigma Vault NoPII has one review on <a class="bl-link" href="https://www.g2.com/products/nopii/reviews" rel="nofollow noopener" target="_blank">G2</a>.</p>
+<div class="bl-tablewrap bl-tablewrap--tri"><table class="bl-table bl-table--tri"><thead><tr><th>Source</th><th class="bl-tri__ev"><span class="bl-tri__tag">Enigma Vault</span>NoPII</th><th>Limina</th></tr></thead><tbody>
+<tr><td>G2</td><td class="bl-tri__ev"><a class="bl-link" href="https://www.g2.com/products/nopii/reviews" rel="nofollow noopener" target="_blank">5/5 from 1 review</a></td><td><a class="bl-link" href="https://www.g2.com/products/limina/reviews" rel="nofollow noopener" target="_blank">4.6/5 from 22 reviews</a></td></tr>
+<tr><td>Capterra</td><td class="bl-tri__ev">No listing</td><td>No listing found</td></tr>
+<tr><td>Other public proof</td><td class="bl-tri__ev">109 published engine tests and a free tier</td><td>Customer logos and figures chosen by Limina</td></tr>
+<tr class="bl-tri__cta"><td>Next step</td><td class="bl-tri__ev"><div class="bl-tri__acts"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--table-reviews" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-tri__more cta-blog cta-enigma-vault-nopii-vs-limina--table-reviews-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></td><td class="bl-tri__note">Ask each vendor for a reference customer in your industry.</td></tr>
+</tbody></table></div>
+<p>Ratings are as of 7 December 2026.</p>
+<h3>Praise and Complaints From Limina Users</h3>
+<p>On <a class="bl-link" href="https://www.g2.com/products/limina/reviews" rel="nofollow noopener" target="_blank">G2</a>, reviewers praise its accuracy, how easy it is to implement, instant anonymization of PII, and its focus on privacy. Complaints are that it is pricey, that the interface could be easier for non-technical users, and, in one review, a site glitch.</p>
+<p>Limina’s own site names customers including Boehringer Ingelheim, Zurich Insurance, MUFG Bank, Tokio Marine, Deloitte, RBC, and Providence.</p>
+<h3>Feedback on Enigma Vault NoPII</h3>
+<p>The one <a class="bl-link" href="https://www.g2.com/products/nopii/reviews" rel="nofollow noopener" target="_blank">G2 reviewer</a> values that tokenizing PII before it reaches an LLM keeps the context redaction loses and that setup took two lines of code, and finds the interface clunky.</p>
+
+<h2>Does Limina Compare Itself to Enigma Vault NoPII?</h2>
+<p>No. Limina’s comparison pages cover AWS Comprehend, Azure Language Services, Microsoft Presidio, the OpenAI Privacy Filter, and Tonic, and none names Enigma Vault NoPII or Enigma Vault. Its <a class="bl-link" href="https://www.getlimina.ai/en/competitive/microsoft-presidio" rel="nofollow noopener" target="_blank">Presidio page</a> shows how it positions itself: on recall, saying Presidio misses 1 in 2 sensitive entities while Limina misses 1 in 12. Hold any vendor’s claims, ours included, to a test on your own data.</p>
+
+<h2>How to Decide Between Enigma Vault NoPII and Limina</h2>
+<p>Work through these questions in order. The first one that clearly applies to you usually decides it.</p>
+<ol>
+<li><strong>Must processing stay inside your own network, below an enterprise contract?</strong> Limina’s core product is a container you run; Enigma Vault NoPII self-hosts only on Enterprise. If yes, start with Limina.</li>
+<li><strong>Do you need to de-identify files, images, audio, or training data?</strong> Limina covers those formats, and Enigma Vault NoPII covers text only. If yes, Limina is the better fit.</li>
+<li><strong>Is your scope the LLM requests your applications make, including tools and embeddings?</strong> Enigma Vault NoPII covers that path with one client change. If yes, start with Enigma Vault NoPII.</li>
+<li><strong>Do you need a published price to get budget approved?</strong> Enigma Vault NoPII publishes every plan up to Business, while Limina’s paid plans are quoted.</li>
+<li><strong>Do your agents pass customer data through tool calls today?</strong> Enigma Vault NoPII tokenizes tool-call arguments and results now, while Limina’s LLM guide does not describe tool calls.</li>
+</ol>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault NoPII</span><p>Still unsure after five questions? Send the same LLM requests through Enigma Vault NoPII’s free tier and Limina’s free Starter plan, and compare what each sends to the model.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--callout-decide" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-enigma-vault-nopii-vs-limina--callout-decide-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></div>
+
+<h3>By Company Size</h3>
+<div class="bl-tablewrap"><table class="bl-table"><thead><tr><th>Company</th><th>Usually the better fit</th><th>Why</th></tr></thead><tbody>
+<tr><td>Startup or small SaaS team</td><td>Enigma Vault NoPII</td><td>Free tier, a $49 entry, and no container to run</td></tr>
+<tr><td>Mid-market company with one regulated AI workflow</td><td>Depends on deployment</td><td>Enigma Vault NoPII if cloud is acceptable; Limina if data cannot leave</td></tr>
+<tr><td>Bank, insurer, or pharma company with data science teams</td><td>Limina</td><td>Self-run container, files and audio, and synthetic replacement for training data</td></tr>
+<tr><td>Enterprise with many AI products in the cloud</td><td>Enigma Vault NoPII</td><td>Workspaces, SSO, reveal grants, and published Business pricing</td></tr>
+</tbody></table></div>
+
+<h3>By Industry</h3>
+<p>The fit changes with the format of the data and where it must be processed. These are the industries where both vendors come up most often, with the data that usually reaches the model.</p>
+<div class="bl-tablewrap"><table class="bl-table"><thead><tr><th>Industry</th><th>Data in the AI path</th><th>Usually the better fit</th><th>Why</th></tr></thead><tbody>
+<tr><td>Legal</td><td>Case files, chronologies, and demand drafts</td><td>Enigma Vault NoPII</td><td>One claimant stays one token across hundreds of pages, so long drafts stay coherent</td></tr>
+<tr><td>Insurance</td><td>Claim PDFs with medical, financial, and payment details</td><td>Depends on format</td><td>Enigma Vault NoPII tokenizes all four in one pass once text is extracted; Limina processes PDFs, images, and call audio directly</td></tr>
+<tr><td>Healthcare providers</td><td>Clinical notes and physician conversations</td><td>Limina if PHI must stay in-house</td><td>Providence is Limina’s best-documented example; Enigma Vault NoPII fits notes sent to a cloud model under a BAA</td></tr>
+<tr><td>Pharma and life sciences</td><td>Adverse event narratives and trial data</td><td>Split by task</td><td>Enigma Vault NoPII keeps each case narrative consistent with an audit trail; Limina’s synthetic replacement suits training data</td></tr>
+<tr><td>Banking and financial services</td><td>Account numbers and transactions in support and analyst assistants</td><td>Depends on deployment</td><td>Enigma Vault NoPII if cloud is acceptable; Limina’s container if data cannot leave your network</td></tr>
+<tr><td>Contact centers</td><td>Call audio, then transcripts</td><td>Both, at different steps</td><td>Limina processes the audio; Enigma Vault NoPII protects the transcript once it goes to an LLM</td></tr>
+<tr><td>SaaS products with AI features</td><td>Customer records in app LLM requests and agent tool calls</td><td>Enigma Vault NoPII</td><td>One base-URL change, with tool-call arguments and results tokenized</td></tr>
+<tr><td>Global support teams</td><td>Text in many languages</td><td>Limina</td><td>It covers 52 languages by its own count; ask Enigma Vault NoPII to confirm yours</td></tr>
+</tbody></table></div>
+<p>If two rows apply, the format usually decides: text bound for an LLM points to Enigma Vault NoPII, and files, images, or audio point to Limina.</p>
+
+<h2>Questions to Ask Before You Choose Enigma Vault NoPII or Limina</h2>
+<div class="bl-tablewrap bl-tablewrap--tri"><table class="bl-table bl-table--tri"><thead><tr><th>Question</th><th class="bl-tri__ev"><span class="bl-tri__tag">Enigma Vault</span>NoPII</th><th>Limina</th></tr></thead><tbody>
+<tr><td>What counts toward the bill?</td><td class="bl-tri__ev">Protected tokens, input and output</td><td>Ask how volume is measured and what committed volume costs</td></tr>
+<tr><td>How are multi-turn chats handled?</td><td class="bl-tri__ev">Deterministic tokens across the conversation</td><td>Ask whether markers stay consistent across turns and with streaming</td></tr>
+<tr><td>How much code changes?</td><td class="bl-tri__ev">The model client’s base URL</td><td>Process and re-identify calls around each model call</td></tr>
+<tr><td>Where does processing run?</td><td class="bl-tri__ev">Managed cloud; self-hosted on Enterprise</td><td>Your container, or Limina’s SaaS version</td></tr>
+<tr><td>Can we see audit reports?</td><td class="bl-tri__ev">Ask us for the SOC 2 report under NDA</td><td>Ask for the SOC 2 report and ISO certificate</td></tr>
+<tr><td>How do we leave?</td><td class="bl-tri__ev">Ask for the export process in writing</td><td>Ask for the export process in writing</td></tr>
+<tr class="bl-tri__cta"><td>Next step</td><td class="bl-tri__ev"><div class="bl-tri__acts"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-enigma-vault-nopii-vs-limina--table-questions" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-tri__more cta-blog cta-enigma-vault-nopii-vs-limina--table-questions-explore" href="/nopii/">Explore Enigma Vault NoPII &rarr;</a></div></td><td class="bl-tri__note">Put the same questions to both vendors.</td></tr>
+</tbody></table></div>
+
+<h2>Moving From Limina to Enigma Vault NoPII</h2>
+<ul>
+<li><strong>List Your Process and Re-identify Calls:</strong> Find every place your code calls Limina before and after a model call, and every system that stores its entity mappings.</li>
+<li><strong>Keep What Enigma Vault NoPII Does Not Cover:</strong> File, image, and audio de-identification, and training-data preparation, stay with Limina or move to a different tool.</li>
+<li><strong>Route One Provider First:</strong> Point one model client at the Enigma Vault NoPII base URL, remove the Limina calls on that path, and compare what reaches the provider in the audit log.</li>
+<li><strong>Run Both for a Few Weeks:</strong> Then cut over.</li>
+</ul>
+<p>If you want help mapping your AI data path, <a class="bl-link cta-blog cta-enigma-vault-nopii-vs-limina--migration" href="/request-demo/?interest=enigma-vault-nopii-vs-limina">book a migration call</a>, or read our <a class="bl-link" href="/blog/llm-privacy-proxy/">guide to LLM privacy proxies</a>.</p>
+
+<h2>Final Verdict: Enigma Vault NoPII or Limina?</h2>
+<p>Limina is a serious option when de-identification must run inside your own infrastructure, or when your data includes documents, images, and audio as well as text. Its language list and synthetic replacement are broader than ours. If that is your requirement, it belongs on your shortlist, and I would say so.</p>
+<p>If what you need is to keep PII out of your application’s LLM requests, Enigma Vault NoPII does it with a base-URL change, real values back in every response, and published prices from a free tier upward. It covers text only and self-hosts only on Enterprise, so if those are your constraints, weigh Limina carefully.</p>
+<p>See it on your own data: <a class="bl-link cta-blog cta-enigma-vault-nopii-vs-limina--verdict-demo" href="/request-demo/?interest=enigma-vault-nopii-vs-limina">book an Enigma Vault NoPII demo</a> or <a class="bl-link cta-blog cta-enigma-vault-nopii-vs-limina--verdict-pricing" href="/pricing/#nopii">compare plans and start free</a>.</p>
+<div class="bl-inlinecta"><div><p class="bl-inlinecta__t">See what reaches your model provider.</p><p class="bl-inlinecta__s">Book a demo to map your AI data path, or <a class="cta-blog cta-enigma-vault-nopii-vs-limina--final-explore" href="/nopii/">explore Enigma Vault NoPII</a> first. The free tier covers one million protected tokens a month.</p></div><a class="np-btn np-btn--on-dark np-btn--primary cta-blog cta-enigma-vault-nopii-vs-limina--final" href="/request-demo/?interest=enigma-vault-nopii-vs-limina"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a></div>
+<p>More comparisons: <a class="bl-link" href="/blog/enigma-vault-nopii-vs-protecto/">Enigma Vault NoPII vs Protecto</a>, <a class="bl-link" href="/blog/enigma-vault-nopii-vs-skyflow/">Enigma Vault NoPII vs Skyflow</a>, <a class="bl-link" href="/blog/enigma-vault-nopii-vs-nightfall/">Enigma Vault NoPII vs Nightfall</a>, and <a class="bl-link" href="/blog/nightfall-vs-limina/">Nightfall vs Limina</a>.</p>
+
+<h2>How We Researched This Comparison</h2>
+<p>We checked every fact on 7 December 2026. Limina facts come from getlimina.ai, its pricing page, its “Private AI is now Limina” page, its blog, its comparison pages, and its documentation at docs.getlimina.ai. Review data comes from G2 and Capterra, read live, and Enigma Vault NoPII facts come from our own product and pricing pages.</p>
+<p>Enigma Vault publishes this page, so read it as a vendor-written comparison. Where Limina is the stronger product, we say so. If something here is out of date, tell us through our <a class="bl-link" href="/contact/">contact page</a> and we will check it.</p>

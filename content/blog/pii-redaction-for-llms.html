@@ -1,0 +1,496 @@
+---
+title: "PII Redaction for LLMs: How to Keep PII Out of LLM API Calls"
+slug: "pii-redaction-for-llms"
+layout: "pii-style"
+metaTitle: "PII Redaction for LLMs: How to Protect PII Before It Reaches LLMs"
+description: "PII redaction for LLMs detects personal data in model requests and replaces it before the provider sees it. Learn the techniques, where redaction runs, its limits and how to do it well."
+subtitle: "PII redaction for LLMs is the process of detecting personal data such as names, emails, card numbers and government IDs in a model request and replacing it with placeholders or tokens before the request reaches the LLM provider."
+date: 2026-12-07T09:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 25
+heroImage: "/assets/blog/img-01.png"
+heroAlt: "PII Redaction for LLMs: How to Keep PII Out of LLM API Calls"
+excerpt: "PII redaction for LLMs detects personal data in model requests and replaces it before the provider sees it. Learn the techniques, where redaction runs, its limits and how to do it well."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What is the difference between PII redaction and PII masking for LLMs?"
+    a: "PII redaction removes a value or replaces it with a placeholder such as [NAME], whereas masking hides part of it, like showing only the last four digits of a card. Neither one can usually be reversed after the request is sent."
+  - q: "Can redacted PII be restored in an LLM response?"
+    a: "Placeholder redaction is one-way, so real values cannot return in the reply. Restoring them needs a reversible method such as tokenization, where each original value is stored securely and mapped back once the response arrives."
+  - q: "Does PII redaction reduce the accuracy of LLM answers?"
+    a: "It can. Placeholders merge different people, break references across turns and can trigger refusals when sensitive labels sit beside blanks. Consistent tokens keep far more context, so answers stay accurate while PII stays protected."
+  - q: "Can an LLM be used to detect and redact PII on its own?"
+    a: "An LLM can spot PII that pattern rules miss, though it adds a second model call, extra latency and one more place the text is sent. Teams usually run patterns and entity recognition first and keep LLM review for hard cases."
+  - q: "Should PII also be redacted from LLM logs and traces?"
+    a: "Yes. Logs, traces and observability tools record full request payloads by default, which creates another copy of customer data. They should store only the redacted or tokenized version of each request and each response."
+---
+
+<p><strong>PII redaction for LLMs is the process of detecting personal data such as names, emails, card numbers and government IDs in a model request and replacing it with placeholders or tokens before the request reaches the LLM provider.</strong></p>
+
+<p>An insurance claims team adds a summary feature to its claims system. The first version runs a redaction script that swaps every name for [NAME] before the claim notes go to the model, so the provider never sees who was involved. The summary comes back reading [NAME] reported the collision and [NAME] confirmed it, and the adjuster can no longer tell the policyholder from the witness.</p>
+
+<p>Redaction did its job of keeping PII away from the model provider. The way it was done decided whether the feature still produced something an adjuster could use, and that trade-off sits at the center of every redaction decision for LLM applications.</p>
+
+<h2>What Is PII Redaction for LLMs and How Does It Work in API Calls</h2>
+
+<p><strong>PII redaction for LLMs is a process that finds personal data in a model request and replaces it before the request leaves for the provider. Reversible methods then put the real values back into the response before the application uses it.</strong></p>
+
+<p>Redaction sits between the application and the model provider. The application builds its request as usual, the redaction layer cleans it, and the provider receives a version with the sensitive values swapped out.</p>
+
+<p>Most implementations move through four stages:</p>
+
+<ol>
+
+  <li><strong>Detect:</strong> Scan every field the model will read for personal data and secrets.</li>
+
+  <li><strong>Replace:</strong> Swap each detected value for a placeholder, a masked value or a token.</li>
+
+  <li><strong>Forward:</strong> Send the cleaned request to the provider through the normal API.</li>
+
+  <li><strong>Restore:</strong> Map tokens in the response back to the original values before the application shows the reply. Plain placeholder redaction skips this stage, because nothing was kept to bring back.</li>
+
+</ol>
+
+<p>Here is a dispute request at a card issuer before and after basic redaction:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Original:  Summarize the dispute raised by Maria Lopez (maria.lopez@example.com) about card 4111 1111 1111 1111.</code></pre>
+</div>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Redacted:  Summarize the dispute raised by [NAME] ([EMAIL]) about card [CARD_NUMBER].</code></pre>
+</div>
+
+<p>The model can still follow the task. What it can no longer see is the data that would become a privacy problem if the provider logged or retained the request.</p>
+
+<h2>Why PII Redaction Matters Before Data Reaches an LLM Provider</h2>
+
+<p><strong>PII redaction matters because every LLM API call copies data to a third party. Once PII reaches a model provider, it can sit in logs, retention systems and subprocessor environments that the business does not control.</strong></p>
+
+<p>Every call to a hosted model is a data transfer. Whatever the request holds leaves the company's systems and lands on infrastructure run by someone else, under that provider's terms.</p>
+
+<p>That copy can travel further than most teams expect:</p>
+
+<ul>
+
+  <li><strong>Provider retention:</strong> Requests may be kept for abuse monitoring or debugging for a set period, depending on the provider's terms and account settings.</li>
+
+  <li><strong>Subprocessors:</strong> Hosting, support and safety vendors behind the provider widen the circle of systems that may hold the data.</li>
+
+  <li><strong>Breach scope:</strong> One exposed log of raw requests can hold the records of many customers at once, while a log of redacted requests holds placeholders.</li>
+
+  <li><strong>Internal observability:</strong> Tracing and logging tools on the company's own side capture the same payloads unless they receive cleaned versions.</li>
+
+</ul>
+
+<p>Privacy rules point in the same direction, and PII redaction for LLMs is how many teams put them into practice. HIPAA's minimum necessary standard and the GDPR principle of data minimization both expect organizations to share only what a task needs, and redacting a request before it leaves is one of the most direct ways to act on that expectation.</p>
+
+<p>The other routes by which data escapes through model calls are mapped out in <a class="bl-link" href="/blog/llm-data-leakage/">LLM data leakage</a>, from provider logs to retrieval systems.</p>
+
+<h2>What Types of PII Need Redaction in LLM Requests and Responses</h2>
+
+<p><strong>PII that needs redaction in LLM requests includes names, contact details, card and bank numbers, government IDs, IP addresses, dates and secrets such as API keys. Much of it sits inside free text, where simple field rules cannot reach it.</strong></p>
+
+<p>The table below groups the identifiers that PII redaction for LLMs most often has to catch, as they show up in LLM features across healthcare, financial services, legal, insurance, HR and customer support:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Category</th><th>Examples</th><th>Where it appears in LLM requests</th></tr></thead>
+    <tbody>
+      <tr><td>Direct identifiers</td><td>Person names, emails, phone numbers, street addresses</td><td>Support chats, claims notes and client intake forms</td></tr>
+      <tr><td>Financial values</td><td>Card numbers, IBANs, bank account numbers, crypto wallet addresses</td><td>Dispute summaries and payment support tickets</td></tr>
+      <tr><td>Government and regional IDs</td><td>SSNs, passport and driver's license numbers, Aadhaar, PAN, National Insurance and NHS numbers</td><td>Patient intake, HR files and customer onboarding</td></tr>
+      <tr><td>Online identifiers</td><td>IP addresses and URLs</td><td>Server logs pasted into debugging sessions</td></tr>
+      <tr><td>Dates</td><td>Birth dates, admission dates and claim dates</td><td>Medical records and policy files</td></tr>
+      <tr><td>Secrets</td><td>API keys, passwords and database connection strings</td><td>Stack traces, config files and code reviews</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Free text is where structured rules struggle most. A support agent's note might mention a customer's employer, a street name and a rare condition in one sentence, and together those details can identify one person even with no name present.</p>
+
+<p>Responses need attention as well. A model can repeat a value from earlier in the conversation or from a retrieved document, so anything that slipped through on the way in can come straight back out. The full range of identifiers that count as PII is set out in <a class="bl-link" href="/blog/what-is-pii/">what PII is</a>, with examples for each type.</p>
+
+<h2>Which Parts of an LLM API Call Carry PII That Needs Redaction</h2>
+
+<p><strong>PII travels in far more of an LLM API call than the latest user message. System prompts, retrieved context, tool call arguments, tool results, embedding inputs, streamed replies and logs can all carry personal data that needs redaction.</strong></p>
+
+<p>Many homegrown approaches to PII redaction for LLMs scan the newest user message and stop there. A typical request carries much more:</p>
+
+<ol>
+
+  <li><strong>User and assistant messages:</strong> Every earlier turn is sent again with each new call, so a name typed in message one travels again in message ten.</li>
+
+  <li><strong>System prompts:</strong> Teams often place customer profiles, account notes or case details here to personalize answers.</li>
+
+  <li><strong>Retrieved context:</strong> RAG features pull chunks from contracts, medical notes or HR records into the request.</li>
+
+  <li><strong>Tool call arguments:</strong> Lookup functions may receive an email address or account number as an argument when the model calls them.</li>
+
+  <li><strong>Tool results:</strong> CRM and claims systems return full customer records into the conversation.</li>
+
+  <li><strong>Embedding inputs:</strong> Text sent to an embedding endpoint reaches the provider the same way a chat request does.</li>
+
+  <li><strong>Streamed responses:</strong> Replies arrive in chunks over server-sent events (SSE), which makes checking and restoring values harder.</li>
+
+  <li><strong>Logs and traces:</strong> Observability tools record full payloads unless they receive the redacted version.</li>
+
+</ol>
+
+<p>A redaction layer that only watches the first item leaves seven other routes open, and the system prompt and tool results are usually where the richest records sit.</p>
+
+<p>These routes multiply once an LLM feature grows into an AI agent that looks up records, holds cards or files and takes actions across many steps. For that stage, <a class="bl-link" href="/ai-vault/">Enigma AI Vault</a> brings The Vault, NoPII and Triplets together to control what agents can see, hold, spend and claim, so cards and files stay protected and agent answers are checked against approved evidence.</p>
+
+<h2>What Are the Most Common PII Redaction Techniques Used for LLMs</h2>
+
+<p><strong>Common PII redaction techniques for LLMs pair a detection method, such as regex rules, checksum validation, named entity recognition or LLM review, with a replacement style that ranges from removal and placeholders to masking and reversible tokens.</strong></p>
+
+<h3>Detection Methods</h3>
+
+<p>Detection decides what gets caught. Each method has a clear strength and a predictable blind spot:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Method</th><th>How it works</th><th>Strong at</th><th>Weak at</th></tr></thead>
+    <tbody>
+      <tr><td>Regex and pattern rules</td><td>Matches values against known formats</td><td>Emails, card numbers, IP addresses and SSNs</td><td>Names, addresses and values written in odd formats</td></tr>
+      <tr><td>Checksum validation</td><td>Confirms a match with the format's own check digit, such as the Luhn check on cards</td><td>Cutting false positives on cards and IDs like Aadhaar</td><td>Identifiers that have no check digit</td></tr>
+      <tr><td>Named entity recognition (NER)</td><td>Uses a trained model to label names, places and organizations</td><td>Person names and locations in natural language</td><td>Rare names, lowercase text and unsupported languages</td></tr>
+      <tr><td>Label-based detection</td><td>Looks for a label such as TFN or NRIC before a number</td><td>Regional IDs that look like any other number</td><td>Numbers written without their label</td></tr>
+      <tr><td>LLM-based review</td><td>Sends text to a model and asks it to find PII</td><td>Context-heavy cases that rules miss</td><td>Speed, cost and sending the text to one more model</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Production setups for PII redaction in LLM applications usually layer these methods. Patterns handle structured values well, NER handles names, and neither one covers the other's ground on its own.</p>
+
+<h3>Replacement Styles</h3>
+
+<p>Once a value is found, the replacement style decides how much meaning the model keeps. One HR request shows the difference:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Original:             Priya Shah asked to add her husband Arjun Shah to account 4471902.
+Removal:              asked to add her husband to account .
+Generic placeholder:  [REDACTED] asked to add her husband [REDACTED] to account [REDACTED].
+Typed placeholder:    [NAME] asked to add her husband [NAME] to account [ACCOUNT].
+Numbered placeholder: [NAME_1] asked to add her husband [NAME_2] to account [ACCOUNT_1].
+Partial masking:      P**** S**** asked to add her husband A**** S**** to account ***1902.
+Reversible token:     [NAME: Fd3Pq8s] asked to add her husband [NAME: Kp4Wq2z] to account [IDENTIFIER: Tm8Vc3j].</code></pre>
+</div>
+
+<p>Each line down keeps more meaning. Removal breaks the sentence, generic placeholders hide what kind of data was there, and typed placeholders still merge the two people under one label.</p>
+
+<p>Numbered placeholders keep Priya and Arjun apart inside a single request. Reversible tokens hold that mapping across requests too, and they let the application put the real names back into the reply. Where masking fits among these options is covered in <a class="bl-link" href="/blog/pii-masking-for-llm/">PII masking for LLMs</a>, along with its limits.</p>
+
+<h2>Where Should PII Redaction Run in an LLM Application Architecture</h2>
+
+<p><strong>PII redaction can run inside each application, in a shared gateway or in a dedicated privacy proxy. A central layer gives every team the same coverage, whereas redaction inside each app varies with each team's code and upkeep.</strong></p>
+
+<p><strong>Inside each application:</strong> Each team adds a redaction library before its model calls. It is quick to start and sits close to the data. Over time, every app ends up with its own rules, its own gaps and its own way of failing, and a new LLM feature shipped without the library sends raw PII from its first request.</p>
+
+<p><strong>In a shared AI gateway:</strong> An internal gateway routes model calls for rate limits, cost tracking and provider switching. Many gateways offer inline masking as a feature, which helps, though redaction there is usually one setting among many and tends to rely on placeholders.</p>
+
+<p><strong>In a dedicated privacy proxy:</strong> A proxy sits between applications and providers and does one job, protecting PII in each request and restoring it in each response. Applications point their SDK at the proxy's base URL, so coverage stays identical across teams, features and providers.</p>
+
+<p>The right placement depends on a few practical factors:</p>
+
+<ul>
+
+  <li>Number of teams and applications already calling LLMs</li>
+
+  <li>Use of more than one model provider</li>
+
+  <li>Need for real values to appear in replies</li>
+
+  <li>Expected behavior when detection fails or times out</li>
+
+</ul>
+
+<p>How the proxy model handles each request from start to finish is explained in <a class="bl-link" href="/blog/llm-privacy-proxy/">LLM privacy proxy</a>, including where it sits next to existing gateways.</p>
+
+<h2>How to Implement PII Redaction for LLM API Calls Step by Step</h2>
+
+<p><strong>To implement PII redaction for LLM API calls, map where PII enters each request, choose entity types, pick a replacement style, route calls through one layer, cover streams and tool calls, block on failure and test with real records.</strong></p>
+
+<p>The steps below apply PII redaction for LLMs to a support copilot at a financial services company. Agents use it to summarize customer chats and draft replies, and it can look up account details through a tool.</p>
+
+<h3>Step 1: Map Where PII Enters Each LLM Request</h3>
+
+<p>Start with the request itself, because every source that feeds it needs coverage. The support copilot pulls PII from three places:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Source</th><th>PII it usually carries</th></tr></thead>
+    <tbody>
+      <tr><td>Chat transcript</td><td>Customer names, phone numbers and card numbers typed by the customer</td></tr>
+      <tr><td>System prompt</td><td>Account profile with street address, date of birth and email</td></tr>
+      <tr><td>Output of a lookup_account tool</td><td>IBAN, account number and recent transaction details</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Step 2: Choose the Entity Types and Regional IDs to Detect</h3>
+
+<p>Core identifiers belong in every request: person names, emails, phone numbers, street addresses, card numbers, IBANs, IP addresses, dates and API keys. Regional IDs depend on where customers live:</p>
+
+<ul>
+
+  <li>US customers bring SSNs, bank account numbers, passport and driver's license numbers and tax IDs.</li>
+
+  <li>UK customers bring National Insurance and NHS numbers.</li>
+
+  <li>Indian customers bring Aadhaar and PAN numbers.</li>
+
+</ul>
+
+<p>Dates deserve a second look, since detecting every date also hides the transaction date the model needs to explain a dispute.</p>
+
+<h3>Step 3: Pick a Replacement Style That Fits the Task</h3>
+
+<p>Agents send the copilot's drafts to customers by name, so reversible tokens fit here. A monthly report that only counts dispute types could use typed placeholders with no loss.</p>
+
+<h3>Step 4: Route Every Model Call Through One Layer</h3>
+
+<p>Point every SDK at a single redaction layer by changing its base URL, then stop applications from calling providers directly at the network level. Without that second control, a developer testing a new feature or a fallback route added during an outage can quietly send raw records to a provider. One route in and out means one set of rules, one place to audit and one answer for the security review, whichever provider a feature uses.</p>
+
+<h3>Step 5: Cover Streaming Responses and Tool Calls</h3>
+
+<p>Streaming and tool use add timing problems that a simple request filter misses:</p>
+
+<ol>
+
+  <li>Buffer streamed chunks so a token split across two SSE events is restored as one value.</li>
+
+  <li>Hold streamed tool call arguments until the call is complete, then check them as a whole.</li>
+
+  <li>Scan tool results before they return to the model, since a lookup can bring back a full customer record.</li>
+
+</ol>
+
+<h3>Step 6: Block Requests When Redaction Fails</h3>
+
+<p>Decide in advance what happens when detection errors out or times out.</p>
+
+<p><strong>Best-effort design:</strong> The raw request goes out anyway, and a minor outage becomes a data exposure that nobody sees until a log review.</p>
+
+<p><strong>Fail-closed design:</strong> The request stops, the user gets a visible error and no PII leaves.</p>
+
+<h3>Step 7: Test With Real Record Formats Before Going Live</h3>
+
+<p>Test data should look like production data, so include the messy cases:</p>
+
+<ul>
+
+  <li>Card numbers written with spaces or dashes</li>
+
+  <li>Names typed in lowercase</li>
+
+  <li>IDs written without their labels</li>
+
+  <li>Messages that switch between languages</li>
+
+</ul>
+
+<p>Track which values slip through, adjust the rules and run the same set again after every change.</p>
+
+<h2>What Are the Biggest Challenges of PII Redaction in LLM Applications</h2>
+
+<p><strong>The biggest challenges of PII redaction in LLM apps are missed values, quasi-identifiers, unusual formats, non-Latin names, tokens split across stream chunks, filters that fail open, added latency and PII inside images or audio.</strong></p>
+
+<p>Even well-built PII redaction for LLMs runs into problems that have nothing to do with the replacement style:</p>
+
+<ul>
+
+  <li><strong>Missed values:</strong> Rules only find the formats someone wrote them for, so a carrier's internal policy number or a surname entered in lowercase can reach the provider untouched.</li>
+
+  <li><strong>Quasi-identifiers:</strong> Combinations such as an employer, a neighborhood and a rare diagnosis can point to one patient with no name in sight, and pattern rules never see them.</li>
+
+  <li><strong>Formatting variants:</strong> Card numbers with dashes, phone numbers without a country code and IDs broken across two lines each need their own handling.</li>
+
+  <li><strong>Non-Latin scripts:</strong> Name detection tuned for English often misses names written in Chinese, Japanese, Korean or Thai script.</li>
+
+  <li><strong>Split tokens in streams:</strong> Values can arrive half in one SSE chunk and half in the next.</li>
+
+  <li><strong>Fail-open filters:</strong> Homegrown filters that time out often let the original request through, and the gap only shows up in a later log review.</li>
+
+  <li><strong>Latency:</strong> Each LLM-based review adds a second model call to the request path, which users feel in chat features.</li>
+
+  <li><strong>Text only:</strong> Detection reads text, so a photo of an ID card or a recorded support call has to be converted to text before any of it can be checked.</li>
+
+</ul>
+
+<p>None of these problems disappears with better placeholders. They are detection and engineering problems, and they need testing, monitoring and a clear failure policy.</p>
+
+<h2>Best Practices for Accurate PII Redaction in Production LLM Apps</h2>
+
+<p><strong>Accurate PII redaction in production LLM apps starts with sending less data, then measuring precision and recall on real record formats, tuning sensitivity per use case, keeping logs redacted, limiting reveals and planning for erasure.</strong></p>
+
+<ol>
+
+  <li><strong>Send less in the first place:</strong> Trim retrieved context and injected records to what the task needs. A dispute summary needs the transaction details, while the customer's full profile can stay behind.</li>
+
+  <li><strong>Measure precision and recall:</strong> Precision shows how many redacted values were truly PII, whereas recall shows how much real PII was caught. Low recall means leaks reach the provider. Low precision means the model loses useful context, such as product names or order dates, for no privacy gain. Build the test set from realistic samples of each record type.</li>
+
+  <li><strong>Tune sensitivity per use case:</strong> HR screening features handling resumes may justify stricter settings than a code assistant reviewing stack traces.</li>
+
+  <li><strong>Keep logs and traces redacted:</strong> Observability tools should store the cleaned request and response, so a debugging session never becomes a second copy of customer data.</li>
+
+  <li><strong>Limit who can reveal real values:</strong> Restoring an original value outside the normal response flow should require permission and leave a record of who did it and why.</li>
+
+  <li><strong>Plan for erasure requests:</strong> When a reversible method stores value mappings, a deletion request has to reach that store too.</li>
+
+  <li><strong>Review on a schedule:</strong> New features, new providers and new markets change what PII arrives, so detection settings need regular review.</li>
+
+</ol>
+
+<h2>PII Redaction vs Tokenization for LLMs and Which One Works Better</h2>
+
+<p><strong>PII redaction replaces values with placeholders that cannot be reversed, whereas tokenization swaps each value for a consistent token that can be restored later. Tokenization works better for live LLM features, while redaction suits one-way data.</strong></p>
+
+<p>Both approaches keep the real value away from the model provider. The difference lies in what the model receives and what the application can do with the reply:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Factor</th><th>PII redaction</th><th>Tokenization</th></tr></thead>
+    <tbody>
+      <tr><td>What the model receives</td><td>Placeholders such as [NAME] or a blank</td><td>One unique token per value, such as [NAME: Ry0Ixd1]</td></tr>
+      <tr><td>Reversibility</td><td>One-way, so the original value is gone</td><td>Reversible for authorized systems through a secure vault</td></tr>
+      <tr><td>Same person across messages</td><td>Lost unless placeholders are numbered within one request</td><td>Kept, since the same value always maps to the same token</td></tr>
+      <tr><td>Different people in one request</td><td>Merged under one shared label</td><td>Separate tokens keep each person distinct</td></tr>
+      <tr><td>Real values in the reply</td><td>Missing, so someone has to fill them in by hand</td><td>Restored before the application shows the response</td></tr>
+      <tr><td>Refusal risk</td><td>Higher, since labels like SSN sit beside blanks</td><td>Lower when sensitive labels are reworded to neutral terms</td></tr>
+      <tr><td>RAG and embeddings</td><td>Documents about one person lose their link</td><td>Documents about one person share the same token</td></tr>
+      <tr><td>Storage needed</td><td>None</td><td>Secure vault that holds the token mapping</td></tr>
+      <tr><td>Best fit</td><td>Training sets, archives and files leaving the business</td><td>Live assistants, copilots, support chat and document review</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>For any feature where a person reads the model's answer, tokenization works better than PII redaction for LLMs. The model reasons over consistent references, and the reply arrives with real names and numbers already in place.</p>
+
+<p>Redaction still has a place. Training and fine-tuning sets, archived records and files sent to outside reviewers never need real values back, and a redacted copy needs no vault at all. Those one-way cases are covered in <a class="bl-link" href="/blog/data-redaction-for-ai/">data redaction for AI</a>, with guidance on generalization and quasi-identifiers.</p>
+
+<h2>Why Redaction Loses Context in LLMs While Tokenization Keeps It</h2>
+
+<p><strong>Redaction loses context because placeholders erase who is who, leave nothing to restore and keep sensitive labels next to blanks. Tokenization keeps context because each value gets a consistent token the model can follow and the app can restore.</strong></p>
+
+<p>A claims summary request at a property insurer shows the gap clearly:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Original:   Policyholder Laura Bennett reports water damage at 418 Oak St, Austin. Her husband Mark Bennett filed the first notice. Laura's social security number is 512-44-9087. Draft a settlement letter to Laura and confirm payment to bank account number 004471902.</code></pre>
+</div>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Redacted:   Policyholder [NAME] reports water damage at [ADDRESS]. Her husband [NAME] filed the first notice. [NAME]'s social security number is [REDACTED]. Draft a settlement letter to [NAME] and confirm payment to bank account number [REDACTED].</code></pre>
+</div>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Tokenized:  Policyholder [NAME: Ry0Ixd1] reports water damage at [ADDRESS: Hq5Tz8w]. Her husband [NAME: Lw7Hb2k] filed the first notice. [NAME: Ry0Ixd1]'s ID number is [IDENTIFIER: k8Lm2n]. Draft a settlement letter to [NAME: Ry0Ixd1] and confirm payment to account number [IDENTIFIER: Vn2Kc7r].</code></pre>
+</div>
+
+<h3>Placeholders Merge Different People Into One</h3>
+
+<p>Every question the model has to answer about this claim depends on telling two people apart:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>What the model must work out</th><th>With redaction</th><th>With tokens</th></tr></thead>
+    <tbody>
+      <tr><td>Policy owner</td><td>Unclear, since both people are [NAME]</td><td>[NAME: Ry0Ixd1]</td></tr>
+      <tr><td>Person who filed the first notice</td><td>Equally unclear for the same reason</td><td>Token [NAME: Lw7Hb2k]</td></tr>
+      <tr><td>Recipient of the settlement letter</td><td>A guess between two blanks</td><td>Policyholder token [NAME: Ry0Ixd1]</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Conversations Lose Track Across Turns</h3>
+
+<p>Claims conversations run long, and redaction makes each new turn harder to read:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Turn 1:  [NAME] reports water damage. [NAME] filed the first notice.
+Turn 4:  Has [NAME] sent the plumber's invoice yet?</code></pre>
+</div>
+
+<p>By turn four, the model cannot know which [NAME] the adjuster means. Deterministic tokens remove the guesswork, because the same plaintext always produces the same token, so Laura Bennett is the same reference in the first message and the fortieth.</p>
+
+<h3>Redacted Replies Come Back With Blanks</h3>
+
+<p>Placeholder redaction keeps nothing, so the response inherits the gaps:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Reply after redaction:                  Dear [NAME], your settlement has been approved and will be paid to [REDACTED].
+Reply after tokenization and restore:   Dear Laura Bennett, your settlement has been approved and will be paid to account number 004471902.</code></pre>
+</div>
+
+<p>With tokens, the model writes its reply using [NAME: Ry0Ixd1] and the account token, and the application swaps the real values back in before the adjuster opens the draft. With redaction, the adjuster rebuilds the letter by hand, which removes most of the time the feature was meant to save.</p>
+
+<h3>Sensitive Labels Next to Blanks Trigger Refusals</h3>
+
+<p>A label like social security number sitting beside [REDACTED] tells the model it is handling something sensitive, and some models decline the task. Rewording labels before the request leaves keeps the meaning and removes the trigger:</p>
+
+<ul>
+
+  <li>Social security number becomes ID number</li>
+
+  <li>Bank account number becomes account number</li>
+
+  <li>Date of birth becomes date</li>
+
+  <li>Passport number becomes document number</li>
+
+</ul>
+
+<h3>Retrieval and Embeddings Stay Consistent</h3>
+
+<p>Claims files rarely live in one document. Adjuster notes, repair estimates, the policy schedule and the plumber's invoice may all be embedded for retrieval, and redaction turns every mention of Laura into the same [NAME], so search can no longer link those files to her claim. Tokenized documents keep that link, since Laura carries the same token in every file. A token carries nothing of the value it replaces, so spelling variants of a name should be matched before tokenization happens.</p>
+
+<h3>Why Live LLM Features Need Tokenization</h3>
+
+<p>Redaction throws information away, while tokenization moves it into a vault the application controls. For claims review, support chat, patient intake and legal drafting, that difference decides whether the feature works at all. The case for this approach across AI features is laid out in <a class="bl-link" href="/blog/pii-tokenization-for-ai/">PII tokenization for AI</a>, with more examples by data type.</p>
+
+<h2>How Enigma NoPII Protects PII in LLM Calls Without Losing Context</h2>
+
+<p>Whichever LLM provider or framework a team builds on, Enigma Vault is the infrastructure underneath that keeps PII protected in every call. Built on it, <a class="bl-link" href="/nopii/">NoPII</a> is an LLM privacy proxy that tokenizes the PII it detects before a request reaches any of nine providers, including OpenAI, Anthropic, Google Gemini and Mistral, and restores the real values in the response. Teams connect it by changing the base URL in their existing SDK, a two-line change.</p>
+
+<p>NoPII was built around the gaps that placeholder redaction leaves behind:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Where redaction falls short</th><th>How NoPII handles it</th></tr></thead>
+    <tbody>
+      <tr><td>Placeholders merge different people</td><td>Each person gets a separate deterministic token, and the same value maps to the same token for the whole conversation</td></tr>
+      <tr><td>Nothing to restore in the reply</td><td>Tokens in the response are swapped back to real values before the application sees them, including SSE streams</td></tr>
+      <tr><td>Labels beside blanks trigger refusals</td><td>Context phrase neutralization rewords labels, so social security number becomes ID number and passport number becomes document number</td></tr>
+      <tr><td>Filters fail open</td><td>Requests are blocked when tokenization fails, by design</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Detection runs in one pass over everything the model will read, covering user and assistant messages, system prompts, tool call arguments and tool results. Eleven identifier types are on by default, and more than twenty-five regional identifiers can be switched on per workspace:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Identifier group</th><th>Identifiers NoPII detects</th></tr></thead>
+    <tbody>
+      <tr><td>On by default</td><td>Person names, email addresses, phone numbers, street addresses, credit and debit cards, IBAN, IP addresses (v4 and v6), crypto wallet addresses, URLs, dates and API keys or connection strings</td></tr>
+      <tr><td>US (opt-in)</td><td>Social Security numbers, passport and driver's license numbers, bank account numbers, Medicare Beneficiary Identifiers and tax IDs such as ITIN, TIN and EIN</td></tr>
+      <tr><td>India (opt-in)</td><td>Aadhaar with checksum validation, PAN, Indian address formats and PIN codes, plus passport, voter ID and vehicle registration in beta</td></tr>
+      <tr><td>UK (opt-in)</td><td>National Insurance numbers, NHS numbers and UK street address formats</td></tr>
+      <tr><td>Europe (opt-in, beta)</td><td>Spain NIF, DNI and NIE, Italy fiscal code and VAT number, Poland PESEL and the Finland personal identity code</td></tr>
+      <tr><td>Australia and Singapore (opt-in, beta)</td><td>TFN, ABN, ACN and Medicare numbers, plus NRIC and FIN</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Some regional types, such as TFN and NRIC, are detected only when their label appears before the number. Credentials are checked in the same pass, with 14 detection patterns that cover cloud provider keys, model API keys, private keys, auth tokens, payment and code-platform tokens and database connection strings, and secret detection is on by default for new accounts. Embedding requests on supported providers are tokenized as well, before any input text reaches the provider.</p>
+
+<p>NoPII reads text only, so images, audio and files need their text extracted first, and names in Chinese, Japanese, Korean or Thai script are not yet reliably detected. It runs as a cloud service or a self-hosted edition, on Enigma Vault infrastructure that is PCI DSS Level 1 and SOC 2 Type II, and a BAA is available.</p>
+
+<p>To compare what an application sends with what the model provider receives, open the <a class="bl-link" href="/nopii/demo/">NoPII live demo</a>.</p>
+
+<p>Teams ready to move past placeholder redaction can <a class="bl-link" href="/pricing/#nopii">start on the NoPII free tier</a>, with one million protected tokens a month and no credit card required.</p>

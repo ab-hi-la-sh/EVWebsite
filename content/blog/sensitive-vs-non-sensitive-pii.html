@@ -1,0 +1,613 @@
+---
+title: "Sensitive vs Non-Sensitive PII: Key Differences, Examples and How to Protect Each"
+slug: "sensitive-vs-non-sensitive-pii"
+layout: "pii-style"
+metaTitle: "Sensitive vs Non-Sensitive PII: Key Differences, Examples and How to Protect Each"
+description: "Learn the key differences between sensitive vs non-sensitive PII, with examples, how context changes risk and how to protect each type in apps and LLM requests."
+subtitle: "Sensitive PII is personal data that can cause serious harm if exposed, such as Social Security numbers and medical records, while non-sensitive PII, such as a work email or job title, carries low risk on its own but can still identify a person."
+date: 2026-12-09T11:00:00
+category: "PII"
+author: "abhilash-kumar"
+readTime: 30
+heroImage: "/assets/blog/img-06.png"
+heroAlt: "Sensitive vs Non-Sensitive PII: Key Differences, Examples and How to Protect Each"
+excerpt: "Learn the key differences between sensitive vs non-sensitive PII, with examples, how context changes risk and how to protect each type in apps and LLM requests."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What is the difference between sensitive and non-sensitive PII?"
+    a: "Sensitive PII, such as SSNs, card numbers and medical records, can cause identity theft, fraud or discrimination if exposed. Non-sensitive PII, such as a work email or job title, is lower risk alone but can still identify someone when combined."
+  - q: "How should enterprises classify sensitive and non-sensitive PII across their data systems?"
+    a: "Start with an inventory of every system, vendor and AI integration that holds personal data, then give each field a tier with default controls. A record takes the tier of its most sensitive field, and tiers need review as systems change."
+  - q: "Can non-sensitive PII be sent to LLM providers without tokenization?"
+    a: "It carries real risk. Names, emails, employers and cities can combine into an identity inside a prompt, and requests may be logged. Tokenizing both kinds before a request leaves the application hides real values while keeping references consistent."
+  - q: "Does tokenizing sensitive PII reduce PCI DSS and HIPAA compliance obligations?"
+    a: "Tokenization can narrow PCI DSS scope because fewer systems hold card numbers, with final scope confirmed by a QSA or acquirer. Under HIPAA it reduces exposure, though tokenized records are not de-identified on that basis alone."
+  - q: "How do GDPR and the CCPA treat sensitive PII differently from non-sensitive PII?"
+    a: "Both laws cover all personal data. GDPR adds stricter Article 9 conditions for special categories such as health and biometrics, while the CPRA lets consumers limit how businesses use sensitive personal information such as SSNs."
+---
+
+<p><strong>Sensitive PII is personal data that can cause serious harm if exposed, such as Social Security numbers and medical records, while non-sensitive PII, such as a work email or job title, carries low risk on its own but can still identify a person.</strong></p>
+
+<p>PII, short for personally identifiable information, is any data that can single out or trace a specific person, alone or combined with other details. Names, ID numbers, contact details, financial records, online identifiers and biometrics can all qualify. Sensitive PII, such as an SSN or a diagnosis, can lead to stolen identities, drained accounts or discrimination if it leaks. Non-sensitive PII, such as a work email or job title, does little damage alone, though it still points to a real person.</p>
+
+<p>Context matters as much as data type. In an insurance claims file, a harmless name and email sit beside a Social Security number, a payout account and injury notes, so together they point to one person's health and money.</p>
+
+<h2>What Are the Core Differences Between Sensitive and Non-Sensitive PII</h2>
+
+<p><strong>Sensitive PII can lead to identity theft, fraud or discrimination if exposed, whereas non-sensitive PII is lower risk alone, often already public and easy to replace, though it still needs care because combinations identify people.</strong></p>
+
+<h3>Identifiability Is Not the Same as Sensitivity</h3>
+
+<p>NIST SP 800-122 defines PII as information that can be used to distinguish or trace a person's identity, either alone or when combined with other information. That definition covers two kinds of identifiers:</p>
+
+<ul>
+
+  <li><strong>Direct identifiers:</strong> Values that point to one person without extra context, such as a Social Security number, passport number or fingerprint</li>
+
+  <li><strong>Indirect identifiers:</strong> Details that narrow the field until one person stands out, such as a birth date, ZIP code, job title or employer</li>
+
+</ul>
+
+<p>Identifiability and sensitivity measure different things. A full name and a work email identify someone directly, yet exposing them rarely causes real harm. A diagnosis or a card's CVV may sit in a table with no name attached, yet its exposure can hurt someone badly. Sensitivity is about the damage a leak can do, while identifiability is about how easily data points to a person.</p>
+
+<h3>Sensitive vs Non-Sensitive PII Comparison Table</h3>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Comparison attribute</th><th>Sensitive PII</th><th>Non-sensitive PII</th></tr></thead>
+    <tbody>
+      <tr><td>Core definition</td><td>Personal data whose loss, misuse or disclosure could cause substantial harm, embarrassment, inconvenience or unfairness to a person</td><td>Data that identifies or relates to a person, alone or combined, yet seldom causes harm when exposed by itself</td></tr>
+      <tr><td>Risk if exposed</td><td>High, with identity theft, financial fraud, account takeover, discrimination or physical danger</td><td>Low, usually limited to spam, cold outreach and more believable phishing</td></tr>
+      <tr><td>Public availability</td><td>Kept private and rarely found in directories, social profiles or public records</td><td>Often listed on company websites, business cards, professional networks and directories</td></tr>
+      <tr><td>Ease of replacement</td><td>Hard or impossible, since fingerprints and dates of birth never change and a new SSN or passport number takes major legal effort</td><td>Easy, since email aliases, work phone numbers and usernames can be swapped in minutes</td></tr>
+      <tr><td>Common examples</td><td>SSNs, passport and driver's license numbers, bank and card numbers, diagnoses and prescriptions, biometrics, passwords and API keys</td><td>Full name, work email, business phone, job title, employer, city, public usernames, IP addresses and device IDs</td></tr>
+      <tr><td>Regulatory classification</td><td>Sensitive personal information under the CPRA, special category data under GDPR for traits such as health and biometrics, and PHI or cardholder data under HIPAA and PCI DSS</td><td>Personal information under the CCPA, personal data under GDPR Article 4(1) and often a low confidentiality impact level under NIST SP 800-122</td></tr>
+      <tr><td>Legal basis and consent</td><td>GDPR special category data needs an Article 9 condition such as explicit consent, and the CPRA lets consumers limit its use</td><td>Any GDPR Article 6 basis can apply, such as a contract or legitimate interests, and the CCPA lets consumers opt out of its sale or sharing</td></tr>
+      <tr><td>Breach notification</td><td>Triggers notice under state laws when a name leaks with an SSN, license number or account number and access code</td><td>Rarely triggers notice, since a name and work email alone usually fall outside state breach definitions unless a password leaks with them</td></tr>
+      <tr><td>Storage and protection</td><td>Held in an isolated vault with field-level encryption, tokens in everyday systems and masked values on screens</td><td>Kept in application databases with encryption at rest, TLS in transit and routine access rules</td></tr>
+      <tr><td>Access</td><td>Limited to named roles and tasks, with multi-factor login and a log of every reveal</td><td>Open to staff with a work reason, under ordinary role-based access</td></tr>
+      <tr><td>AI and LLM handling</td><td>Replaced with tokens before any prompt, tool call or log reaches a model provider</td><td>Tokenized as well, because names, emails and employers combine into identity</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Ease of replacement is the difference people overlook most. A customer whose email leaks can change it in minutes. A customer whose Social Security number, fingerprint or medical history leaks lives with that exposure for good.</p>
+
+<h2>What Is Sensitive PII and What Types of Data Count as Sensitive</h2>
+
+<p><strong>Sensitive PII is personal data that could cause substantial harm, embarrassment, inconvenience or unfairness if lost or disclosed. Some of it is sensitive on its own, while other data becomes sensitive once it is linked to a person's identity.</strong></p>
+
+<p>That definition comes from the US Department of Homeland Security, whose handbook on safeguarding sensitive PII splits the category into two groups and notes that context always matters. Which fields count as PII in the first place is covered in <a class="bl-link" href="/blog/what-is-pii/">what is PII</a>, with examples of each type.</p>
+
+<h3>Sensitive on Its Own</h3>
+
+<p>These identifiers are sensitive even when nothing else sits beside them, because each one can open accounts, prove identity or move money:</p>
+
+<ul>
+
+  <li><strong>Social Security numbers:</strong> Used to open credit, file taxes and claim benefits, and almost impossible to replace</li>
+
+  <li><strong>Driver's license and state ID numbers:</strong> Accepted as proof of identity at banks, airports and pharmacies</li>
+
+  <li><strong>Passport numbers:</strong> Tied to travel, visas and international identity checks</li>
+
+  <li><strong>Alien Registration numbers:</strong> Linked to a person's immigration records</li>
+
+  <li><strong>Financial account numbers:</strong> Bank accounts, card numbers and IBANs that can be charged or drained</li>
+
+  <li><strong>Biometric identifiers:</strong> Fingerprints, face scans and voiceprints that a person can never change</li>
+
+</ul>
+
+<h3>Sensitive When Combined With an Identity</h3>
+
+<p>Some details carry little risk until they are tied to a name or account. The DHS handbook places these in that group:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Detail</th><th>Low risk when</th><th>Sensitive when</th></tr></thead>
+    <tbody>
+      <tr><td>Medical information</td><td>In anonymous statistics</td><td>Next to a patient's name in a claims file</td></tr>
+      <tr><td>Date of birth</td><td>Alone in a survey</td><td>Paired with a name for identity checks</td></tr>
+      <tr><td>Last four SSN digits</td><td>Without any other detail</td><td>Combined with a name and address</td></tr>
+      <tr><td>Citizenship or immigration status</td><td>Inside aggregate reporting</td><td>Linked to a specific applicant</td></tr>
+      <tr><td>Ethnic or religious affiliation</td><td>Counted in a census table</td><td>Attached to an employee record</td></tr>
+      <tr><td>Criminal history</td><td>Anonymized for research</td><td>Present in a candidate's file</td></tr>
+      <tr><td>Mother's maiden name</td><td>Part of a family tree</td><td>Used as the answer to a bank security question</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Account passwords also sit in this group, and they deserve their own heading.</p>
+
+<h3>Credentials and Secrets</h3>
+
+<p>Passwords, API keys, recovery codes and database connection strings describe no one, yet they unlock the systems that hold everything else. A support agent who pastes a customer's login details into a ticket, or an engineer whose stack trace includes a cloud key, has exposed data as damaging as any ID number.</p>
+
+<h3>Sensitive PII Across Key Industries</h3>
+
+<p>Each industry holds its own mix of high-risk data:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Industry</th><th>Sensitive PII it typically handles</th></tr></thead>
+    <tbody>
+      <tr><td>Healthcare</td><td>Patient names tied to diagnoses, record numbers and insurance member IDs</td></tr>
+      <tr><td>Pharmacovigilance</td><td>Case narratives with ages, medications and dosing history</td></tr>
+      <tr><td>Legal</td><td>SSNs, medical records, employment files and lien details in claimant matters</td></tr>
+      <tr><td>Financial services</td><td>Full account numbers, transactions and identity documents</td></tr>
+      <tr><td>Insurance</td><td>Claims files mixing health, financial, identity and payment data</td></tr>
+      <tr><td>Customer support</td><td>Account numbers and card details shared in chats and tickets</td></tr>
+      <tr><td>HR and recruiting</td><td>Government IDs, bank details, compensation and background records</td></tr>
+      <tr><td>Software teams</td><td>API keys, bearer tokens and connection strings in logs and stack traces</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>What Is Non-Sensitive PII and What Types of Data Count as Non-Sensitive</h2>
+
+<p><strong>Non-sensitive PII is personal data that identifies or relates to a person but rarely causes harm on its own, such as a full name, work email, job title, city or IP address, and much of it is already public.</strong></p>
+
+<p>Non-sensitive PII is linked or linkable to a person, yet exposing one field by itself seldom leads to fraud or account takeover. It falls into a few common groups:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Group</th><th>Examples</th><th>How it can still be misused</th></tr></thead>
+    <tbody>
+      <tr><td>Contact details</td><td>Full name, work email, business phone, mailing address</td><td>Phishing emails and calls that sound credible</td></tr>
+      <tr><td>Professional details</td><td>Job title, employer, department, work history</td><td>Pretexting, where an attacker poses as a colleague or vendor</td></tr>
+      <tr><td>Demographic details</td><td>Age range, gender, ZIP code, city of residence</td><td>Profiling and targeted scams</td></tr>
+      <tr><td>Behavioral data</td><td>Browsing history, search queries, purchase history, app usage</td><td>Ad targeting and guesses about a person's interests, health or finances</td></tr>
+      <tr><td>Online identifiers</td><td>IP addresses, device IDs, cookie IDs, public usernames</td><td>Tracking across sites and building behavior profiles</td></tr>
+      <tr><td>Public records</td><td>Property ownership, court filings, license listings</td><td>Filling gaps in a profile assembled from other sources</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Why Non-Sensitive PII Still Needs Protection</h3>
+
+<p>Low risk does not mean no risk. Most social engineering starts with non-sensitive details, because an attacker who knows a target's name, manager and recent project can write a convincing message. Online identifiers can also be stitched together into detailed profiles of where someone goes and what they read.</p>
+
+<p>The law treats this data as personal data too. GDPR and the CCPA cover names, emails and IP addresses, so collection limits, privacy notices, access controls and deletion rights all apply. The protection needed is lighter, though it is never zero.</p>
+
+<h2>What Is the Difference Between Sensitive and Non-Sensitive PII With Examples</h2>
+
+<p><strong>The difference shows up in pairs. A work email is non-sensitive, while the personal mobile number that receives login codes is sensitive. A city is non-sensitive, whereas a home address tied to a daily routine is sensitive.</strong></p>
+
+<p>Every category of personal data has a low-risk version and a high-risk version. The table below lists both across fourteen common categories.</p>
+
+<h3>Sensitive vs Non-Sensitive PII Examples by Category</h3>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Category</th><th>Non-sensitive PII examples</th><th>Sensitive PII examples</th></tr></thead>
+    <tbody>
+      <tr><td>Identity</td><td>Full name, preferred name, gender</td><td>Social Security number, Alien Registration number</td></tr>
+      <tr><td>Government ID</td><td>Professional license number listed on a state lookup site</td><td>Passport, driver's license, state ID or taxpayer ID number</td></tr>
+      <tr><td>Contact</td><td>Work email, business phone, office address</td><td>Personal mobile number used for login codes, home address</td></tr>
+      <tr><td>Location</td><td>City, state, ZIP code</td><td>Precise geolocation, daily travel patterns</td></tr>
+      <tr><td>Financial</td><td>Bank or card brand a customer uses</td><td>Bank account number, IBAN, card number with expiration date and CVV</td></tr>
+      <tr><td>Health</td><td>Gym membership, step counts shared in a workplace wellness challenge</td><td>Diagnoses, prescriptions, lab results, health insurance member ID</td></tr>
+      <tr><td>Biometric</td><td>Profile photo in a company directory</td><td>Fingerprints, face scans, iris scans, voiceprints</td></tr>
+      <tr><td>Online accounts</td><td>Public username, forum handle, social media profile</td><td>Logins with passwords, recovery codes, security question answers</td></tr>
+      <tr><td>Employment</td><td>Job title, employer, department, work history</td><td>Salary, performance reviews, disciplinary records</td></tr>
+      <tr><td>Background</td><td>Volunteer roles, alma mater, published articles</td><td>Criminal history, citizenship or immigration status, ethnic or religious affiliation</td></tr>
+      <tr><td>Family details</td><td>Hometown or marital status shared in a team bio</td><td>Mother's maiden name used as a security answer</td></tr>
+      <tr><td>Behavioral</td><td>Product pages viewed, newsletter clicks</td><td>Symptom searches or pharmacy purchases tied to a named account</td></tr>
+      <tr><td>Device and web identifiers</td><td>IP address, device ID, cookie ID</td><td>Device location history linked to a named account</td></tr>
+      <tr><td>Software secrets</td><td>GitHub handle, commit author email</td><td>API keys, bearer tokens, database connection strings</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Two patterns stand out. Sensitive values tend to act as keys, opening accounts, proving identity or moving money. They also tend to be permanent, so a leak follows the person for years, while most non-sensitive values can be changed or are already public.</p>
+
+<h3>Four Questions That Classify Any Field</h3>
+
+<p>Teams that meet a field the table does not cover can sort it with four checks:</p>
+
+<ol>
+
+  <li><strong>Could this value alone open an account, move money or prove identity?</strong> Any yes here makes it sensitive.</li>
+
+  <li><strong>Would its exposure reveal health, finances, beliefs or legal trouble?</strong> Fields that pass this test belong in the sensitive group too.</li>
+
+  <li><strong>Can the person replace it quickly after a leak?</strong> Values that last for life lean toward sensitive.</li>
+
+  <li><strong>What else sits beside it in the same record, file or prompt?</strong> Low-risk fields inherit the risk of their neighbors.</li>
+
+</ol>
+
+<h3>One Record, Field by Field</h3>
+
+<p>Here is how a privacy team might classify the claims file from the opening:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Field               Value                         Classification
+Claimant name       Dana Ortiz                    Non-sensitive alone, sensitive in this file
+Email               dana.ortiz@example.com        Non-sensitive alone, sensitive in this file
+City                Dayton, OH                    Non-sensitive
+SSN                 ***-**-4471                   Sensitive on its own
+Payout account      ****1902                      Sensitive on its own
+Injury notes        Lower back strain, MRI        Sensitive when linked to the name
+Policy type         Homeowners                    Non-sensitive</code></pre>
+</div>
+
+<p>The name and email change category because of the file they sit in. A record is only as low-risk as its most sensitive field, so the whole claims file needs sensitive-level protection. A broader map of PII categories is laid out in <a class="bl-link" href="/blog/types-of-pii/">types of PII</a>, including regional identifiers.</p>
+
+<h2>What Are the Main Risks When Sensitive PII Is Exposed or Leaked</h2>
+
+<p><strong>When sensitive PII is exposed, the main risks are identity theft, financial fraud, account takeover and discrimination for the person, plus breach notification duties, regulatory penalties and lost trust for the business that held it.</strong></p>
+
+<p>For the person whose data leaks, the damage usually falls into six groups:</p>
+
+<ol>
+
+  <li><strong>Identity theft:</strong> Stolen SSNs paired with dates of birth are enough to open credit lines, file false tax returns or claim benefits in someone else's name.</li>
+
+  <li><strong>Financial fraud:</strong> Bank and card numbers lead to unauthorized charges, transfers and redirected payouts.</li>
+
+  <li><strong>Account takeover:</strong> Passwords and recovery details let attackers lock owners out of email, banking and health portals.</li>
+
+  <li><strong>Medical identity theft:</strong> Insurance member IDs and medical records can be used to obtain care or prescriptions under another person's name, which can also corrupt the victim's own records.</li>
+
+  <li><strong>Discrimination and harm:</strong> Health conditions, immigration status or criminal history can affect hiring, housing, insurance and personal safety.</li>
+
+  <li><strong>Damage that cannot be undone:</strong> Leaked email addresses can be replaced in minutes, yet a fingerprint, date of birth or medical history stays the same for life.</li>
+
+</ol>
+
+<h3>What Exposure Costs the Business</h3>
+
+<p>The business that held the data carries its own consequences:</p>
+
+<ul>
+
+  <li><strong>Notification duties:</strong> Breach laws in every US state require notice to affected people when certain sensitive fields leak, and sector rules such as HIPAA add their own reporting</li>
+
+  <li><strong>Regulator attention:</strong> Investigations, corrective action plans and penalties under HIPAA, GDPR, state privacy laws and card network rules</li>
+
+  <li><strong>Contract fallout:</strong> Partners, payment processors and enterprise customers often have breach clauses, audits and termination rights</li>
+
+  <li><strong>Lost trust:</strong> Customers who learn their SSN or diagnosis leaked rarely give a second chance</li>
+
+</ul>
+
+<p>Non-sensitive exposure is milder, though it is not harmless. Leaked contact lists fuel phishing campaigns, and those campaigns are often how attackers reach the sensitive data in the first place.</p>
+
+<h2>How Do Global Privacy Laws Classify Sensitive and Non-Sensitive PII</h2>
+
+<p><strong>Global privacy laws classify sensitive data in their own ways. HIPAA covers health data, PCI DSS covers cardholder data, GLBA covers financial data, GDPR names special categories, and California lists sensitive personal information.</strong></p>
+
+<p>Most laws protect all personal data to some degree, then add stricter rules for the categories below. Where PII ends and the broader idea of personal data begins is explained in <a class="bl-link" href="/blog/personally-identifiable-information-vs-personal-data/">PII vs personal data</a>, with examples from US and EU law.</p>
+
+<h3>HIPAA Protected Health Information</h3>
+
+<p>Protected health information is individually identifiable health information held or transmitted by a covered entity, such as a provider or health plan, or by its business associates. A name becomes PHI when it is tied to treatment or payment records in that setting, while the same name in a retail mailing list is not. HIPAA also expects covered entities to use or share only the minimum necessary PHI for each purpose.</p>
+
+<h3>PCI DSS Cardholder Data</h3>
+
+<p>PCI DSS sets the rules for payment card data:</p>
+
+<ul>
+
+  <li>Cardholder data covers the primary account number, plus the cardholder name, expiration date and service code when stored with it</li>
+
+  <li>Sensitive authentication data, such as the CVV, PIN and full track data, must not be stored after authorization</li>
+
+  <li>Any system that stores, processes or transmits card data, or can affect its security, falls into scope</li>
+
+</ul>
+
+<h3>GLBA Nonpublic Personal Information</h3>
+
+<p>The Gramm-Leach-Bliley Act protects nonpublic personal information that financial institutions collect, such as account numbers, balances, income and loan details. Institutions must explain how they share it and keep safeguards in place to protect it.</p>
+
+<h3>GDPR Special Category Data</h3>
+
+<p>Article 9 of the GDPR sets stricter rules for special categories of personal data, which include:</p>
+
+<ul>
+
+  <li>Racial or ethnic origin</li>
+
+  <li>Political opinions</li>
+
+  <li>Religious or philosophical beliefs</li>
+
+  <li>Trade union membership</li>
+
+  <li>Genetic data</li>
+
+  <li>Biometric data used to identify a person</li>
+
+  <li>Health data</li>
+
+</ul>
+
+<p>Processing these generally needs explicit consent or another specific condition listed in the regulation. Government ID numbers fall outside Article 9, though national laws in many EU countries set their own rules for them. That gap means US-style sensitive PII and GDPR special category data overlap only in part, since an SSN or account number is sensitive PII without being special category data.</p>
+
+<h3>California Sensitive Personal Information</h3>
+
+<p>The CPRA adds a sensitive personal information category that consumers can ask businesses to limit. It includes:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Group</th><th>Examples under the CPRA</th></tr></thead>
+    <tbody>
+      <tr><td>Government IDs</td><td>SSN, driver's license, state ID and passport numbers</td></tr>
+      <tr><td>Account access</td><td>Account logins or card numbers with the code or password that unlocks them</td></tr>
+      <tr><td>Location</td><td>Precise geolocation</td></tr>
+      <tr><td>Personal characteristics</td><td>Racial or ethnic origin, citizenship or immigration status, religious beliefs, union membership</td></tr>
+      <tr><td>Communications</td><td>Contents of mail, email and texts where the business is not the intended recipient</td></tr>
+      <tr><td>Health and biometrics</td><td>Genetic data, biometric data used for identification and health data</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>State Breach Notification Laws</h3>
+
+<p>Every US state has a breach notification law. Most of them treat a name combined with an SSN, a driver's license number or a financial account number with its access code as the trigger, and many add medical information, biometric data and online credentials. Data that is encrypted or otherwise unreadable usually falls outside these triggers, as long as the key was not taken with it.</p>
+
+<h2>When Does Non-Sensitive PII Become Sensitive Through Aggregation or Context</h2>
+
+<p><strong>Non-sensitive PII becomes sensitive when several low-risk details combine to single someone out, or when context reveals something private, such as a name that moves from a newsletter list to a clinic's patient list.</strong></p>
+
+<p>Treating sensitivity as a fixed property of a database column is one of the most common classification mistakes. Sensitivity changes with what sits next to a field and why it was collected.</p>
+
+<h3>Aggregation</h3>
+
+<p>Three details that look harmless one at a time can act together like a single identifier:</p>
+
+<ul>
+
+  <li>Full name</li>
+
+  <li>Date of birth</li>
+
+  <li>Five-digit ZIP code</li>
+
+</ul>
+
+<p>Privacy research has shown repeatedly that this combination can point to one person. Help desks that confirm callers with these same three details can be fooled by anyone who holds them, which turns a leak of supposedly low-risk data into a password reset on someone else's account.</p>
+
+<h3>Context</h3>
+
+<p><strong>Scenario A:</strong> An HR coordinator's name and email appear on the attendee list for a software vendor's webinar. That record is ordinary, low-risk PII.</p>
+
+<p><strong>Scenario B:</strong> The same name and email appear in an adverse event report sent to a drug maker's safety team, next to a medication and the reaction it caused. The pairing now reveals a health condition, so it needs the same care as a medical record. A copy of that report in a shared inbox or an analytics tool is now a health data exposure.</p>
+
+<p>The same shift happens in legal work. A customer list for a project management app is routine, yet the client list of a bankruptcy law firm reveals who is in financial trouble.</p>
+
+<h3>Location and Behavior</h3>
+
+<p>An IP address or a stream of location pings looks like routine telemetry. Over a few weeks, though, it can show regular visits to a dialysis center, a bankruptcy lawyer's office or a weekly religious service. Ordinary data turns into a record of health, money troubles and beliefs without any single field looking sensitive.</p>
+
+<h3>Inside AI Prompts</h3>
+
+<p>Language models are built to connect details across long passages of text. A prompt that mentions a customer's employer, city and a recent life event can describe that person as clearly as an ID number, even when no sensitive field appears anywhere in it.</p>
+
+<h2>Which Data Protection Methods Fit Sensitive and Non-Sensitive PII Best</h2>
+
+<p><strong>Encryption suits all PII as a baseline, hashing fits values that never need recovery, masking fits partial display on screens, and vaulted tokenization fits sensitive PII that systems still need to use or restore later.</strong></p>
+
+<p>Once data is classified, each method solves a different part of the problem, and none of them solves all of it.</p>
+
+<h3>Encryption at Rest and in Transit</h3>
+
+<p>Encryption is the baseline for every kind of PII, though each layer guards a different spot:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Encryption layer</th><th>What it protects</th><th>What it leaves open</th></tr></thead>
+    <tbody>
+      <tr><td>At rest</td><td>Disks, backups and database files taken without the keys</td><td>Plaintext shown to the running application, its admins and anyone who compromises it</td></tr>
+      <tr><td>In transit (TLS)</td><td>Data moving between browsers, services and APIs</td><td>Every system that receives the plaintext at the other end</td></tr>
+      <tr><td>Field level</td><td>Individual columns such as SSNs or account numbers, even inside a readable database</td><td>Services holding the decryption key, so key access needs strict limits</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Since data has to be decrypted to be used, encryption by itself does not reduce how many people and systems end up seeing sensitive values.</p>
+
+<h3>Hashing</h3>
+
+<p>Hashing runs a value through a one-way function and keeps only the fixed-length result. Identical inputs always produce identical hashes, which makes hashing useful for passwords and for matching records without storing the original:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Value                     SHA-256 (first 16 characters)
+2125550142                ed77ffb97cf645a4
+2125550143                ac62390b5192a824
+dana.ortiz@example.com    c80b16c73a5602ea</code></pre>
+</div>
+
+<p>That predictability is also the weak point. Phone numbers and SSNs come from small pools of possible values, so an attacker can hash every candidate and match the results, which is why the FTC has said hashing does not make data anonymous. Salting protects stored passwords, though it breaks matching across systems, and no hash can give a billing system the real value back.</p>
+
+<h3>Masking</h3>
+
+<p>Masking hides part or all of a value while keeping its shape recognizable. It comes in three common forms:</p>
+
+<ul>
+
+  <li><strong>Partial display:</strong> Support screens show an SSN as ***-**-6789 or a card as **** 4242, so an agent can confirm the right record</li>
+
+  <li><strong>Static masking:</strong> Production copies are rewritten with fake but realistic values before they reach test and training environments</li>
+
+  <li><strong>Dynamic masking:</strong> Values are hidden at read time based on the viewer's role, while the stored data stays intact</li>
+
+</ul>
+
+<p>Masking suits people who only need to recognize a record. Systems that act on the value, such as a payment gateway or payroll run, still need the real number from somewhere.</p>
+
+<h3>Vaulted Tokenization</h3>
+
+<p>Vaulted tokenization moves sensitive values out of everyday systems altogether. It works in four steps:</p>
+
+<ol>
+
+  <li>Sensitive values are captured and sent to an isolated vault, where they are encrypted under managed keys.</li>
+
+  <li>Applications receive a token such as tok_8f3K2q, which has no mathematical link to the original.</li>
+
+  <li>Databases, analytics tools, tickets and logs store only that token.</li>
+
+  <li>Authorized actions, such as a payout or a reply to a customer, exchange the token for the real value through the vault.</li>
+
+</ol>
+
+<p>A breach of a tokenized CRM or warehouse exposes strings with no value outside the vault. Tokenization can also narrow compliance scope, though connected systems and the paths that restore values still need review. How a vault keeps values separate from everyday systems is covered in <a class="bl-link" href="/blog/data-privacy-vault/">data privacy vault</a>, with examples of where it fits.</p>
+
+<h3>How the Four Methods Compare</h3>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Method</th><th>Protects against</th><th>Leaves exposed</th><th>Fits best</th></tr></thead>
+    <tbody>
+      <tr><td>Encryption</td><td>Stolen disks and intercepted network data</td><td>Anyone the application decrypts data for</td><td>All PII as a baseline</td></tr>
+      <tr><td>Hashing</td><td>Reading the original value</td><td>Guessable values such as phone numbers</td><td>Passwords and record matching</td></tr>
+      <tr><td>Masking</td><td>Over-sharing on screens and in test copies</td><td>Systems that need the real value</td><td>Support views and test data</td></tr>
+      <tr><td>Vaulted tokenization</td><td>Plaintext spreading across apps, logs and analytics</td><td>The vault itself, which needs strict access control</td><td>Sensitive PII that must be used or restored later</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>What Are the Best Practices for Protecting Sensitive and Non-Sensitive PII</h2>
+
+<p><strong>Protect PII by classifying every field, collecting only what each task needs, keeping sensitive values in a vault, limiting who can see real data, keeping logs free of PII and reviewing classifications whenever systems change.</strong></p>
+
+<p>The two kinds need different depths of protection, and both start with knowing what data exists and where it flows.</p>
+
+<h3>Build a PII Inventory and Classification Policy</h3>
+
+<p>Protection depends on knowing where PII sits. A data inventory should list every system, file store, vendor and AI integration that touches personal data, along with the fields each one holds. A short classification policy then turns sensitivity into default controls:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Tier</th><th>What it includes</th><th>Default controls</th></tr></thead>
+    <tbody>
+      <tr><td>Restricted</td><td>Government IDs, card and bank numbers, health records, biometrics and credentials</td><td>Vault storage, tokens in apps, masked display and logged reveals</td></tr>
+      <tr><td>Confidential</td><td>Dates of birth, salary, background checks and personal numbers used for account recovery</td><td>Encryption, need-to-know access and short retention</td></tr>
+      <tr><td>Internal</td><td>Names, work emails, job titles, IP addresses and device IDs</td><td>Standard encryption, role-based access and minimization</td></tr>
+      <tr><td>Public</td><td>Details a person has published, such as a professional profile</td><td>Accuracy checks and respect for deletion requests</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Every new field gets a tier when it is created, and a record takes the tier of its most sensitive field.</p>
+
+<h3>Best Practices for Sensitive PII</h3>
+
+<ol>
+
+  <li><strong>Keep it in a vault:</strong> Store tokens in CRMs, case systems, data warehouses and analytics tools, and hold the real values in one protected place with its own access rules.</li>
+
+  <li><strong>Encrypt with managed keys:</strong> Use strong encryption at rest and in transit, rotate keys on a schedule and keep them separate from the data they protect.</li>
+
+  <li><strong>Restrict access by role:</strong> Give the full value only to people and services that need it for a specific task, and require multi-factor authentication for every one of them.</li>
+
+  <li><strong>Log every reveal:</strong> Record who viewed, revealed or used a sensitive value and why, then review those logs for unusual volumes or odd hours.</li>
+
+  <li><strong>Mask what people see:</strong> Show partial values on agent and admin screens unless a role truly needs the full value.</li>
+
+  <li><strong>Never store what rules forbid:</strong> CVVs, PINs and full track data must not be kept after authorization, even in encrypted form.</li>
+
+  <li><strong>Set short retention:</strong> Delete sensitive values once their purpose ends, and make sure deletion reaches backups and vendor copies.</li>
+
+</ol>
+
+<h3>Best Practices for Non-Sensitive PII</h3>
+
+<ul>
+
+  <li>Collect only the fields a task needs, and remove optional form fields nobody uses</li>
+
+  <li>Set retention limits so old contact lists, marketing exports and logs are deleted on schedule</li>
+
+  <li>Keep names and emails out of URLs, analytics tags and error messages, where third parties can pick them up</li>
+
+  <li>Review combined datasets regularly, since grouped low-risk fields can need sensitive-level care</li>
+
+  <li>Train staff to spot phishing and pretexting built on public details such as job titles and reporting lines</li>
+
+  <li>Honor access and deletion requests for this data too, since GDPR and the CCPA cover it</li>
+
+</ul>
+
+<h3>Keep PII Out of Logs, Tickets and Test Data</h3>
+
+<p>Many leaks never touch the main database. They come from the copies around it, such as application logs that capture full request bodies, support tickets where customers paste card numbers and staging environments seeded with production records.</p>
+
+<p>Logging libraries can tokenize or remove known fields before anything is written, and support tools can mask card and ID patterns as agents type. Test environments work well with static masking or synthetic data, so no developer needs production values to reproduce a bug.</p>
+
+<h3>Plan for Vendors, Deletion and Breach Response</h3>
+
+<p><strong>Vendors:</strong> Contracts should state which PII a vendor receives, how long it keeps the data and how deletion is confirmed, and LLM providers deserve the same review.</p>
+
+<p><strong>Deletion:</strong> Erasure requests should reach every copy, including vaults, backups and vendor systems. The mechanics behind keeping values in a vault are explained in <a class="bl-link" href="/blog/what-is-tokenization/">what is tokenization</a>, including how tokens differ from encrypted values.</p>
+
+<p><strong>Breach response:</strong> A tested plan maps which fields trigger notice under each state law and sector rule, so the team can tell quickly whether a leak of names, SSNs or diagnoses must be reported.</p>
+
+<p><strong>Reviews:</strong> Classifications need a fresh look whenever a new feature, vendor or AI integration places a low-risk field next to a high-risk one.</p>
+
+<h2>How Do Sensitive and Non-Sensitive PII Reach LLMs in AI Applications</h2>
+
+<p><strong>Sensitive and non-sensitive PII reach LLMs through user messages, system prompts filled from CRM records, tool calls and retrieved documents. Protecting only the sensitive fields falls short, because a model can combine the rest into an identity.</strong></p>
+
+<p>An LLM feature rarely receives one tidy field at a time. A claims summary request can carry a claimant's name, email, policy number, injury notes and bank details in a single block of text, and every part of the request can add more:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Part of the request</th><th>Sensitive PII it can carry</th><th>Non-sensitive PII it can carry</th></tr></thead>
+    <tbody>
+      <tr><td>User messages</td><td>Card numbers and SSNs typed by customers</td><td>Names, emails and order numbers</td></tr>
+      <tr><td>System prompts</td><td>Account numbers loaded from the CRM</td><td>Customer names and plan details</td></tr>
+      <tr><td>Tool calls and results</td><td>Full records returned by a lookup</td><td>Addresses and contact details</td></tr>
+      <tr><td>Retrieved documents</td><td>Medical notes and contracts</td><td>Employer names and job titles</td></tr>
+      <tr><td>Logs and traces</td><td>Every value in the request and response</td><td>Every value in the request and response</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Treating names and emails as safe to send is a common mistake. Models are good at connecting small clues across a long prompt, so a name, employer and city can identify someone as clearly as an ID number. Sensitive labels add a second problem, since words like social security number next to a blank can push some models to refuse the task.</p>
+
+<p>Effective protection covers both kinds in every part of the request, keeps references consistent so the model can still tell people apart, and puts real values back before anyone reads the reply. These and other exposure points are mapped in <a class="bl-link" href="/blog/pii-risks-in-llms/">PII risks in LLMs</a>, with examples from real LLM features.</p>
+
+<h2>How Enigma Vault Protects Sensitive and Non-Sensitive PII Across Apps and LLMs</h2>
+
+<p>Building a vault that meets PCI DSS Level 1 and SOC 2 Type II takes specialized engineering, key management and ongoing audits. Enigma Vault provides that infrastructure, so sensitive values live in isolated vaults under per-customer keys while applications hold tokens.</p>
+
+<h3>Purpose-Built Vaults for Every Data Type</h3>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Vault</th><th>What it protects</th><th>How it works</th></tr></thead>
+    <tbody>
+      <tr><td>Card Vault</td><td>Payment card numbers that would otherwise land in applications and CRMs</td><td>Hosted capture sends the card straight to the vault, the application stores a token, and a proxy can insert the real card into approved payment gateway requests</td></tr>
+      <tr><td>Data Vault</td><td>SSNs, government IDs, account numbers, credentials and other structured secrets</td><td>AES-256 field-level encryption and tokenization, with batch operations, exact-match lookups and retention and deletion controls</td></tr>
+      <tr><td>File Vault</td><td>Passports, tax returns, medical records and other sensitive files up to 5 GB</td><td>AES-GCM envelope encryption with managed keys, direct upload through presigned URLs and controlled sharing</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Card Vault can narrow PCI DSS scope, with the final scope confirmed by the business's acquirer or QSA.</p>
+
+<h3>PII Protection for LLMs With NoPII</h3>
+
+<p>Whichever LLM provider or framework a team builds on, Enigma Vault is the infrastructure underneath that keeps PII out of each request. <a class="bl-link" href="/nopii/">NoPII</a> is the LLM privacy proxy built on it, and applications connect with a base URL change:</p>
+
+<ul>
+
+  <li><strong>Detect:</strong> Finds recognized PII in messages, system prompts, tool call arguments and tool results, covering names, emails, phone numbers and card numbers by default, with regional IDs such as SSNs and Aadhaar as opt-in types</li>
+
+  <li><strong>Tokenize:</strong> Swaps each value for a deterministic token stored in Enigma Vault before any of nine model providers sees it, and rewords sensitive labels</li>
+
+  <li><strong>Restore:</strong> Puts real values back in the response, including streamed replies, before the application reads it</li>
+
+  <li><strong>Block:</strong> Stops the request whenever tokenization fails</li>
+
+</ul>
+
+<p>To compare what an application sends with what the provider receives, open the <a class="bl-link" href="/nopii/demo/">NoPII live demo</a>, or <a class="bl-link" href="/pricing/#nopii">start on the NoPII free tier</a> with one million protected tokens a month.</p>

@@ -1,0 +1,370 @@
+---
+title: "Why Traditional DLP Does Not Stop PII Exposure to LLMs"
+slug: "why-traditional-dlp-does-not-stop-pii-exposure-to-llms"
+layout: "pii-style"
+metaTitle: "Why Traditional DLP Does Not Stop PII Exposure to LLMs"
+description: "Learn why traditional DLP does not stop PII exposure to LLMs. It misses API calls, system prompts and tool calls, and blocking or redacting PII breaks the answers."
+subtitle: "Traditional DLP does not stop PII exposure to LLMs because it was built to guard files, email and devices at known exits, while LLM requests leave from backend servers carrying PII in prompts, tool calls and retrieved records that DLP never inspects."
+date: 2026-12-07T12:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 19
+heroImage: "/assets/blog/img-02.png"
+heroAlt: "Why Traditional DLP Does Not Stop PII Exposure to LLMs"
+excerpt: "Learn why traditional DLP does not stop PII exposure to LLMs. It misses API calls, system prompts and tool calls, and blocking or redacting PII breaks the answers."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "Can traditional DLP see API calls an application sends to an LLM provider?"
+    a: "Usually not. Endpoint DLP watches employee devices and network DLP watches corporate egress, while LLM API calls often leave from cloud servers. Even a gateway rule that sees the call can only block or mask, which damages the answer."
+  - q: "Does TLS inspection let DLP protect PII in LLM requests?"
+    a: "TLS inspection lets a network tool read encrypted requests that pass through it, but it changes nothing about who receives the data. If the PII is allowed through, the model provider still gets every raw value in the request."
+  - q: "Why does redacting PII make LLM answers worse?"
+    a: "Redaction swaps values for blanks or generic labels, so the model loses track of who is who and cannot return real names in the reply. Labels like SSN sitting beside empty placeholders can also push some models to refuse the task."
+  - q: "Can an LLM privacy proxy work alongside an existing AI gateway?"
+    a: "Yes. Gateways handle routing, rate limits and cost tracking, and inline masking inside them is a useful feature. A privacy proxy adds tokenization that keeps answers usable and restores real values, so teams can run both together."
+  - q: "Do businesses still need DLP if they use an LLM privacy proxy?"
+    a: "In most cases, yes. DLP keeps covering staff who paste data into consumer chatbot websites, outbound email, file sharing and confidential content without identifiers, while the proxy protects routed application requests."
+---
+
+<p><strong>Traditional DLP does not stop PII exposure to LLMs because it was built to guard files, email and devices at known exits, while LLM requests leave from backend servers carrying PII in prompts, tool calls and retrieved records that DLP never inspects.</strong></p>
+
+<p>An AI product team at a card issuer ships a dispute copilot for its support agents. Security approves the launch quickly, because the company already runs DLP on laptops, email and the network edge. Yet that one card number in a dispute has four different needs:</p>
+
+<ul>
+
+  <li>Inside the model request, a token is enough to show a card exists</li>
+
+  <li>For the customer reply, only the last four digits should appear</li>
+
+  <li>At the payment tool call, the real card number is required</li>
+
+  <li>Logs and traces should hold no card data at all</li>
+
+</ul>
+
+<p>Traditional DLP sees one 16-digit pattern and makes one choice: block, redact or allow. None of those choices fits all four steps, and in most LLM features the request never passes a DLP checkpoint in the first place.</p>
+
+<h2>What Is Traditional DLP and How Does It Decide What Data to Protect</h2>
+
+<p><strong>Traditional DLP is a security control that inspects data leaving a company through email, endpoints, web uploads and storage, then blocks, alerts or quarantines anything that matches a policy for card numbers, SSNs or confidential files.</strong></p>
+
+<p>Data loss prevention grew up around attachments, USB drives and outbound email. Security teams deploy it as endpoint agents on managed laptops, as email and web gateways, and as network or cloud security services that watch sessions leaving the corporate network.</p>
+
+<p>Every traditional DLP product makes its decision the same way:</p>
+
+<ol>
+
+  <li><strong>Content alone:</strong> Regex rules, exact data matching against known records, document fingerprints and classifiers scan the bytes, and the policy acts on whatever matches.</li>
+
+  <li><strong>Known exits:</strong> Controls sit at fixed points such as the email gateway, the endpoint and the network edge, where data is expected to leave.</li>
+
+  <li><strong>Known actor:</strong> Rules assume a person or a fixed application is moving the data, doing one recognizable task.</li>
+
+</ol>
+
+<p>That model fits predictable flows well. Take an insurance agency emailing a client's application packet to a carrier: the packet holds a driver's license number and bank details, it leaves through one email gateway, and a DLP rule can catch it at that exit.</p>
+
+<p>One related control is easy to overestimate. TLS protects data while it crosses a network, yet it does nothing to reduce who receives or stores the plaintext at the other end.</p>
+
+<h2>Why Traditional DLP Breaks When Applications Send PII to LLMs</h2>
+
+<p><strong>Traditional DLP breaks with LLMs because an LLM feature is a chain of components, from prompt builder and retrieval to model API, tools and traces, and PII moves between them inside the application long before anything reaches a DLP exit.</strong></p>
+
+<p>An LLM feature is not one database with one door. It runs through an application server, a prompt builder, a retrieval system, the model provider's API and logs, tool calls, tracing platforms and an output store. PII can enter at any of those points and be copied into several others.</p>
+
+<p>The dispute copilot shows the mismatch clearly:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Step in the dispute copilot</th><th>What that step needs</th><th>What traditional DLP does</th></tr></thead>
+    <tbody>
+      <tr><td>Model request to summarize the dispute</td><td>Knowing a card is involved, kept distinct from other accounts</td><td>Never sees the call when it leaves from a cloud server, and masks or blocks it when a gateway rule does fire</td></tr>
+      <tr><td>Customer reply drafted by the model</td><td>Last four digits of the card</td><td>Cannot put any digits back once a value is masked</td></tr>
+      <tr><td>Payment tool call to check the transaction</td><td>Real card number, delivered only to the payment tool</td><td>Allows everything through or blocks the step entirely</td></tr>
+      <tr><td>Logs and traces</td><td>Nothing at all</td><td>Rarely watches application logs or observability tools</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Four steps need four different outcomes, and traditional DLP was designed to make one decision per match. The other places customer data ends up after a model call, from provider logs to retrieval stores, are mapped in <a class="bl-link" href="/blog/llm-data-leakage/">LLM data leakage</a>, with the risks at each stop.</p>
+
+<h2>What Are the Core Reasons Traditional DLP Fails on LLM API Calls</h2>
+
+<p><strong>Traditional DLP fails on LLM API calls for five reasons: detection does not decide the action, its boundary sits outside the request path, blocking or redacting breaks answers, nothing can be restored and best-effort filters fail open.</strong></p>
+
+<h3>Detecting PII Does Not Tell DLP What to Do With It</h3>
+
+<p>A DLP policy for card numbers usually says one thing: when a 16-digit number that passes the Luhn check appears, block it or mask it. That rule can be perfectly accurate and still wrong for an LLM request, because the right handling depends on where the value goes next. Hidden from the model, partly shown to the customer, fully available to the payment tool and absent from the logs are four outcomes for a single match, and a classification label carries none of that context. Detection is where the decision should begin, yet traditional DLP treats it as the whole decision.</p>
+
+<h3>The DLP Boundary Sits Outside the LLM Request Path</h3>
+
+<p>Most LLM features call the model from a backend service running in the cloud, and each DLP layer misses that call for its own reason:</p>
+
+<ul>
+
+  <li>Endpoint agents watch employee laptops, and the call never touches one</li>
+
+  <li>Network DLP watches the corporate edge, while cloud workloads often reach providers directly</li>
+
+  <li>Email and web gateways inspect messages and uploads, and an API request is neither</li>
+
+</ul>
+
+<p>Even a perimeter control that does see the call reads it as an ordinary HTTPS request to an API. By the time anything reaches an exit, the model provider already holds the customer's name, account number and dispute details in its request and logs.</p>
+
+<h3>Blocking or Redacting PII Leaves the Model Nothing to Work With</h3>
+
+<p>Run the dispute request through the three choices a team really has:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Original:             Please update the account for John Smith (SSN: 123-45-6789) at john@acme.com</code></pre>
+</div>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Block or redact:      Please update the account for [REDACTED] (SSN: [REDACTED]) at [REDACTED]</code></pre>
+</div>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Pass through, scan:   Please update the account for John Smith (SSN: 123-45-6789) at john@acme.com</code></pre>
+</div>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Tokenize and restore: Please update the account for [NAME: Ry0Ixd1] (ID number: [IDENTIFIER: k8Lm2n]) at [EMAIL: bN3dF5h]</code></pre>
+</div>
+
+<p>Blocking returns no answer at all. Redaction keeps the sentence but empties it, so the model cannot tell which account to update or where the confirmation should go. An SSN label sitting beside a blank can also push some models to refuse the task.</p>
+
+<p>Passing the request through and scanning the output keeps the copilot working, though the name, SSN and email already sit in the provider's logs. Only the tokenized version gives the model a stable reference for each value. The label SSN becomes ID number, so nothing in the request invites a refusal, and the provider receives no real value. The full trade-off between these methods is laid out in<a class="bl-link" href="/blog/tokenization-vs-masking-vs-redaction-ai/"> </a><a class="bl-link" href="/blog/tokenization-vs-masking-vs-redaction-ai/">tokenization vs masking vs redaction for AI</a>, with examples for each.</p>
+
+<h3>DLP Has No Way to Restore Real Values in the Reply</h3>
+
+<p>Redaction keeps nothing, so whatever the model writes inherits the gaps:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Reply after DLP redaction:   Hi [REDACTED], we have opened a dispute on your card ending [REDACTED].
+Reply the agent needs:       Hi Elena, we have opened a dispute on your card ending 1111.</code></pre>
+</div>
+
+<p>That gap costs the team in three ways:</p>
+
+<ol>
+
+  <li>Agents rebuild every reply by hand, which removes most of the time the copilot was meant to save.</li>
+
+  <li>Manual edits introduce errors, such as the wrong customer name going out when two disputes are open side by side.</li>
+
+  <li>Downstream steps break, because a payment tool call cannot act on a placeholder.</li>
+
+</ol>
+
+<p>Putting real values back requires a mapping kept somewhere safe, and traditional DLP was never built to keep one.</p>
+
+<h3>Best-Effort Filters Fail Open When Detection Times Out</h3>
+
+<p>Every detection layer eventually hits a timeout, a rate limit or a payload it cannot parse, and its design decides what happens to the request in that moment. Homegrown filters and many inline DLP rules are written to keep the feature available, so they catch the error and send the original request on.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Moment of failure</th><th>Best-effort filter</th><th>Blocked by default</th></tr></thead>
+    <tbody>
+      <tr><td>Detection times out</td><td>Raw request goes to the provider</td><td>Request stops before it leaves</td></tr>
+      <tr><td>Payload format is unexpected</td><td>Unscanned fields pass through</td><td>Rejection with a clear error</td></tr>
+      <tr><td>Who notices</td><td>Someone reviewing logs weeks later</td><td>Engineers, at the moment it happens</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The best-effort pattern is the hardest gap to spot, because nothing visibly breaks and the copilot keeps answering. One test exposes it quickly: force the detection step to fail in a staging environment and check whether the request still reaches the provider.</p>
+
+<h2>Which Parts of an LLM Request Carry PII That DLP Never Inspects</h2>
+
+<p><strong>PII reaches LLMs through system prompts filled from CRM records, retrieved documents, tool call arguments and results, embedding inputs, streamed replies, model outputs and logs, and traditional DLP inspects almost none of these paths.</strong></p>
+
+<p>Most DLP rules for AI focus on what a person types, and that narrow view is a large part of why traditional DLP does not stop PII exposure to LLMs. In an application, the richest records arrive through parts of the request that no one types at all:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Part of the request</th><th>Where the PII comes from</th><th>Why traditional DLP misses it</th></tr></thead>
+    <tbody>
+      <tr><td>System prompts</td><td>Customer profiles and account notes pulled from the CRM</td><td>Assembled in backend code before any exit</td></tr>
+      <tr><td>Retrieved documents</td><td>Contracts, claim files or medical notes fetched for context</td><td>Fetched by backend services, often as whole records when one field would do</td></tr>
+      <tr><td>Arguments passed to tools</td><td>Emails or account numbers the model hands to a function</td><td>Exchanged between services inside the application</td></tr>
+      <tr><td>Results returned by tools</td><td>Full records sent back by a lookup tool</td><td>Flow back into the conversation without leaving the app</td></tr>
+      <tr><td>Embedding inputs</td><td>Text chunks sent to an embedding endpoint</td><td>Batched API calls from servers that endpoint agents never see</td></tr>
+      <tr><td>Streamed replies</td><td>Model output arriving in SSE chunks</td><td>Values can be split across chunks and repeated</td></tr>
+      <tr><td>Generated outputs</td><td>Summaries, emails and tickets written by the model</td><td>Stored in downstream systems as ordinary business data</td></tr>
+      <tr><td>Logs and traces</td><td>Complete request and response bodies</td><td>Observability tools sit outside DLP scope</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Detection adds its own gaps. Requests are short, informal and often wrapped in JSON. A name can appear in one turn and the account number three turns later. Regional IDs such as Aadhaar or National Insurance numbers follow formats many rule sets never cover, and API keys hide inside pasted stack traces. The ways PII ends up exposed through LLMs are covered in more depth in <a class="bl-link" href="/blog/pii-risks-in-llms/">PII risks in LLMs</a>.</p>
+
+<h2>Where Should PII Protection Sit in an LLM Application Architecture</h2>
+
+<p><strong>PII protection for LLMs works best as one layer that every model call passes through, whereas protection built into each app varies by team, and any route left unprotected stays exposed no matter how well the others are covered.</strong></p>
+
+<p>There are two realistic places to put the control.</p>
+
+<p><strong>Inside each application:</strong> Each team adds its own detection code before calling a model. It starts quickly, though rules drift between teams, gaps appear in every new feature, and an outage in that code can let raw requests through.</p>
+
+<p><strong>In one shared layer:</strong> Every model call routes through a single protection layer that sits between applications and providers. Rules stay consistent, failures can be handled the same way everywhere, and security reviews one control. The cost is one extra hop per request, which teams should benchmark on their real workloads.</p>
+
+<p>The shared layer only works when nothing goes around it. A protected route sitting next to an unprotected one leaves the second route as an open path, so production calls, fallback providers and test scripts all need to route through the same endpoint, with direct calls to model APIs blocked at the network level. Existing data-loss suites and AI gateways keep their own jobs in that design. How a dedicated proxy fits into this layer is explained in <a class="bl-link" href="/blog/llm-privacy-proxy/">LLM privacy proxy</a>, including how it sits next to a gateway.</p>
+
+<h2>How DLP Gaps Expose PII in LLM Features Across Key Industries</h2>
+
+<p><strong>DLP gaps expose PII wherever an application sends regulated records to a model, from patient charts and claims files to legal intake, card disputes, support chats, resumes and debugging sessions that carry credentials.</strong></p>
+
+<p>Across the industries that send the most regulated text to LLMs, the pattern repeats: a backend service builds the request from records, and no DLP checkpoint sits in its path.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Industry</th><th>LLM feature</th><th>PII in the request</th><th>Why traditional DLP misses it</th></tr></thead>
+    <tbody>
+      <tr><td>Healthcare and life sciences</td><td>Ambient documentation, chart abstraction, prior authorization</td><td>Patient name, date of birth, record number, diagnosis history</td><td>Requests are built from the EHR integration on a server</td></tr>
+      <tr><td>Pharmacovigilance and clinical operations</td><td>Adverse event intake and triage</td><td>Names, ages, medications and dosing history in case narratives</td><td>Narratives move from safety systems straight to the model</td></tr>
+      <tr><td>Legal</td><td>Claimant intake, chronologies, demand drafting, deposition summaries</td><td>SSNs, dates of birth, medical history, employment and financial records</td><td>Matter files are processed in bulk by backend jobs</td></tr>
+      <tr><td>Financial services</td><td>Support copilots, fraud narratives, compliance review</td><td>Full account numbers, customer names and recent transactions</td><td>Calls come from the case system and its tool lookups</td></tr>
+      <tr><td>Insurance</td><td>Claims summarization, triage, correspondence drafting</td><td>Medical, financial, identity and payment data in one file</td><td>One claims file feeds several model calls</td></tr>
+      <tr><td>Customer support</td><td>Streaming chat, ticket summaries, routing</td><td>Customer names, order numbers, addresses, last digits of cards</td><td>Each turn resends the thread over a streamed connection</td></tr>
+      <tr><td>HR and people operations</td><td>Resume screening, feedback summaries, people analytics</td><td>Candidate names, addresses, work history, compensation</td><td>Recruiting backends send records with no human paste involved</td></tr>
+      <tr><td>Software teams</td><td>Coding and debugging assistants, tool-calling features</td><td>Connection strings, bearer tokens, cloud keys, customer IDs</td><td>Secrets sit inside stack traces and tool arguments</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>How Chart Abstraction Pulls Patient Data From the EHR</h3>
+
+<p>A chart abstraction feature reads a patient encounter, pulls the relevant history and asks a model to fill structured fields for coding or a prior authorization request. The clinician clicks one button. Behind that click, a server queries the EHR for the patient's name, date of birth, record number, medications and diagnosis history, assembles them into a system prompt and calls the model API. Endpoint DLP on the clinician's laptop sees the button, never the request, and HIPAA's minimum necessary standard still applies to everything that request carries.</p>
+
+<h3>How One Legal Matter Sends PII Through Several Model Calls</h3>
+
+<p>A personal injury firm using LLM features on a single claim might run this sequence:</p>
+
+<ol>
+
+  <li>Intake summarizes the claimant's form, including name, date of birth, SSN and employer.</li>
+
+  <li>Retrieval pulls medical records and billing statements into a chronology request.</li>
+
+  <li>Drafting sends the chronology, lien details and insurer correspondence to produce a demand letter.</li>
+
+  <li>Review summarizes deposition transcripts that name the claimant, witnesses and treating doctors.</li>
+
+</ol>
+
+<p>Each step is a separate API call from the firm's matter system, and every one of them carries the same claimant's identity in a different shape.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th><strong> Customer message</strong></th><th><strong> What the request to the model now carries</strong></th></tr></thead>
+    <tbody>
+      <tr><td>Asks about a late order</td><td>Customer name and order number</td></tr>
+      <tr><td>Confirms the delivery address</td><td>Order details plus a home address</td></tr>
+      <tr><td>Checks a refund on the card used</td><td>Every earlier detail plus the last four card digits</td></tr>
+      <tr><td>Requests an emailed summary</td><td>Full thread, now with an email address</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Where Traditional DLP Still Fits in an LLM Data Protection Strategy</h2>
+
+<p><strong>Traditional DLP still fits where people and files move data, such as staff pasting records into consumer chatbot websites, email and file sharing, browser extensions and confidential content that carries no personal identifiers.</strong></p>
+
+<p>Knowing why traditional DLP does not stop PII exposure to LLMs does not make DLP obsolete. An LLM privacy layer protects the routes an application integrates. Several jobs sit outside that scope and remain DLP territory:</p>
+
+<ul>
+
+  <li>Employees pasting customer lists into consumer chatbot websites, where endpoint DLP is the right control</li>
+
+  <li>Browser extensions that send page text straight to a model vendor</li>
+
+  <li>Outbound email and file sharing with partners and vendors</li>
+
+  <li>PII inside images, scanned files or audio recordings, which text detection does not read</li>
+
+  <li>Source code, pricing models and board materials that carry business risk without naming anyone</li>
+
+</ul>
+
+<p>The two controls cover different ground, and most security programs end up running both. A side-by-side view of how each one handles the same request is in <a class="bl-link" href="/blog/dlp-for-llm-vs-llm-privacy-proxy/">DLP for LLM vs LLM privacy proxy</a>, with guidance on when to choose each.</p>
+
+<h2>What an LLM Privacy Control Must Do That Traditional DLP Cannot</h2>
+
+<p><strong>An LLM privacy control must sit in the application path for every provider, scan every part of each request, replace PII with consistent tokens, restore real values in replies and block requests whenever protection fails.</strong></p>
+
+<p>The difference shows up clearly when the two approaches are set side by side:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Requirement</th><th>Traditional DLP</th><th>What LLM requests need</th></tr></thead>
+    <tbody>
+      <tr><td>Placement</td><td>Endpoints, email gateways and the network edge</td><td>Inline between the application and every model provider</td></tr>
+      <tr><td>Parts inspected</td><td>Files, uploads and typed text</td><td>Messages, system prompts, tool calls, embeddings and streamed replies</td></tr>
+      <tr><td>Response to PII</td><td>Block, alert or mask</td><td>Swap each value for a consistent token and keep the request moving</td></tr>
+      <tr><td>Effect on the answer</td><td>Missing or full of blanks</td><td>Complete, since the model reasons over stable references</td></tr>
+      <tr><td>Real values in replies</td><td>Gone after masking</td><td>Restored before the application shows the response</td></tr>
+      <tr><td>Behavior on failure</td><td>Often best effort</td><td>Request blocked by default</td></tr>
+      <tr><td>Logs</td><td>Incident records that may hold matched content</td><td>Tokens and masked values only</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Teams evaluating any control for LLM features can work through this checklist:</p>
+
+<ol>
+
+  <li>Map every route that sends data to a model, including fallback providers and scheduled jobs.</li>
+
+  <li>Ask whether each task needs the literal value or only a stable reference to the same person.</li>
+
+  <li>Route every production call through one protected endpoint and block direct calls to provider APIs.</li>
+
+  <li>Scan message content, system prompts, tool call arguments and tool results, plus embedding inputs.</li>
+
+  <li>Swap detected values for deterministic tokens so the same customer keeps the same reference across turns.</li>
+
+  <li>Reword labels such as social security number into neutral terms that do not trigger refusals.</li>
+
+  <li>Restore real values in replies and streamed output before anyone reads them.</li>
+
+  <li>Block any request that cannot be protected, and log the decision.</li>
+
+  <li>Keep raw request and response bodies out of ordinary logs and tracing tools.</li>
+
+  <li>Test with representative records, then benchmark latency and answer quality on real workloads.</li>
+
+</ol>
+
+<p>Once LLM features grow into AI agents that look up records, hold cards or files and take actions, <a class="bl-link" href="/ai-vault/">Enigma AI Vault</a> extends this approach to control what agents can see, hold, spend and claim.</p>
+
+<h2>How Enigma NoPII Protects PII in LLM Requests Where DLP Falls Short</h2>
+
+<p>Whatever LLM provider or framework a team chooses, Enigma Vault is the infrastructure underneath that keeps PII protected in each call. <a class="bl-link" href="/nopii/">NoPII</a> is the LLM privacy proxy built on it, designed for LLM requests from the start and never adapted from a data-loss tool. It sits in front of nine providers, including OpenAI, Anthropic, Google Gemini and Mistral, and teams connect by changing the base URL in their existing SDK.</p>
+
+<p>Each gap that traditional DLP leaves maps to a specific NoPII behavior:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Where traditional DLP falls short</th><th>How NoPII handles it</th></tr></thead>
+    <tbody>
+      <tr><td>Sits outside the request path</td><td>Receives every routed request before it reaches the provider</td></tr>
+      <tr><td>Blocks or redacts PII</td><td>Replaces each detected value with a deterministic token stored in Enigma Vault, so the request completes</td></tr>
+      <tr><td>Merges different people under one blank</td><td>Gives each value its own token, and the same value always gets the same token</td></tr>
+      <tr><td>Leaves nothing to restore</td><td>Swaps tokens back to real values in the response, including streamed SSE replies</td></tr>
+      <tr><td>Triggers refusals with leftover labels</td><td>Rewords labels, so social security number becomes ID number and credit card number becomes account number</td></tr>
+      <tr><td>Fails open on errors</td><td>Blocks the request whenever tokenization fails, by architecture</td></tr>
+      <tr><td>Keeps matched content in incident logs</td><td>Audit log stores the token and a masked value, never the plaintext</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Detection covers message content, system prompts, tool call arguments and tool results in one pass, with 11 identifier types on by default, more than 25 regional identifiers that can be switched on per workspace and 14 credential patterns for keys and connection strings. NoPII reads text only and protects the routes sent through it, so staff using consumer chatbot websites still need endpoint DLP.</p>
+
+<p>NoPII is built on Enigma Vault, which is PCI DSS Level 1 and SOC 2 Type II with a BAA available, and it runs as a cloud service or as a self-hosted edition inside a team's own environment. To see what an application sends compared with what the model provider receives, open the <a class="bl-link" href="/nopii/demo/">NoPII live demo</a>.</p>
+
+<p>Teams ready to close the gap that DLP leaves in their LLM features can <a class="bl-link" href="/pricing/#nopii">start on the NoPII free tier</a>, with one million protected tokens a month and no credit card required.</p>

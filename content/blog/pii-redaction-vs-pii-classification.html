@@ -1,0 +1,557 @@
+---
+title: "PII Redaction vs PII Classification: What Each Does, Key Differences and When to Use Them"
+slug: "pii-redaction-vs-pii-classification"
+layout: "pii-style"
+metaTitle: "PII Redaction vs PII Classification: Differences, Examples and Use Cases"
+description: "Learn the key differences between PII redaction vs PII classification, how each works, when to use them together and how to protect PII in LLM requests."
+subtitle: "PII classification identifies personal data and labels it by entity type and risk, while PII redaction replaces that data with placeholders so it can no longer be read. Classification describes the data, and redaction changes it."
+date: 2026-12-09T13:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 25
+heroImage: "/assets/blog/img-07.png"
+heroAlt: "PII Redaction vs PII Classification: What Each Does, Key Differences and When to Use Them"
+excerpt: "Learn the key differences between PII redaction vs PII classification, how each works, when to use them together and how to protect PII in LLM requests."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What is the difference between PII redaction and PII classification?"
+    a: "PII classification finds personal data and labels it by entity type and risk while leaving it intact. PII redaction permanently replaces that data with placeholders, so the redacted copy can no longer reveal the original values."
+  - q: "Should enterprises classify PII before redacting it?"
+    a: "Yes. Redaction can only act on values that detection and classification have found, and labels decide which values get redacted, masked or tokenized. Skipping classification leads to guesswork in policy and missed values."
+  - q: "Can redacted PII be restored after an LLM responds?"
+    a: "No. Redaction removes the value from the request, so nothing remains to put back in the reply. Features that need real names or numbers in the response use vaulted tokenization, which restores values before display."
+  - q: "Which PII detection method works best for unstructured text in LLM prompts?"
+    a: "A mix works best. Patterns and checksums catch formatted values such as cards and emails, named entity recognition finds names inside sentences, and label checks confirm IDs that look like plain numbers."
+  - q: "Is redaction enough to meet HIPAA or GDPR requirements for AI applications?"
+    a: "Not on its own. HIPAA de-identification and GDPR anonymization set formal standards, and redacting obvious identifiers can still leave data that links back to a person. Legal review should confirm the approach."
+---
+
+<p><strong>PII classification identifies personal data and labels it by entity type and risk, while PII redaction replaces that data with placeholders so it can no longer be read. Classification describes the data, and redaction changes it.</strong></p>
+
+<p>A customer support ticket can hold a name, an email address and a card number in two lines of text. Before anyone can protect that ticket, something has to recognize which words are personal data and what kind each one is. That step is classification. Redaction comes later, once the business decides those values should disappear from the copy it stores, shares or sends to an AI model. The two often ship in one product and get described as one task, yet they answer different questions and suit different jobs.</p>
+
+<h2>What Is the Difference Between PII Redaction and PII Classification</h2>
+
+<p><strong>PII classification finds and labels personal data so teams know what they hold and how risky it is, whereas PII redaction permanently replaces that data. Classification leaves the original intact, while redaction removes it from the copy.</strong></p>
+
+<p>Classification asks what personal data a record contains. Redaction asks whether that data should stay readable. The kinds of data that qualify in the first place are laid out in <a class="bl-link" href="/blog/what-is-pii/">what is PII</a>, from names to biometrics.</p>
+
+<h3>PII Classification vs PII Redaction Comparison Table</h3>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Factor</th><th>PII classification</th><th>PII redaction</th></tr></thead>
+    <tbody>
+      <tr><td>Definition</td><td>Finding personal data and labeling each value by type and risk</td><td>Permanently replacing personal data so a copy can no longer reveal it</td></tr>
+      <tr><td>Core question</td><td>What is this value and how sensitive is it</td><td>Should anyone downstream be able to read it</td></tr>
+      <tr><td>Output</td><td>Typed labels such as US_SSN or IBAN, a risk tier and a confidence score</td><td>Text, files or audio with placeholders, black boxes or silence</td></tr>
+      <tr><td>Label detail</td><td>Specific, with one entity type per value</td><td>Often broad, such as [REDACTED] or [NUMBER]</td></tr>
+      <tr><td>Effect on the original</td><td>Left in place and readable</td><td>Gone from the redacted copy</td></tr>
+      <tr><td>Reversibility</td><td>Nothing changes, so nothing to reverse</td><td>One-way by design</td></tr>
+      <tr><td>Enables downstream</td><td>Type-specific rules for retention, residency, access and masking</td><td>Safe sharing, publishing and dataset building</td></tr>
+      <tr><td>Cost of an error</td><td>Wrong control applied, such as a passport treated like a phone number</td><td>Exposed value, or over-redacted text no one can use</td></tr>
+      <tr><td>Timing</td><td>Scheduled scans of stored data, or inline checks on live requests</td><td>At export, publication or ingestion</td></tr>
+      <tr><td>Owner</td><td>Privacy, data governance and security teams</td><td>Legal, compliance and engineering teams</td></tr>
+      <tr><td>Evidence produced</td><td>Data maps, inventories and records of processing</td><td>Redaction logs and redacted copies</td></tr>
+      <tr><td>Role in LLM requests</td><td>Decides which values need protection and how</td><td>Hides values but erases who they belonged to</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>PII Classification vs Redaction Example on a Support Ticket</h3>
+
+<p>Here is the same support message run through each process:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Original:        Hi, this is Priya Raman. My card 4111 1111 1111 1111 was charged twice. Reply to priya.r@example.com.
+Classification:  Priya Raman = PERSON | 4111 1111 1111 1111 = CREDIT_CARD | priya.r@example.com = EMAIL
+Redaction:       Hi, this is [PERSON]. My card [CREDIT_CARD] was charged twice. Reply to [EMAIL].</code></pre>
+</div>
+
+<p>Classification reads the message and leaves it alone. Redaction depends on those labels to know which words to replace and which placeholder to use.</p>
+
+<h3>Why Specific Labels Matter More Than Broad Ones</h3>
+
+<p>Many redaction tools tag every long number the same way. That hides the value, yet it tells the rest of the system nothing about what was hidden. Here is a claims note with four different identifiers:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Broad labels:     [NUMBER] [NUMBER] [NUMBER] [NUMBER]
+Specific labels:  [MEMBER_ID] [ROUTING_NUMBER] [BANK_ACCOUNT] [PASSPORT]</code></pre>
+</div>
+
+<p>Each specific label unlocks a different rule:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Specific label</th><th>What a policy can do with it</th></tr></thead>
+    <tbody>
+      <tr><td>MEMBER_ID</td><td>Limit access to staff who handle that health plan, under HIPAA minimum necessary rules</td></tr>
+      <tr><td>ROUTING_NUMBER</td><td>Leave visible, since a bank's routing number is public on its own</td></tr>
+      <tr><td>BANK_ACCOUNT</td><td>Store in a vault and show only the last four digits</td></tr>
+      <tr><td>PASSPORT</td><td>Apply stricter retention and cross-border transfer rules</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>With four broad labels, every value gets the same treatment, so the business either over-protects routine data or under-protects sensitive data. Classification is what makes the difference.</p>
+
+<h2>What Is PII Classification and How Does It Sort PII by Entity Type</h2>
+
+<p><strong>PII classification is the process of finding personal data and sorting each value by entity type, such as name, email or Social Security number, and by sensitivity tier, so the right control can be applied to it.</strong></p>
+
+<p>Classification usually starts with discovery, which finds where personal data sits across databases, file shares, chat histories and SaaS apps. Classification then looks at each value discovery turns up and decides what it is.</p>
+
+<h3>Entity Types and Sensitivity Tiers</h3>
+
+<p>Most classification schemes attach two labels to every value they find. The entity type says what the value is, such as a person name, a phone number, an IBAN or an API key. The sensitivity tier says how much harm a leak could cause, and many businesses use four tiers: restricted, confidential, internal and public.</p>
+
+<p>An SSN, for example, gets the SSN entity type and the restricted tier, while a job title lands in the internal tier. The full range of entity types is mapped in <a class="bl-link" href="/blog/types-of-pii/">types of PII</a>, including regional identifiers.</p>
+
+<h3>Structured Columns vs Free Text</h3>
+
+<p>Where personal data sits changes how hard it is to classify:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Data shape</th><th>Where you find it</th><th>Signals the classifier can use</th><th>Difficulty</th></tr></thead>
+    <tbody>
+      <tr><td>Structured columns</td><td>CRMs, billing systems and HR databases</td><td>Column names, data types and fixed formats</td><td>Low</td></tr>
+      <tr><td>Semi-structured records</td><td>JSON payloads, logs and form submissions</td><td>Field keys plus the format of each value</td><td>Medium</td></tr>
+      <tr><td>Free text</td><td>Support chats, claim notes, emails, clinical narratives and LLM prompts</td><td>Only the shape of the value and the words around it</td><td>High</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>A column named date_of_birth gives a classifier two strong signals at once. Free text offers neither. In a claim note asking someone to call Jordan about the Austin file, Jordan could be a person or a brand and Austin could be a city or a surname, so the classifier has to read the sentence around each word before it can label anything. Most PII that reaches an LLM arrives in this form, which is why detection for AI features leans on context-aware methods.</p>
+
+<h3>Data at Rest vs Data in Motion</h3>
+
+<p>Classification runs in two settings, and most businesses need both:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Setting</th><th>What gets inspected</th><th>When the decision happens</th><th>Typical result</th></tr></thead>
+    <tbody>
+      <tr><td>Data at rest</td><td>Databases, warehouses, file shares and backups</td><td>On a schedule, often nightly or weekly</td><td>Inventory of where each PII type lives</td></tr>
+      <tr><td>Data in motion</td><td>API calls, emails, uploads and LLM requests</td><td>As each request passes through</td><td>Label and action applied before the value leaves</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Scans at rest show you what has already piled up. Checks in motion stop new copies from spreading.</p>
+
+<h3>What Classification Produces</h3>
+
+<p>A finished classification effort leaves a business with four things it did not have before:</p>
+
+<ol>
+
+  <li>Inventories that show which systems hold each type of PII.</li>
+
+  <li>Labels attached to columns, files or individual values, so other tools can read them.</li>
+
+  <li>Policy maps that link each label to a control, such as encryption, masking, redaction or tokenization.</li>
+
+  <li>Audit records that show what was found, where and when.</li>
+
+</ol>
+
+<h3>Context and Combinations</h3>
+
+<p>Good classification looks at what sits around a value as well as the value itself. A name on a webinar attendee list is routine, while the same name in a bankruptcy filing reveals financial trouble, so one entity type can deserve two different tiers depending on the record it sits in.</p>
+
+<p>Combinations matter too. A birth date, a ZIP code and a gender each look harmless alone, yet together they can narrow a dataset down to one person. Classifiers that only look at single values miss this, which is why many teams also classify whole records and give each record the tier of its most sensitive field.</p>
+
+<p>Classification on its own still protects nothing. A labeled SSN stays readable in every system that holds it until a control such as encryption, redaction or tokenization acts on it.</p>
+
+<h2>What Is PII Redaction and How Does It Replace PII With Placeholders</h2>
+
+<p><strong>PII redaction is the permanent removal of personal data from a copy of text, a document or a recording, usually by replacing each value with a blank, a black box or a placeholder that names the entity type.</strong></p>
+
+<h3>Common PII Redaction Techniques</h3>
+
+<p>Text redaction relies on a few techniques, each hiding the value in a different way:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Deletion:            Please call  about the claim.
+Generic marker:      Please call [REDACTED] about the claim.
+Typed placeholder:   Please call [PHONE_NUMBER] about the claim.</code></pre>
+</div>
+
+<p>Documents and recordings use their own versions. In PDFs and scanned forms, redaction draws a black box over the value and removes the text layer underneath it. In call recordings, spoken digits are replaced with silence or a tone.</p>
+
+<h3>Where Redaction Fits</h3>
+
+<p>Redaction suits any copy that will never need the real value again:</p>
+
+<ul>
+
+  <li>Court filings and records released to the public</li>
+
+  <li>Call transcripts shared with quality teams</li>
+
+  <li>Training and fine-tuning datasets</li>
+
+  <li>Logs and support exports sent to vendors</li>
+
+</ul>
+
+<p>Preparing datasets for model training is covered in <a class="bl-link" href="/blog/data-redaction-for-ai/">data redaction for AI</a>, including generalization and quasi-identifiers.</p>
+
+<h3>Over-Redaction and Under-Redaction</h3>
+
+<p>Redaction can fail in two directions. Over-redaction removes too much, so product codes, city names and other ordinary words disappear and the document becomes hard to read. Under-redaction removes too little, and real values survive in headers, footnotes, text inside images or the hidden text layer of a PDF.</p>
+
+<p>Under-redaction is the more serious failure, because the redacted copy looks safe while still exposing data. Reviewers check samples of every redacted batch, especially scanned files where text recognition may have missed a value.</p>
+
+<h3>What Redaction Cannot Undo</h3>
+
+<p>Redaction is one-way by design. Once a value is replaced, no system can recover it from that copy, which is exactly what a public court filing or a training dataset needs.</p>
+
+<p>The same property causes trouble whenever someone downstream needs the original. An adjuster writing to the right claimant, a support agent replying to a customer and an analyst matching two records about the same person all depend on real values. With redaction, those tasks either fail or someone goes back to the source system, which brings the PII back into play.</p>
+
+<p>Redaction also covers only what detection found. A value the detector missed stays in plain view, even in a copy everyone believes is safe.</p>
+
+<h2>How Do PII Classification and PII Redaction Work Together to Protect Data</h2>
+
+<p><strong>PII classification and redaction work together as steps in one process. Detection finds candidate values, classification labels each one, a policy picks the action, and redaction or another control applies it before the data moves on.</strong></p>
+
+<p>Most protection systems follow the same sequence:</p>
+
+<ol>
+
+  <li><strong>Detect:</strong> Scan text, files or fields for values that look like personal data.</li>
+
+  <li><strong>Classify:</strong> Label each value with an entity type and a confidence score.</li>
+
+  <li><strong>Decide:</strong> Match the label to a policy, such as redacting SSNs or allowing job titles.</li>
+
+  <li><strong>Transform:</strong> Apply the chosen action before the value is stored, shared or sent.</li>
+
+  <li><strong>Record:</strong> Log what was found and what was done, without writing the original value into the log.</li>
+
+</ol>
+
+<h3>One Request Through Each Step</h3>
+
+<p>A refund request to a support assistant shows what each step produces:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Input:      Please refund Ana Ruiz to account 4471902 and confirm at ana.ruiz@example.com.
+Detect:     Ana Ruiz | 4471902 | ana.ruiz@example.com
+Classify:   PERSON (0.97) | BANK_ACCOUNT (0.91) | EMAIL (0.99)
+Decide:     tokenize | tokenize | tokenize
+Transform:  Please refund tok_A1 to account tok_B2 and confirm at tok_C3.
+Record:     Three entities logged by type and token, with no plaintext</code></pre>
+</div>
+
+<h3>Matching Labels to Actions</h3>
+
+<p>Redaction is only one possible outcome of the decide step. Labels often point to other controls:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Entity type</th><th>Typical action</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Social Security number</td><td>Redact or tokenize</td><td>Rarely needed in readable form</td></tr>
+      <tr><td>Card number</td><td>Tokenization with the last four digits visible</td><td>Payments still need the real value later</td></tr>
+      <tr><td>Person name</td><td>Tokens in live features, redaction in exports</td><td>Replies need the name back, while exports do not</td></tr>
+      <tr><td>Email address</td><td>Consistent token</td><td>Needed again to send replies</td></tr>
+      <tr><td>Job title</td><td>Allow</td><td>Low risk on its own</td></tr>
+      <tr><td>API key</td><td>Full redaction</td><td>Should never leave the system that owns it</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Without classification, the decide step has nothing to work with, and every value gets the same blunt treatment.</p>
+
+<h2>What PII Detection Methods Are Used for Classification and Redaction</h2>
+
+<p><strong>The main PII detection methods are pattern matching, checksum validation, label-based detection, named entity recognition and LLM-based classifiers. Most systems combine several, because each one catches values the others miss.</strong></p>
+
+<p>Classification and redaction both depend on detection. A value no method recognizes gets no label and no protection.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Method</th><th>How it works</th><th>Catches well</th><th>Misses</th></tr></thead>
+    <tbody>
+      <tr><td>Pattern matching</td><td>Matches known shapes such as email formats and card lengths</td><td>Emails, phone numbers, card numbers and API keys</td><td>Values typed in unusual formats</td></tr>
+      <tr><td>Checksum validation</td><td>Runs the check digit math built into some identifiers</td><td>Real card numbers and IDs such as Aadhaar</td><td>Identifiers with no checksum</td></tr>
+      <tr><td>Label-based detection</td><td>Accepts a number only when a label sits right before it</td><td>IDs such as Australian TFNs or Singapore NRICs that look like plain digits</td><td>Numbers written without their label</td></tr>
+      <tr><td>Named entity recognition</td><td>Uses a trained language model to spot names and places in sentences</td><td>Person names and locations in free text</td><td>Names in scripts the model was not trained on</td></tr>
+      <tr><td>LLM-based classifiers</td><td>Asks a language model to label each value in context</td><td>Ambiguous or unusual cases</td><td>Cost, speed and occasional wrong labels</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Five Results Detection Can Return</h3>
+
+<p>Every value a detector processes ends up in one of five places, and each one affects classification and redaction differently:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Result</th><th>What happened</th><th>Downstream effect</th></tr></thead>
+    <tbody>
+      <tr><td>Exact label</td><td>Correctly found and typed</td><td>Right control applied</td></tr>
+      <tr><td>Broad label</td><td>Found but typed too loosely, such as NUMBER</td><td>Hidden, though type-specific rules cannot run</td></tr>
+      <tr><td>Wrong label</td><td>Typed as something it is not</td><td>Wrong retention or access rule applied</td></tr>
+      <tr><td>No label</td><td>Missed entirely</td><td>Stays readable everywhere it travels</td></tr>
+      <tr><td>False alarm</td><td>Ordinary text typed as PII</td><td>Cluttered output and confused models</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Missed values cost the most for privacy, since nothing downstream knows they exist. Teams treat unrecognized PII as a known gap and reduce it with data minimization before detection runs.</p>
+
+<h3>Confidence Scores and Detection Sensitivity</h3>
+
+<p>Most detectors attach a confidence score to each match, and a sensitivity setting decides how high that score must be before a value counts as PII. Here is how one threshold plays out on three matches from a support chat:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Match            Label          Score   Threshold 0.80
+Ana Ruiz         PERSON         0.97    Protected
+4471902          BANK_ACCOUNT   0.84    Protected
+Order 55120      BANK_ACCOUNT   0.41    Left as is</code></pre>
+</div>
+
+<p>Lowering the threshold would catch more real values, though order numbers and product codes would start getting replaced too. Raising it keeps text clean while letting more personal data slip through, so teams tune the setting for each data source.</p>
+
+<h3>Custom Entity Types</h3>
+
+<p>Off-the-shelf detectors know common formats such as emails, card numbers and national IDs. They cannot recognize identifiers a business invents for itself, yet those internal numbers often tie a record straight to a person.</p>
+
+<p>A law firm's matter number points to one client's case. An insurer's claim number leads to one policyholder's injury and payout details, and a hospital's encounter ID links to a single patient visit. Software companies face the same issue with tenant and customer account IDs that appear in logs and support tickets.</p>
+
+<p>Adding these formats as custom entity types lets classification label them like any standard type, so redaction or tokenization can protect them too.</p>
+
+<h3>How to Test Detection on Real Data</h3>
+
+<ol>
+
+  <li>Collect sample records from each source, such as tickets, claim notes and chat logs, using test copies.</li>
+
+  <li>Mark every PII value by hand, with its correct entity type.</li>
+
+  <li>Run the samples through the detector and compare its labels with the hand-marked ones.</li>
+
+  <li>Count exact, broad, wrong and missed labels separately for each entity type.</li>
+
+  <li>Repeat the test whenever a new data source, language or region is added.</li>
+
+</ol>
+
+<h2>When Should a Team Use PII Classification Versus PII Redaction</h2>
+
+<p><strong>Use PII classification when you need to find, label and govern live data without changing it, and use PII redaction when a copy leaves your control for good. Consider tokenization when your systems still need the original value later.</strong></p>
+
+<p>Classification usually comes first, because it tells you what you hold and where. Redaction is one possible response to what it finds, alongside masking and tokenization, and the right choice depends on what happens to your data next.</p>
+
+<h3>Choose PII Classification When</h3>
+
+<ul>
+
+  <li>You need to show auditors where SSNs, card numbers and health data live across your systems</li>
+
+  <li>Your access and retention rules differ by data type, so every value needs its exact label</li>
+
+  <li>You must answer data subject requests by finding every record tied to one person</li>
+
+  <li>Your authorized users and systems still need the original values to do their work</li>
+
+  <li>You suspect analytics tables or logs in your stack hold PII nobody planned for</li>
+
+</ul>
+
+<h3>Choose PII Redaction When</h3>
+
+<ul>
+
+  <li>Your copy is heading to a court, a regulator or the public, where values must never come back</li>
+
+  <li>You send logs and crash reports to an outside monitoring vendor</li>
+
+  <li>Your training or fine-tuning datasets come from old tickets and transcripts that need no real identities</li>
+
+  <li>You would gain nothing from keeping the original, only extra risk</li>
+
+</ul>
+
+<h3>Consider PII Tokenization When</h3>
+
+<ul>
+
+  <li>You send prompts to an external LLM or AI agent that must reason about specific people</li>
+
+  <li>Your replies have to come back with real names, account numbers or order details</li>
+
+  <li>Your conversations mention more than one person, and redaction would merge them into one placeholder</li>
+
+</ul>
+
+<h3>PII Classification vs Redaction vs Tokenization at a Glance</h3>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Factor</th><th>Choose classification</th><th>Choose redaction</th><th>Consider tokenization</th></tr></thead>
+    <tbody>
+      <tr><td>Your goal</td><td>See and govern data</td><td>Release a safe copy</td><td>Use data in an LLM and get it back</td></tr>
+      <tr><td>Original value</td><td>Stays in place</td><td>Gone for good</td><td>Held in a vault and restored on demand</td></tr>
+      <tr><td>Typical example</td><td>Audit inventory</td><td>Court filing or training set</td><td>Support assistant reply</td></tr>
+      <tr><td>Fit for LLM prompts</td><td>Labels only, no protection</td><td>Hides data but breaks context</td><td>Protects data and keeps context</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Your business will likely use all three. A claims team might classify its document store each quarter, redact files before they go to outside counsel and tokenize the claims notes its LLM assistant reads every day. All three can run on one platform at <a class="bl-link" href="/">Enigma Vault</a>, which pairs vaults for cards, structured data and files with NoPII for LLM requests.</p>
+
+<h2>Why Does Redaction Alone Fall Short for PII Inside LLM Requests</h2>
+
+<p><strong>Redaction alone falls short in LLM requests because placeholders erase who each value belonged to, leave nothing to restore in the reply and can push models to refuse a scrubbed prompt. Tokenization keeps references the model can follow.</strong></p>
+
+<p>Redaction works well for documents that leave the business for good. LLM features differ, because the application expects a usable answer about real people:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Original:   Maria Lopez asked to move her refund to Daniel Lopez. Maria's card ends 4471.
+Redacted:   [PERSON] asked to move her refund to [PERSON]. [PERSON]'s card ends [NUMBER].
+Tokenized:  tok_P1 asked to move her refund to tok_P2. tok_P1's card ends tok_N7.</code></pre>
+</div>
+
+<p>The redacted version causes three problems. Both people become [PERSON], so the model cannot tell who asked for the refund and who should receive it. The reply also comes back full of placeholders, which means someone has to fill in the names by hand before it can be sent.</p>
+
+<p>Sensitive labels add a third problem. A blank sitting next to words like card number or social security number can lead some models to refuse the task altogether.</p>
+
+<p>Enigma makes the same point on the NoPII product page, where tokenization is positioned as the answer to placeholder redaction. Masking sits between the two:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Factor</th><th>Redaction</th><th>Masking</th><th>Tokenization</th></tr></thead>
+    <tbody>
+      <tr><td>Original value</td><td>Gone from the copy</td><td>Partly hidden</td><td>Held in a secure vault</td></tr>
+      <tr><td>Model can tell people apart</td><td>No</td><td>Rarely</td><td>Yes, with consistent tokens</td></tr>
+      <tr><td>Real values in the reply</td><td>Missing</td><td>Partial at best</td><td>Restored before display</td></tr>
+      <tr><td>Best fit</td><td>Exports, archives and training data</td><td>Screens and test data</td><td>Live LLM features</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>A fuller comparison of all three sits in <a class="bl-link" href="/blog/tokenization-vs-masking-vs-redaction-ai/">tokenization vs masking vs redaction for AI</a>, with examples for each method.</p>
+
+<h2>What Are the Top Use Cases for PII Classification and PII Redaction</h2>
+
+<p><strong>Top use cases span healthcare, pharmacovigilance, legal, financial services, insurance, customer support, HR and software teams, where NoPII and Enigma Vault protect the PII that classification finds in prompts, files and records.</strong></p>
+
+<p>These are the industries Enigma focuses on, and each pairs classification with a different mix of redaction, tokenization and vault storage.</p>
+
+<h3>Healthcare and Life Sciences</h3>
+
+<p>An ambient scribe records a visit where the patient recites a date of birth for verification. Classification picks out the name, date of birth and medical record number in the transcript, and NoPII tokenizes them before the note reaches the model, so the draft still names the right patient once values are restored.</p>
+
+<p>The same records need different handling elsewhere. Research copies that leave the organization can be redacted, while referral letters and prior records sit in File Vault with purpose-bound access, expiry and audit events.</p>
+
+<h3>Pharmacovigilance and Clinical Operations</h3>
+
+<p>Adverse event cases often arrive as free-text narratives:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Narrative:   Patient Lena Ortiz, 61, reported dizziness two days after a dose increase to 20 mg.
+Classified:  Lena Ortiz = PERSON | 61 = AGE | 20 mg = DOSE
+Handled:     Name tokenized by NoPII, age and dose kept for causality review</code></pre>
+</div>
+
+<p>The patient's name is the identifier a model never needs, while age and dose carry the clinical meaning safety reviewers depend on. For trial data, Data Vault can hold the identity key apart from study records, so analysts work with study-specific tokens.</p>
+
+<h3>Legal</h3>
+
+<p>Personal injury and claimant matters bring in large record sets full of SSNs, medical history, employment files and lien data. Classification sorts these files by the PII they hold, so the team knows which documents need care before review begins.</p>
+
+<p>Each output then gets a different treatment. Productions and public filings are redacted, because those values must never come back. AI-assisted medical chronologies and demand drafts go through NoPII, which keeps the same claimant on the same token from page one of a record set to page nine hundred. Evidence shared with experts or opposing counsel moves through File Vault, with recipient access that expires and audit events for each access.</p>
+
+<p>Tokenization reduces the direct identifiers a model receives, though it does not protect privilege on its own.</p>
+
+<h3>Financial Services</h3>
+
+<p>Fraud and dispute work moves across many transactions and case notes, which is where consistent tokens matter most:</p>
+
+<ol>
+
+  <li>Fraud analysts ask a copilot to review a dispute that spans several transactions.</li>
+
+  <li>Classification finds the customer name and full account number in the case notes.</li>
+
+  <li>NoPII swaps each value for a token, and the same account keeps the same token across every step of the fraud narrative.</li>
+
+  <li>Replies come back with real values, while Data Vault and Card Vault keep account and card numbers out of the case system itself.</li>
+
+</ol>
+
+<h3>Insurance</h3>
+
+<p>A single claims PDF can hold medical records, financial details, an identity document and payment data:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Part of the claim</th><th>What classification finds</th><th>How Enigma handles it</th></tr></thead>
+    <tbody>
+      <tr><td>Medical records</td><td>Diagnoses, provider names and treatment dates</td><td>NoPII tokenizes identifiers before claims summarization</td></tr>
+      <tr><td>Identity document</td><td>Passport or driver's license number</td><td>File Vault stores the scan with claim-linked references and controlled access</td></tr>
+      <tr><td>Payout details</td><td>Bank account number</td><td>Data Vault tokenizes the account in the claims system</td></tr>
+      <tr><td>Copy for outside adjusters</td><td>Every identifier above</td><td>Redacted before it leaves the insurer</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Customer Support</h3>
+
+<p>A customer shares a name, order number, address and the last digits of a card in a live chat. Classification labels each value, and NoPII tokenizes them in real time with streaming support, so the chat feels the same to the customer.</p>
+
+<p>When that customer later asks to be forgotten, purging their tokens supports the erasure request. An <a class="bl-link" href="/blog/llm-privacy-proxy/">LLM privacy proxy</a> applies these steps to every request a support feature sends.</p>
+
+<h3>HR and People Operations</h3>
+
+<p>A recruiter pastes a resume into an AI assistant, carrying a candidate's name, address and work history. NoPII tokenizes the identifiers it recognizes before the assistant drafts a summary, and the recruiter sees the real details in the reply.</p>
+
+<p>The rest of your HR data needs classification more than redaction. Compensation, performance reviews and visa status get marked for restricted access, so feedback summaries and people analytics never pull them into tools that only need skills and experience.</p>
+
+<h3>Software Teams</h3>
+
+<p>An engineer pastes a failing config into an AI assistant without noticing the credential inside it:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Pasted config:  DATABASE_URL=postgres://app_user:Xk92mPq@db.internal:5432/orders
+Classified:     postgres://app_user:Xk92mPq@db.internal:5432/orders = CONNECTION_STRING</code></pre>
+</div>
+
+<p>NoPII checks for fourteen credential pattern families, including database connection strings, bearer tokens and cloud keys, before the question reaches the model. Teams redact the same secrets from logs before those logs reach a monitoring vendor.</p>
+
+<h2>How Enigma NoPII Detects Entity Types and Tokenizes PII in LLM Requests</h2>
+
+<p>Whichever LLM provider or framework sits behind a feature, Enigma Vault works as the infrastructure underneath, keeping recognized PII out of every request. <a class="bl-link" href="/nopii/">NoPII</a> is the LLM privacy proxy built on it.</p>
+
+<p>NoPII detects entity types in message content, system prompts, tool call arguments and tool results, then replaces each value with a deterministic token stored in Enigma Vault. Each token keeps its entity type, so the model knows it is reading a name or an email without seeing either:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Original:   Please update the account for John Smith (SSN: 123-45-6789) at john@acme.com
+Tokenized:  Please update the account for [NAME: Ry0Ixd1] (ID number: [IDENTIFIER: k8Lm2n]) at [EMAIL: bN3dF5h]</code></pre>
+</div>
+
+<p>The SSN label has also been reworded to ID number, which lowers the chance of a refusal. SSNs belong to the US regional types, which are switched on per workspace.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Step</th><th>What NoPII does</th></tr></thead>
+    <tbody>
+      <tr><td>Detect</td><td>Finds eleven entity types by default, with more than twenty-five regional types available as opt-ins</td></tr>
+      <tr><td>Tokenize</td><td>Swaps each value for the same token every time it appears, before any of nine supported model providers sees it</td></tr>
+      <tr><td>Restore</td><td>Puts real values back in the response, including streamed replies</td></tr>
+      <tr><td>Block</td><td>Stops the request if tokenization fails</td></tr>
+      <tr><td>Log</td><td>Records entity type, confidence score, token and masked value, with no plaintext field</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Applications connect through a base URL change, and NoPII is built on Enigma Vault, which is PCI DSS Level 1 and SOC 2 Type II. Detection works on text, so test real records before relying on coverage, especially for names in Chinese, Japanese, Korean or Thai script.</p>
+
+<p>To compare what an application sends with what the provider receives, open the <a class="bl-link" href="/nopii/demo/">NoPII live demo</a>, or <a class="bl-link" href="/pricing/#nopii">start on the NoPII free tier</a> with one million protected tokens a month.</p>

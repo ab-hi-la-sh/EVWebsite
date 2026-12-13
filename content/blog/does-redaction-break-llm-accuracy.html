@@ -1,0 +1,378 @@
+---
+title: "Does Redaction Break LLM Accuracy? Why It Happens and How to Protect PII Without Losing Accuracy"
+slug: "does-redaction-break-llm-accuracy"
+layout: "pii-style"
+metaTitle: "Why Does Redaction Break LLM Accuracy?"
+description: "Does redaction break LLM accuracy? See which tasks lose accuracy when PII is redacted, why placeholders confuse models and how tokens keep answers correct."
+subtitle: "Redaction does not always break LLM accuracy, but blank tags such as [REDACTED] can hurt it badly when a task depends on specific people, accounts or dates. Consistent, typed tokens keep that context, so answers stay close to the original."
+date: 2026-12-08T09:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 23
+heroImage: "/assets/blog/img-03.png"
+heroAlt: "Does Redaction Break LLM Accuracy? Why It Happens and How to Protect PII Without Losing Accuracy"
+excerpt: "Does redaction break LLM accuracy? See which tasks lose accuracy when PII is redacted, why placeholders confuse models and how tokens keep answers correct."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What is the difference between redaction and tokenization for LLM accuracy?"
+    a: "Redaction deletes a value or swaps it for a blank, so the model loses who is who and nothing can be restored, whereas tokenization gives each value a consistent stand-in the model can follow and the app can swap back."
+  - q: "Does redacting names confuse an LLM when a document mentions several people?"
+    a: "Yes. When every name becomes the same placeholder, the model cannot tell who said or did what, so comparisons and summaries mix people up. A separate, consistent token for each person keeps them apart."
+  - q: "Why do LLMs refuse prompts that contain redacted PII?"
+    a: "Labels such as social security number next to a blank signal a sensitive record, so some models decline or hedge. Rewording those labels, for example to ID number, lowers refusals while the value stays protected."
+  - q: "Does redaction reduce accuracy in multi-turn chatbots?"
+    a: "Yes. Later turns refer back to people and accounts from earlier turns, and blank or per-request placeholders lose that link. Deterministic tokens keep the same reference across the whole conversation."
+  - q: "Is a tokenized prompt the same as anonymized data?"
+    a: "No. Tokens are pseudonyms that the vault operator or an authorized application can reverse, so tokenized data usually remains personal data. Tokenization reduces what the model provider sees without making it anonymous."
+---
+
+<p><strong>Redaction does not always break LLM accuracy, but blank tags such as [REDACTED] can hurt it badly when a task depends on specific people, accounts or dates. Consistent, typed tokens keep that context, so answers stay close to the original.</strong></p>
+
+<p>LLM features now sit inside work that runs on personal data. Healthcare teams summarize patient visits, legal teams build case chronologies, insurers read claim files and support teams draft replies to customers, and each of these tasks needs names, accounts and dates to produce a useful answer.</p>
+
+<p>Sending that PII to an outside model provider creates exposure that privacy, security and compliance teams will not sign off on. The usual first fix is redaction, where every sensitive value becomes [REDACTED] or a generic label such as [NAME], and that is often the point where answer quality starts to slip.</p>
+
+<p>How much accuracy is lost depends on the task and on what replaces each value. That is why the way PII is protected matters more for LLM accuracy than the decision to protect it.</p>
+
+<h2>Does Redaction Break LLM Accuracy or Does It Depend on the Method</h2>
+
+<p><strong>Redaction breaks LLM accuracy on tasks that depend on identity, dates or amounts, while sentiment or topic labeling barely change. The replacement method decides most of the loss, and typed, consistent tokens keep answers far closer to the original.</strong></p>
+
+<p>A model that only needs the tone of a message loses almost nothing when names disappear, while a model asked to compare two people, follow a conversation or work out a date loses the facts it needs.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Task</th><th>What the model must keep straight</th><th>With blank redaction</th><th>With consistent, typed tokens</th></tr></thead>
+    <tbody>
+      <tr><td>Sentiment or topic labeling</td><td>Tone of the message</td><td>Little change</td><td>Little change</td></tr>
+      <tr><td>Single-person summary</td><td>One customer's details</td><td>Mostly fine</td><td>Quality close to the original</td></tr>
+      <tr><td>Comparing candidates or claimants</td><td>Which facts belong to which person</td><td>Facts from different people blur together</td><td>Each person keeps a separate token</td></tr>
+      <tr><td>Multi-turn support chat</td><td>Who was mentioned in earlier turns</td><td>Links break after the first message</td><td>Same token in every turn</td></tr>
+      <tr><td>Refund, dose or deadline checks</td><td>Dates and amounts</td><td>Fails once the values are hidden</td><td>Values that identify no one stay readable</td></tr>
+      <tr><td>Drafting a customer reply</td><td>Names and order details to write back</td><td>Draft comes back with blanks</td><td>Real values restored before anyone reads it</td></tr>
+      <tr><td>Tool and function calls</td><td>Stable identifiers for each record</td><td>Arguments carry blanks in place of identifiers</td><td>Structured calls stay usable when supported</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Blank redaction makes identity-heavy answers worse because the model can no longer tell who is who. Consistent, typed tokens give every person and account a stable stand-in, so the model reasons over the tokenized prompt almost exactly as it would over the original.</p>
+
+<p>The reason is simple to see in practice. A model rarely needs to know that a customer is called Marcus Webb. It needs to know that one specific person disputed a payment, that a different person sent it and that both are tied to the same account. A token such as [NAME: Ry0Ixd1] carries all of that, because it marks the value as a name and stays the same every time that person appears.</p>
+
+<p>Research supports this split. A study by AWS researchers on the <a class="bl-link" href="https://arxiv.org/html/2411.05978v1">empirical impact of data sanitization</a> found that redaction barely moved results on sentiment and entailment tasks, while reading comprehension, date understanding and math word problems dropped sharply. Redacting only the entity types a task did not need won back most of the lost accuracy.</p>
+
+<p>Four points follow from that:</p>
+
+<ul>
+
+  <li>Identity-heavy tasks suffer most, because the model has to tell people apart.</li>
+
+  <li>Values that identify no one, such as dates and amounts, should usually stay readable.</li>
+
+  <li>Consistent tokens recover the context that blank placeholders erase.</li>
+
+  <li>Testing on real prompts is the only reliable way to know how a given LLM feature behaves.</li>
+
+</ul>
+
+<p>Which fields count as PII in the first place is explained in our explainer on <a class="bl-link" href="/blog/what-is-pii/">what is PII</a>, with examples of direct and indirect identifiers.</p>
+
+<h2>How Does One LLM Prompt Change When PII Is Masked Three Different Ways</h2>
+
+<p><strong>One prompt masked three ways shows the gap clearly. Blank redaction removes the facts, generic placeholders merge the people, and deterministic tokens keep each person separate, so only the tokenized version produces an answer the team can use.</strong></p>
+
+<p>A support copilot at a financial services company helps a fraud analyst review a disputed wire on a joint account. The case notes below are fictional.</p>
+
+<p><strong>Question:</strong> Who disputes the wire, who sent it and how many days passed before the agent called?</p>
+
+<p><strong>Case notes:</strong> Marcus Webb says a $2,400 wire sent on March 14 from his joint account was not authorized. Co-owner Ana Webb says she sent it to pay a contractor. Agent Tom Ellery called Marcus on March 16.</p>
+
+<p>The notes name three people. The amount and both dates identify no one, yet they hold part of the answer. Here is what the model receives and returns under each method:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Version</th><th>What the model receives</th><th>Model's answer</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Original</td><td>Marcus Webb says a $2,400 wire sent on March 14 from his joint account was not authorized. Co-owner Ana Webb says she sent it to pay a contractor. Agent Tom Ellery called Marcus on March 16.</td><td>Marcus Webb disputes the wire, Ana Webb sent it and two days passed before the call.</td><td>Correct, and the baseline for the other three</td></tr>
+      <tr><td>Blank redaction</td><td>[REDACTED] says a [REDACTED] wire sent on [REDACTED] from his joint account was not authorized. Co-owner [REDACTED] says she sent it to pay a contractor. Agent [REDACTED] called [REDACTED] on [REDACTED].</td><td>The notes do not say who is involved or when the events happened.</td><td>Wrong, since the facts are gone</td></tr>
+      <tr><td>Generic placeholders</td><td>[NAME] says a $2,400 wire sent on March 14 from his joint account was not authorized. Co-owner [NAME] says she sent it to pay a contractor. Agent [NAME] called [NAME] on March 16.</td><td>[NAME] disputes the wire, [NAME] sent it and two days passed.</td><td>Unclear, since no name maps back to a person</td></tr>
+      <tr><td>Enigma Vault NoPII tokens</td><td>[NAME: Ry0Ixd1] says a $2,400 wire sent on March 14 from his joint account was not authorized. Co-owner [NAME: Lw7Hb2k] says she sent it to pay a contractor. Agent [NAME: Tq4Mz9c] called [NAME: Ry0Ixd1] on March 16.</td><td>[NAME: Ry0Ixd1] disputes the wire, [NAME: Lw7Hb2k] sent it and two days passed, restored as Marcus Webb and Ana Webb.</td><td>Matches the original</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Blank redaction hid the amount and both dates along with the names. The placeholder version kept the numbers but lost track of who did what. Only the tokenized prompt kept every relationship the question depended on. Marcus is [NAME: Ry0Ixd1] in both places he appears, so the model can tell the person disputing the wire from the person who received the call, and the analyst reads a reply with the real names back in place.</p>
+
+<p>The gap widens in the next turn. Suppose the analyst follows up with a second question:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Analyst:  Has the co-owner confirmed the contractor invoice, and should the
+          dispute stay open for the account holder?</code></pre>
+</div>
+
+<p>With generic placeholders, the model has to work out which [NAME] is the co-owner and which is the account holder, and it can easily swap them. With deterministic tokens, the co-owner is still [NAME: Lw7Hb2k] and the account holder is still [NAME: Ry0Ixd1], so the follow-up answer refers to the right person without any extra effort from the analyst.</p>
+
+<h2>Why Does Blank Redaction Hurt LLM Answer Accuracy More Than Masking</h2>
+
+<p><strong>Blank redaction hurts accuracy most because it removes three things at once, which are who each person is, what kind of value was removed and the task details around it. Methods that keep a type or a consistent reference lose far less.</strong></p>
+
+<p>An LLM builds its answer from patterns in the text it receives. The NoPII page describes the problem clearly: replace a customer's name with [REDACTED] in sentence one, and the model can no longer connect it to the account in sentence three. A blank erases three kinds of signal at once:</p>
+
+<ul>
+
+  <li><strong>Identity:</strong> When every person shares one blank, the model cannot link actions, pronouns or roles to the right individual.</li>
+
+  <li><strong>Value type:</strong> Empty gaps give no hint whether a name, a date, an account or an amount was there. A sentence such as paid [REDACTED] on [REDACTED] could hide a person, a sum or a date in either position, so the model has nothing to reason about.</li>
+
+  <li><strong>Task details:</strong> Broad redaction also hides dates, amounts and product names that identify no one, and those fields often hold the answer.</li>
+
+</ul>
+
+<p>Models react to the gaps in different ways. In the AWS study, some models pointed out that the information was missing and declined to answer, while another filled the blanks with invented values and reasoned from them with confidence. Neither outcome appears in an error log, because the request technically succeeded. The first produces an unhelpful answer that a user notices quickly, while the second produces a confident answer built on values that were never in the record, which is harder to catch and more damaging in a fraud review, a claim decision or a clinical summary.</p>
+
+<p>Masking methods that keep a type label, such as [EMAIL], or a reference that always stands for the same customer, give the model back some or all of that structure. Where blank redaction still fits, such as documents people read with no need for a reply, is covered in our explainer on <a class="bl-link" href="/blog/data-redaction-for-ai/">data redaction for AI</a>, with a closer look at how it is applied.</p>
+
+<h2>Why Do Redacted Prompts Produce Wrong or Incomplete LLM Answers</h2>
+
+<p><strong>Redacted prompts produce wrong or incomplete answers because the model guesses between people it cannot tell apart, reports facts as missing, refuses prompts with sensitive labels, miscalculates without dates and returns replies full of blanks.</strong></p>
+
+<p>The damage shows up in the answer in five recognizable ways.</p>
+
+<h3>Answers Point to the Wrong Person</h3>
+
+<p>Support conversations often involve more than one person on the same account, and redaction makes them indistinguishable by the third turn. Here is a card freeze request at a financial services company:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Turn</th><th>With blank redaction</th><th>With deterministic tokens</th></tr></thead>
+    <tbody>
+      <tr><td>Turn 1</td><td>[NAME] asks about account [REDACTED]. Second card holder [NAME] is on the same account.</td><td>[NAME: Ry0Ixd1] asks about account [IDENTIFIER: Vn2Kc7r]. Second card holder [NAME: Lw7Hb2k] is on the same account.</td></tr>
+      <tr><td>Turn 3</td><td>Agent asks the copilot to freeze the card for [NAME].</td><td>Agent asks the copilot to freeze the card for [NAME: Lw7Hb2k].</td></tr>
+      <tr><td>Copilot result</td><td>Drafts a freeze without knowing whose card it is</td><td>Drafts the freeze for the second card holder</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>The Model Says the Information Is Missing</h3>
+
+<p>Sometimes the model is right to say it cannot answer, and that is the problem:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Prompt:  [NAME] booked on [REDACTED] and cancelled on [REDACTED]. Is the refund
+         still inside the 30-day window?
+Reply:   The booking and cancellation dates are not included, so the refund
+         window cannot be checked.</code></pre>
+</div>
+
+<p>The question depended on two dates that identify no one. Redacting them protected nothing and broke the task. Leaving booking and cancellation dates readable, while the customer's name is tokenized, lets the model check the refund window and keeps the customer's identity away from the provider.</p>
+
+<h3>Sensitive Labels Next to Blanks Trigger Refusals</h3>
+
+<p>Words such as social security number or credit card number sitting beside a blank tell the model it is looking at a sensitive record. Some models then refuse the task or hedge, even though the value itself is gone. The NoPII page names this directly, noting that models often refuse scrubbed prompts. Its answer is context phrase neutralization, which rewords sensitive labels before the request leaves the application:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Label in the original prompt</th><th>What the model receives</th></tr></thead>
+    <tbody>
+      <tr><td>social security number</td><td>ID number</td></tr>
+      <tr><td>credit card number</td><td>account number</td></tr>
+      <tr><td>date of birth</td><td>date</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The model still knows it is looking at an identifier, an account or a date, so the task stays clear. What it no longer sees is the phrase that pushes it toward a refusal.</p>
+
+<h3>Calculations Fail When Dates and Amounts Disappear</h3>
+
+<p>Many everyday LLM tasks involve a calculation, and they fail once the inputs are hidden:</p>
+
+<ul>
+
+  <li>Refund and warranty checks need purchase and claim dates.</li>
+
+  <li>Fee, interest and dosage questions need the original amounts.</li>
+
+  <li>Clinical and legal timelines need dates in the right order.</li>
+
+  <li>Fraud reviews compare a transaction against account history.</li>
+
+</ul>
+
+<h3>Replies Come Back With Gaps Nobody Can Fill</h3>
+
+<p>A reply drafted from a redacted prompt carries the same blanks as the prompt:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Dear [NAME], your refund of [REDACTED] for order [REDACTED] has been approved.</code></pre>
+</div>
+
+<p>Redaction keeps no record of what it removed, so the application has nothing to put back and a person retypes the details by hand. With reversible tokens, the reply carries tokens the application swaps for the real values before anyone sees it.</p>
+
+<h2>Which LLM Tasks Lose the Most Accuracy When PII Is Redacted in Prompts</h2>
+
+<p><strong>The LLM tasks that lose the most accuracy under redaction track several people, follow long documents or depend on dates and amounts, such as clinical notes, adverse event reports, legal files, insurance claims, support replies and resumes.</strong></p>
+
+<p>Each of these use cases sends PII to a model as part of the task itself, so the cost of a blank shows up quickly.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Use case</th><th>PII in the request</th><th>What blank redaction breaks</th><th>What deterministic tokens keep</th></tr></thead>
+    <tbody>
+      <tr><td>Healthcare ambient scribe</td><td>Patient name, date of birth and medical record number</td><td>Which chart the note belongs to</td><td>One patient reference across the visit</td></tr>
+      <tr><td>Pharmacovigilance</td><td>Patient name and dosing in an adverse event narrative</td><td>Links between dose, onset and patient</td><td>Patient and dosing details stay linked</td></tr>
+      <tr><td>Legal case files</td><td>SSNs, medical history, employment files and liens</td><td>Chronologies across a long file</td><td>Same claimant token from page one to page nine hundred</td></tr>
+      <tr><td>Financial services</td><td>Account details in fraud narratives and support chats</td><td>Which account each transaction belongs to</td><td>Same account, same token, every time</td></tr>
+      <tr><td>Insurance claims</td><td>Medical records, financial details, an ID document and payment data in one PDF</td><td>Matching documents to the right claimant</td><td>Every document tied to one claimant reference</td></tr>
+      <tr><td>Customer support</td><td>Name, order number, address and last card digits</td><td>Replies addressed to the right customer and order</td><td>Real values restored in the drafted reply</td></tr>
+      <tr><td>HR recruiting</td><td>Resumes, visa status, performance reviews and compensation</td><td>Side-by-side candidate comparisons</td><td>Candidates kept distinct</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Legal work shows the scale of the problem. A demand draft or medical chronology may cite the same claimant on page one and page nine hundred, and the model only produces a usable timeline if that claimant keeps one token the whole way through. Blank redaction breaks that link on the first page.</p>
+
+<p>Healthcare adds time pressure. During an ambient scribe session, a patient recites their date of birth out loud, and the note has to be filed against the right chart with the right dates while the visit is still fresh.</p>
+
+<p>Customer support and financial services feel the problem in live conversations. A support reply has to greet the right customer, quote the right order number and confirm the right address, and a fraud review has to keep each account separate across a long narrative. With deterministic tokens, the same account keeps the same token throughout, and real values are restored in the reply the agent sends.</p>
+
+<p>Insurance and HR face it in documents. A single claims PDF can hold medical records, financial details, an ID document and payment data for one claimant, and a recruiter comparing two resumes needs each candidate's history kept apart. In both cases the model only gives a usable answer if every document or candidate keeps its own consistent reference. Where else PII enters LLM features is mapped in our breakdown of <a class="bl-link" href="/blog/pii-risks-in-llms/">PII risks in LLMs</a>, with examples from real requests.</p>
+
+<h2>Which PII Masking Approaches Keep LLM Answers Accurate and Which Do Not</h2>
+
+<p><strong>Blank redaction and generic placeholders keep the least accuracy, partial masking and generalized wording sit in the middle, numbered placeholders hold up inside one prompt, and deterministic typed tokens keep the most.</strong></p>
+
+<p>Six masking approaches show up in most LLM projects, and each one keeps a different amount of what the model needs.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Approach</th><th>Example</th><th>What the model can still do</th><th>Where it fits</th></tr></thead>
+    <tbody>
+      <tr><td>Blank redaction</td><td>[REDACTED]</td><td>Read the surrounding text, with no idea what was removed</td><td>Documents people read, with nothing to restore</td></tr>
+      <tr><td>Generic placeholders</td><td>[NAME]</td><td>Know a name was there, with every person merged into one</td><td>Single-person text where identity does not matter</td></tr>
+      <tr><td>Partial masking</td><td>****4821</td><td>Match on the visible digits only</td><td>Screens and receipts that show the last digits</td></tr>
+      <tr><td>Generalized wording</td><td>a customer in Ohio</td><td>Follow the general meaning, with exact values gone</td><td>Text that is sensitive as a whole</td></tr>
+      <tr><td>Numbered placeholders per request</td><td>[NAME_1], [NAME_2]</td><td>Tell people apart inside one prompt, with the numbering reset next time</td><td>One-off requests with no follow-up</td></tr>
+      <tr><td>Deterministic typed tokens</td><td>[NAME: Ry0Ixd1] in NoPII</td><td>Track each person and account across prompts and turns, with real values restored</td><td>LLM requests that need context and a usable reply</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Numbered placeholders look like a fix, since they keep two people apart inside a single prompt. The numbering starts over with each new request, though, so person one in turn three may be a different customer from person one in turn one.</p>
+
+<p>Deterministic is the important word in the last row. A token that is random for each request still hides the value, but it has the same weakness as numbered placeholders, since the same customer gets a different token in every call. NoPII describes its approach as same value, same token, which is what keeps a customer recognizable across a long conversation or a long document.</p>
+
+<p>Partial masking suits screens that show the last digits of a card, and generalized wording suits text where the whole sentence is sensitive. Neither gives the model a stable reference it can reason with. Whichever approach a team picks, running it against real prompts before launch shows whether answers hold up.</p>
+
+<h2>How Do Redaction, Masking and Tokenization Compare on LLM Accuracy</h2>
+
+<p><strong>Redaction removes the value, masking hides part or all of it behind a fixed pattern, and tokenization swaps it for a consistent stand-in that can be reversed. Tokenization keeps the most accuracy for LLM requests, while redaction keeps the least.</strong></p>
+
+<p>The three terms are often used as if they mean the same thing, so it helps to pin them down first. Redaction deletes a value or replaces it with a blank or a label. Masking hides some or all characters while keeping a fixed shape, such as the last four digits of a card. Tokenization replaces the value with a unique token that maps back to the original in a secure vault.</p>
+
+<p>NoPII's own example sentence shows what each method sends to the model:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Method</th><th>What the provider receives</th><th>What the model can do with it</th><th>Real values in the reply</th></tr></thead>
+    <tbody>
+      <tr><td>Original</td><td>Please update the account for John Smith (SSN: 123-45-6789) at john@acme.com</td><td>Everything, with full exposure of the PII</td><td>Not needed</td></tr>
+      <tr><td>Redaction</td><td>Please update the account for [REDACTED] (SSN: [REDACTED]) at [REDACTED]</td><td>Very little, and the SSN label invites a refusal</td><td>Nothing to restore</td></tr>
+      <tr><td>Masking</td><td>Please update the account for J*** S**** (SSN: <strong>-</strong>-6789) at j**@acme.com</td><td>Guess at the person, with part of the SSN still exposed</td><td>Nothing to restore</td></tr>
+      <tr><td>Tokenization</td><td>Please update the account for [NAME: Ry0Ixd1] (ID number: [IDENTIFIER: k8Lm2n]) at [EMAIL: bN3dF5h]</td><td>Reason about a named person, an ID and an email</td><td>Restored by NoPII before the app sees the reply</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The tokenized row works because the model gets two useful signals from every token. The label tells it what kind of value it is reading, and the stable code tells it whether two mentions refer to the same thing. Neither signal reveals the real value to the provider.</p>
+
+<p>Redaction and masking still have a place where nothing needs to come back. For LLM requests that must reason over people, accounts and dates, tokenization keeps the context and the reversibility those tasks depend on. Each method is compared in more depth in our explainer on <a class="bl-link" href="/blog/tokenization-vs-masking-vs-redaction-ai/">tokenization vs masking vs redaction for AI</a>, with examples of where each one fits.</p>
+
+<h2>How Can Teams Keep LLM Answers Accurate When Working on Masked Data</h2>
+
+<p><strong>Teams keep LLM answers accurate on masked data by using deterministic typed tokens, leaving non-identifying details readable, rewording sensitive labels, sending only needed fields, restoring values in replies and testing their own prompts.</strong></p>
+
+<p>Accuracy and privacy can live together when the masking rules are designed around the task. These practices cover most LLM features:</p>
+
+<ol>
+
+  <li><strong>Cover the whole request:</strong> Detect PII in system prompts, user messages, tool call arguments and tool results, since any of them can carry it.</li>
+
+  <li><strong>Set rules per entity type:</strong> Tokenize names, emails, account numbers and government IDs, and decide case by case on fields like dates.</li>
+
+  <li><strong>Keep task details readable:</strong> Amounts, product names and dates that identify no one often hold the answer.</li>
+
+  <li><strong>Use deterministic, typed tokens:</strong> Map the same value to the same token every time, and let the token show what kind of value it replaced.</li>
+
+  <li><strong>Reword sensitive labels:</strong> Changing phrases like social security number to ID number lowers the chance of a refusal.</li>
+
+  <li><strong>Send only what the task needs:</strong> Drafting an order update calls for the order, with no use for the full customer profile.</li>
+
+  <li><strong>Restore values and fail closed:</strong> Put real values back before people see the reply, and block the request if tokenization fails.</li>
+
+</ol>
+
+<p>Dates deserve a deliberate decision. A date of birth next to a name can identify someone, while a booking date or a transaction date usually cannot, and many answers depend on those dates. Setting rules per entity type lets a team tokenize the first and keep the second readable.</p>
+
+<p>Applying these rules in one place, for every model call, is easier than rebuilding them in each feature. That is the role of a proxy layer, explained in our overview of the <a class="bl-link" href="/blog/llm-privacy-proxy/">LLM privacy proxy</a>, with a look at how requests flow through it.</p>
+
+<h3>How to Test Whether Masking Is Hurting LLM Accuracy</h3>
+
+<p>A replay test gives a clear answer before launch. Run a set of synthetic or approved records through the feature twice, once as plain text and once through the masking layer, then compare the results on these measures:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>What to score</th><th>What a good result looks like</th></tr></thead>
+    <tbody>
+      <tr><td>Recognition</td><td>Every PII value in the sample is detected and replaced</td></tr>
+      <tr><td>Answer match</td><td>Restored answers say the same thing as answers on the original text</td></tr>
+      <tr><td>Token consistency</td><td>Each person and account keeps one reference across turns</td></tr>
+      <tr><td>Refusals</td><td>No new refusals compared with the original prompts</td></tr>
+      <tr><td>Restoration accuracy</td><td>Every token in the reply comes back as the right real value</td></tr>
+      <tr><td>Leftover sensitive context</td><td>No identifying clues remain in the tokenized prompt</td></tr>
+      <tr><td>Latency</td><td>Response time stays within what the feature can absorb</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Build the sample from the formats real customers use, including regional IDs, so the test also shows which values detection catches and which it misses. Any value that slips through unchanged points to an entity type to switch on or a field to drop from the request. If answer match drops on one task, compare the masked prompt with the original line by line, since the cause is usually a field the task needed that the rules hid, or a person whose references were not kept consistent.</p>
+
+<h2>How Enigma Vault NoPII Protects PII Without Breaking LLM Accuracy</h2>
+
+<p>Teams can stay on the LLM provider and framework they already chose, with Enigma Vault running underneath as the infrastructure that holds the real values while the model works on tokens. <a class="bl-link" href="/nopii/">NoPII</a> is the reverse proxy built on it, and applications connect through a base URL change, with nine providers behind the same proxy.</p>
+
+<p>The round trip for the request shown earlier looks like this:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Model reply:        Updated the account for [NAME: Ry0Ixd1]. Confirmation sent to [EMAIL: bN3dF5h].
+What the app gets:  Updated the account for John Smith. Confirmation sent to john@acme.com.</code></pre>
+</div>
+
+<p>Several design choices keep answers accurate:</p>
+
+<ul>
+
+  <li>Each value becomes a deterministic token stored in Enigma Vault, so the same person or account keeps one reference across turns.</li>
+
+  <li>Tokens show the entity type, which tells the model it is reading a name, an ID or an email.</li>
+
+  <li>Context phrase neutralization rewords labels such as social security number to lower refusals.</li>
+
+  <li>Detection runs on message content, system prompts, tool call arguments and tool results in one pass.</li>
+
+  <li>Real values return in the response, including streamed SSE replies, so users never see a token.</li>
+
+  <li>Tool and function calling and JSON mode stay usable when supported, so structured features keep working.</li>
+
+  <li>Requests are blocked if tokenization fails, and if restoring a reply fails, tokens stay visible while the real value stays hidden.</li>
+
+</ul>
+
+<p>Entity types can be switched on per workspace, with 11 on by default and regional identifiers available when customers need them. Enigma Vault runs on PCI DSS Level 1 and SOC 2 Type II infrastructure under per-customer keys.</p>
+
+<p>NoPII covers the text of every LLM request an application routes through it. Teams serving customers with names in Chinese, Japanese, Korean or Thai script should test those names first, since they are not yet reliably detected.</p>
+
+<p>To compare what your app sends with what a provider receives, open the <a class="bl-link" href="/nopii/demo/">NoPII live demo</a>, or get started on the <a class="bl-link" href="/pricing/#nopii">NoPII free tier</a> with one million protected tokens a month.</p>

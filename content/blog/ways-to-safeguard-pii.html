@@ -1,0 +1,441 @@
+---
+title: "What Are the Main Ways to Safeguard PII: Methods Every Business Should Know"
+slug: "ways-to-safeguard-pii"
+layout: "pii-style"
+metaTitle: "What Are the Main Ways to Safeguard PII? Methods for Businesses"
+description: "What are the main ways to safeguard PII? Learn how to find, minimize, encrypt, tokenize, restrict, share and delete personal data, with examples for each method."
+subtitle: "The main ways to safeguard PII combine data minimization, encryption, tokenization and strict access controls. Businesses add audit logs, safe sharing and retention schedules, while individuals rely on strong passwords, MFA and credit freezes."
+date: 2026-12-09T09:00:00
+category: "PII"
+author: "abhilash-kumar"
+readTime: 23
+heroImage: "/assets/blog/img-05.png"
+heroAlt: "What Are the Main Ways to Safeguard PII: Methods Every Business Should Know"
+excerpt: "What are the main ways to safeguard PII? Learn how to find, minimize, encrypt, tokenize, restrict, share and delete personal data, with examples for each method."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What are the main ways to safeguard PII?"
+    a: "Main ways to safeguard PII include data discovery, data minimization, encryption, tokenization, role-based access control, audit logging, keeping PII out of logs and LLM prompts, controlled sharing and deleting data on schedule."
+  - q: "What is the most effective way to protect PII?"
+    a: "Combining data minimization with tokenization works best for most businesses. Collecting less shrinks the data set, and tokenizing what remains keeps real values in a vault so ordinary systems, logs and backups hold nothing useful."
+  - q: "Is encryption enough to safeguard PII?"
+    a: "Encryption is necessary but rarely enough. Applications holding the key can still read the data, so businesses also need tokenization, least privilege access, audit logging and retention schedules to cover the gaps encryption leaves."
+  - q: "How long should a business keep PII?"
+    a: "A business should keep PII only as long as a legal, contract or business purpose requires. Each data type needs a set retention period, with deletion from live systems, backups and vendor copies once that period ends."
+  - q: "Who is responsible for safeguarding PII in a business?"
+    a: "Responsibility sits with the organization that collects the data, even when vendors process it. Executives fund the program, IT and security build controls, privacy teams set policy and every employee follows approved handling rules."
+---
+
+<p><strong>The main ways to safeguard PII combine data minimization, encryption, tokenization and strict access controls. Businesses add audit logs, safe sharing and retention schedules, while individuals rely on strong passwords, MFA and credit freezes.</strong></p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Way to safeguard PII</th><th>What it protects against</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>PII discovery and classification</td><td>PII sitting in systems nobody tracks</td><td>Finding SSNs in old support tickets and spreadsheets</td></tr>
+      <tr><td>Data minimization</td><td>Exposure of data the business never needed</td><td>Dropping date of birth from a newsletter signup</td></tr>
+      <tr><td>Encryption and tokenization</td><td>Readable PII in databases, backups and apps</td><td>Storing a token in the CRM while a vault holds the SSN</td></tr>
+      <tr><td>Role-based access control and audit logs</td><td>Insiders and stolen accounts reaching full records</td><td>Agents see the last four digits, and every full reveal is logged</td></tr>
+      <tr><td>PII protection for logs and LLM prompts</td><td>Copies spreading into observability tools and model providers</td><td>Tokenizing names before a support copilot calls an LLM</td></tr>
+      <tr><td>Controlled sharing</td><td>Attachments and links that never expire</td><td>Expiring, password-protected links in place of email attachments</td></tr>
+      <tr><td>Retention schedules and deletion</td><td>Old records that carry risk with no benefit</td><td>Removing closed accounts from live systems and backups</td></tr>
+      <tr><td>Staff training and vendor review</td><td>Human mistakes and weak third parties</td><td>Clear rules on where customer data may be pasted</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Personal data rarely stays where you collected it. A passport scan arrives by email, gets saved to a shared drive, lands in a CRM note and ends up in a ticket a dozen people can open. Every copy is one more place that data can leak.</p>
+
+<p>Safeguarding PII comes down to two jobs: reducing the number of copies and controlling the ones you keep. No single control does both. At Enigma Vault, we work from one principle that shapes every method below: your everyday systems should hold references, and the real values should live somewhere built to protect them.</p>
+
+<h2>What Does Safeguarding PII Mean and Why Does It Matter for Businesses</h2>
+
+<p><strong>Safeguarding PII means protecting information that identifies a person from unauthorized access, use and disclosure across its life. It matters because exposed PII leads to fraud for customers and legal, financial and trust costs for businesses.</strong></p>
+
+<p>NIST describes personally identifiable information as data that can distinguish or trace a person's identity, along with data linked or linkable to that person. A Social Security number or passport number identifies someone on its own. A ZIP code, birth date and job title can do the same once they are combined.</p>
+
+<p>Your safeguards depend on which kind of sensitive data you hold, because each category carries its own rules:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Category</th><th>Examples</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>Cardholder data</td><td>Card number, cardholder name, expiration date</td><td>PCI DSS applies wherever card data is stored, processed or transmitted</td></tr>
+      <tr><td>PII</td><td>Name, email, phone, government ID, financial account data</td><td>Privacy and breach rules vary by state, country and context</td></tr>
+      <tr><td>PHI</td><td>Health information held by a covered entity or business associate</td><td>HIPAA sets specific duties for how it is used and protected</td></tr>
+      <tr><td>Credentials and secrets</td><td>Passwords, API keys, recovery codes</td><td>One leaked key can open a direct path into your systems</td></tr>
+      <tr><td>Sensitive files</td><td>Passports, tax returns, medical records, contracts</td><td>A single file often holds several data types at once</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>For customers, leaked PII means identity theft, account takeover or targeted phishing that takes months to undo. For your business, it means breach notices, regulatory investigations, contract disputes and customers who stop trusting you with their data. Our explainer on <a class="bl-link" href="/blog/what-is-pii/">what is PII</a> covers each identifier type with examples.</p>
+
+<h2>What Are the Main Ways Businesses Can Safeguard Personally Identifiable Information</h2>
+
+<p><strong>Businesses safeguard personally identifiable information by mapping it, minimizing it, encrypting and tokenizing it, restricting and logging access, keeping it out of logs and LLM prompts, sharing it safely, deleting it on time and training staff.</strong></p>
+
+<p>These thirteen methods follow the order most teams put them in place, starting with knowing what you have.</p>
+
+<h3>1. Find and Map Every System That Stores or Receives PII</h3>
+
+<p>Data discovery comes first, because you cannot protect a system you do not know about. Your main database is the obvious place to start. Personal data also spreads into places nobody planned for:</p>
+
+<ul>
+
+  <li>Email inboxes and forwarded attachments</li>
+
+  <li>CRM notes and ticketing systems</li>
+
+  <li>Spreadsheets, shared drives and personal devices</li>
+
+  <li>Webhook payloads, notification emails and analytics events</li>
+
+  <li>Call recordings, backups and exports</li>
+
+  <li>Model providers and tracing platforms behind AI features</li>
+
+</ul>
+
+<p>Trace each system from the point data enters to the point it leaves or gets deleted. Side paths matter as much as the main route, including fallback systems used during outages and exports pulled for month-end reports. A system missing from your map is a system with no safeguards.</p>
+
+<h3>2. Classify PII by Sensitivity and Regulation</h3>
+
+<p>Data classification decides how much protection each field needs. A customer's first name and their bank account number should never sit under the same rules.</p>
+
+<p>Start by identifying the regulation behind each data type. Card numbers bring PCI DSS into scope. Health details held by a clinic fall under HIPAA, and customer financial data at a lender falls under GLBA. Once you know the rule, a simple label such as restricted, confidential or internal tells every team how to treat that field without checking the law each time.</p>
+
+<h3>3. Collect Only the PII a Task Requires</h3>
+
+<p>Data that was never collected cannot leak. Data minimization is the cheapest safeguard on this list, and it makes every other control easier to run.</p>
+
+<p>Begin with your forms. A newsletter signup works with an email address, and a quote request rarely needs a date of birth. Then apply the same test inside your systems. A support agent checking an order status does not need the full customer profile on screen, and an AI feature summarizing a ticket does not need the customer's SSN in the prompt. Healthcare teams call this the minimum necessary standard, and the idea fits every industry.</p>
+
+<h3>4. Encrypt PII in Transit and at Rest</h3>
+
+<p>Encryption turns readable data into ciphertext that is useless without the key. You need it in two places:</p>
+
+<ol>
+
+  <li><strong>In transit:</strong> TLS protects data moving between browsers, apps, APIs and services.</li>
+
+  <li><strong>At rest:</strong> Strong encryption such as AES-256 protects databases, file stores and backups, with keys held in a separate key management system and rotated on schedule.</li>
+
+</ol>
+
+<p>Encryption has one limit teams often miss. Any application holding the key can still decrypt and display the data, so an attacker who compromises that application can read it too. Encrypted PII also stays inside your own systems, which is why encryption works best paired with tokenization.</p>
+
+<h3>5. Tokenize Sensitive Fields and Store Original Values in a Vault</h3>
+
+<p>Tokenization replaces a sensitive value with a reference that means nothing outside an authorized vault. The vault encrypts and stores the real value, and your ordinary systems keep only the token:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Customer record in the CRM before:  Maria Lopez, SSN 512-44-0193
+Customer record in the CRM after:   Maria Lopez, SSN tok_8fK2mQ91xR</code></pre>
+</div>
+
+<p>Once the SSN leaves the CRM, your exports, backups, analytics and support screens hold nothing an attacker can use. When an approved action needs the real value, the vault releases it under policy. For payments, a proxy can inject the card number straight into an approved gateway request, so your application never touches it.</p>
+
+<p>Tokenization does not remove every compliance duty, and the detokenization path still needs review. What it does is shrink the number of systems that ever hold plaintext. Our explainer on <a class="bl-link" href="/blog/pii-tokenization-for-ai/">PII tokenization for AI</a> shows the same approach applied to LLM requests.</p>
+
+<h3>6. Restrict Access With Least Privilege and Multi-Factor Authentication</h3>
+
+<p>Role-based access control limits each person and service to the data its job needs. In practice, that means:</p>
+
+<ul>
+
+  <li><strong>Role-based views:</strong> Support staff see a card's last four digits, while billing staff can process payments.</li>
+
+  <li><strong>Scoped credentials:</strong> Each application key covers only the vault and actions that application uses.</li>
+
+  <li><strong>Strong sign-in:</strong> Single sign-on with enforced MFA or passkeys, so a stolen password alone opens nothing.</li>
+
+  <li><strong>Regular reviews:</strong> Access gets checked after role changes, mergers and departures, then removed when no longer needed.</li>
+
+</ul>
+
+<p>Least privilege limits the damage from a compromised account or a careless insider. It does not replace secure storage, so it belongs alongside encryption and tokenization.</p>
+
+<h3>7. Log Every Access and Reveal of Sensitive Data</h3>
+
+<p>Audit logs are your evidence when something goes wrong. Without them, you cannot tell a regulator or a customer which records were opened or by whom.</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">An audit entry should identify the user or service, the record involved and whether the request succeeded, along with a timestamp. It should never store the sensitive value itself. Tokens and masked forms such as ***-**-0193 give reviewers enough context without creating another copy to protect.</code></pre>
+</div>
+
+<p>Full reveals of a protected value deserve closer tracking. Logging each reveal attempt, including refused ones, shows exactly when plaintext left the vault and who asked for it.</p>
+
+<h3>8. Keep PII Out of Logs, Analytics and Support Tools</h3>
+
+<p>Observability and support systems collect data by design, and more people can usually open them than your production database. Left alone, they quietly become a second copy of your customer records.</p>
+
+<p>Debug logs often capture full request bodies. Analytics events pick up email addresses, error trackers store form inputs and customers type card numbers into support tickets. Each of these systems should hold tokens, request IDs and outcomes in place of real values. Card numbers and security codes should never appear in logs, screenshots, chat or CRM notes, and support teams need a secure way to collect sensitive details that keeps them out of tickets.</p>
+
+<h3>9. Tokenize PII Before It Reaches LLMs and AI Applications</h3>
+
+<p>AI features send text to outside model providers, and that text often carries names, emails, account numbers and IDs pulled from your systems. PII protection for LLMs works by tokenizing those values before the request leaves:</p>
+
+<div class="bl-code bl-code--light">
+  <pre style="white-space:pre;overflow-x:auto"><code style="white-space:pre;">Sent by the application:
+Refund the order for John Smith (SSN: 123-45-6789), email john@acme.com
+
+Received by the model provider:
+Refund the order for [NAME: Ry0Ixd1] (ID number: [IDENTIFIER: k8Lm2n]), email [EMAIL: bN3dF5h]</code></pre>
+</div>
+
+<p>The same value always gets the same token, so the model can follow one customer across a whole conversation. Each token carries a type label, so the model knows it is reading a name or an ID and keeps its reasoning intact. Real values return in the response before anyone reads it, and requests are blocked if tokenization fails.</p>
+
+<p>Coverage decides how well this works. Tokenization should run on user messages, system prompts, tool call arguments and tool results. A protection layer covers only the routes connected to it, so every model provider your application calls needs to pass through it. Employees pasting data into consumer chatbots fall outside that route and need endpoint controls and clear policy.</p>
+
+<h3>10. Share PII Through Controlled Channels</h3>
+
+<p>Many leaks start with a shortcut that felt harmless at the time:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Common shortcut</th><th>Hidden exposure</th></tr></thead>
+    <tbody>
+      <tr><td>Email us your passport</td><td>Mailboxes, forwarding, mobile devices, archives and accidental recipients</td></tr>
+      <tr><td>Upload it to a generic form</td><td>Form vendor storage, notification emails, integrations and webhook payloads</td></tr>
+      <tr><td>Send it on WhatsApp</td><td>Personal devices, cloud backups and screenshots</td></tr>
+      <tr><td>Put it in the CRM</td><td>Broad staff access, exports, plugins and backups</td></tr>
+      <tr><td>Drop it in a shared drive</td><td>Link sprawl, inherited permissions and downloads with no expiry</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Controlled sharing replaces each shortcut with a safer path. Secure intake links send data straight to protected storage, files move through encrypted direct uploads, and outside parties receive expiring, password-protected links with every download tracked. <a class="bl-link" href="/vault/customer-vault/">Enigma Customer Vault</a> gives operations teams this setup through branded intake links in place of email attachments and shared drives.</p>
+
+<h3>11. Delete PII on a Set Retention Schedule</h3>
+
+<p>Every record kept past its purpose adds risk and returns nothing. Give each data type a retention period tied to legal, contract and business needs, then delete it when that period ends.</p>
+
+<p>Common triggers for deletion include:</p>
+
+<ol>
+
+  <li>Card expiry or account closure</li>
+
+  <li>Deletion requests under a privacy law</li>
+
+  <li>Inactivity past the retention period</li>
+
+  <li>Projects or contracts reaching their end date</li>
+
+</ol>
+
+<p>Legal holds pause deletion when litigation requires it. Backups, exports and vendor copies need the same schedule, because a record that survives in last year's backup has not been deleted. Tokenization makes this simpler: once the value leaves the vault, every downstream token points to nothing.</p>
+
+<h3>12. Train Employees on Approved Channels for Handling PII</h3>
+
+<p>Controls fail quietly when people work around them. Your staff need to know which channels are approved for customer data and which are off limits.</p>
+
+<p>Short, specific rules work better than long policies. Employees should never copy card numbers, SSNs or ID scans into email, chat, CRM notes, spreadsheets or screenshots. They should also know the approved tool for each task, including which AI apps may receive customer data. Brief refreshers built around real incidents, plus an easy way to report mistakes, keep those rules part of daily work.</p>
+
+<h3>13. Review Vendors and Prepare an Incident Response Plan</h3>
+
+<p>Every vendor that stores or processes your PII extends your risk into its systems. Before sharing data, check each one for:</p>
+
+<ul>
+
+  <li>Security certifications and audit reports</li>
+
+  <li>Subprocessors that can see the data</li>
+
+  <li>Data location, backups and export behavior</li>
+
+  <li>Breach notification terms and timelines</li>
+
+  <li>BAA or DPA coverage where health or personal data requires one</li>
+
+</ul>
+
+<p>Incidents will still happen, so write your response plan before one does. Name an owner, agree on containment steps and decide in advance who judges whether customers and regulators need notice. A tested plan turns a stressful week into a set of known steps.</p>
+
+<h2>How Can Individuals Safeguard Their Own Personal Information Online</h2>
+
+<p><strong>Individuals safeguard their own PII by using unique passwords, turning on multi-factor authentication, freezing their credit, sharing less online, protecting home and public networks and shredding paper records before throwing them away.</strong></p>
+
+<p>Businesses hold most personal data, but people still control how much of their own information is easy to steal. These habits close the most common gaps:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Step</th><th>How it helps</th></tr></thead>
+    <tbody>
+      <tr><td>Use a password manager with a unique password per account</td><td>One breached site cannot unlock your other accounts</td></tr>
+      <tr><td>Turn on MFA, preferably through an authenticator app or security key</td><td>A stolen password alone no longer gets someone in</td></tr>
+      <tr><td>Freeze your credit with Equifax, Experian and TransUnion</td><td>New accounts cannot be opened in your name without your approval</td></tr>
+      <tr><td>Share less on social media and in online forms</td><td>Birth dates, addresses and travel plans stay out of attackers' hands</td></tr>
+      <tr><td>Ask why a company needs your SSN before giving it</td><td>Fewer businesses hold your most sensitive identifier</td></tr>
+      <tr><td>Avoid sensitive logins on public Wi-Fi or use a trusted VPN</td><td>Data in transit is harder to intercept</td></tr>
+      <tr><td>Shred bank statements, medical bills and credit offers</td><td>Paper records cannot be pulled from the trash and reused</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Personal habits only go so far. Once you hand your data to a bank, clinic or retailer, its safety depends on how well that business applies the methods above.</p>
+
+<h2>What Are the Risks of Exposing PII in LLMs and AI Applications</h2>
+
+<p><strong>Risks of exposing PII in LLMs include customer data reaching model providers, plaintext copies in logs and traces, retrieval that pulls whole records, tool calls passing data onward, outputs repeating PII and staff using unapproved AI chatbots.</strong></p>
+
+<p>Generative AI is a chain of components. One request can pass through the user interface, the application server, a prompt builder, a retrieval system, a vector database, the model API, provider logs, a tracing platform, connected tools and an output store. PII can enter at any of those steps and be copied into several others.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Risk</th><th>How it happens</th></tr></thead>
+    <tbody>
+      <tr><td>Unnecessary disclosure</td><td>Someone pastes a full customer record when the task only needed an order status</td></tr>
+      <tr><td>Provider exposure</td><td>Names, SSNs, emails or account numbers reach the model API</td></tr>
+      <tr><td>Logging and observability</td><td>Prompt and response bodies are saved in traces or error logs</td></tr>
+      <tr><td>Retrieval overreach</td><td>Applications fetch an entire profile for a question about one field</td></tr>
+      <tr><td>Tool call leakage</td><td>Models pass sensitive arguments to a third-party tool or connector</td></tr>
+      <tr><td>Output reproduction</td><td>PII is repeated in summaries, tickets, emails or downstream databases</td></tr>
+      <tr><td>Model inference</td><td>Details from several sources combine into something more sensitive</td></tr>
+      <tr><td>Human behavior</td><td>Employees use consumer AI chatbots outside the protected application path</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Detection has limits as well. Any layer that recognizes PII can miss an unusual format, such as a regional ID or an internal account number. Test with your real data formats before launch, and keep minimizing data before it reaches any protection layer.</p>
+
+<p>These risks explain why method 9 treats AI requests as a route of their own. Our breakdown of <a class="bl-link" href="/blog/pii-risks-in-llms/">PII risks in LLMs</a> maps where personal data enters model calls in real LLM features.</p>
+
+<h2>Which US Laws and Frameworks Shape How Businesses Safeguard PII</h2>
+
+<p><strong>US businesses follow FTC principles on protecting personal information alongside sector laws such as HIPAA and GLBA, state privacy and breach laws and the PCI DSS standard for card data, which together define what safeguarding looks like.</strong></p>
+
+<h3>What the FTC's Five Principles Ask Businesses to Do</h3>
+
+<p>The Federal Trade Commission's business publication on <a class="bl-link" href="https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business">protecting personal information</a> sets out five principles. Each one lines up with the methods above:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>FTC principle</th><th>What it asks</th><th>Methods that cover it</th></tr></thead>
+    <tbody>
+      <tr><td>Take stock</td><td>Know what personal information is in your files and on your computers</td><td>Data discovery and classification</td></tr>
+      <tr><td>Scale down</td><td>Keep only what you need for your business</td><td>Data minimization and retention schedules</td></tr>
+      <tr><td>Lock it</td><td>Protect the information you keep</td><td>Encryption, tokenization, access control, audit logs and safe sharing</td></tr>
+      <tr><td>Pitch it</td><td>Properly dispose of what you no longer need</td><td>Deletion across live systems, backups and vendor copies</td></tr>
+      <tr><td>Plan ahead</td><td>Create a plan to respond to security incidents</td><td>Vendor review and incident response</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Which Laws and Standards Set Safeguarding Duties</h3>
+
+<p>Several rules turn those principles into obligations, depending on your industry and the data you hold:</p>
+
+<ul>
+
+  <li><strong>HIPAA Security Rule:</strong> Covered entities and business associates must apply administrative, physical and technical safeguards to electronic health information, as the <a class="bl-link" href="https://www.hhs.gov/hipaa/for-professionals/security/index.html">HHS Security Rule page</a> explains.</li>
+
+  <li><strong>GLBA Safeguards Rule:</strong> Financial institutions under FTC jurisdiction must keep customer information secure and make sure their service providers do the same, under the <a class="bl-link" href="https://www.ftc.gov/legal-library/browse/rules/safeguards-rule">FTC Safeguards Rule</a>.</li>
+
+  <li><strong>FTC Act:</strong> Companies outside those sectors can still face FTC action when their data security practices mislead or harm consumers.</li>
+
+  <li><strong>State laws:</strong> Privacy laws such as the CCPA add security and consumer rights duties, and every state has a breach notification law.</li>
+
+  <li><strong>PCI DSS:</strong> Merchants and service providers that handle card data follow this industry standard, maintained by the <a class="bl-link" href="https://www.pcisecuritystandards.org/">PCI Security Standards Council</a> and enforced through payment relationships.</li>
+
+</ul>
+
+<p>Working with certified vendors helps, but it does not make your business compliant on its own. You stay responsible for your own environment, integrations, access, policies and staff behavior.</p>
+
+<h2>How Do Encryption and Tokenization Compare With Masking for Protecting PII</h2>
+
+<p><strong>Encryption scrambles data so only key holders can read it, tokenization moves the real value into a vault and leaves a reference behind, and data masking hides part of a value on screen. Each closes a different gap, so strong programs combine them.</strong></p>
+
+<p>No single control covers everything. Knowing what each one leaves open helps you choose the right combination:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Method</th><th>What it achieves</th><th>What it leaves open</th></tr></thead>
+    <tbody>
+      <tr><td>Encryption at rest</td><td>Makes stored bytes unreadable without keys</td><td>An authorized application can still retrieve plaintext</td></tr>
+      <tr><td>TLS in transit</td><td>Protects data crossing a network</td><td>Every system that receives the data still holds plaintext</td></tr>
+      <tr><td>Tokenization</td><td>Removes the real value from ordinary business systems</td><td>Detokenization paths and authorized access still need control</td></tr>
+      <tr><td>Data masking</td><td>Shows partial values, such as the last four digits, on screens and reports</td><td>Full values remain stored behind the display</td></tr>
+      <tr><td>De-identification</td><td>Supports analytics when done to a formal standard</td><td>Tokenized or masked data can stay re-identifiable to the vault operator</td></tr>
+      <tr><td>Least privilege</td><td>Limits which identities can perform which actions</td><td>Storage and monitoring still need their own controls</td></tr>
+      <tr><td>Audit logging</td><td>Creates evidence of requests, identities and outcomes</td><td>Logging records an event without preventing it</td></tr>
+      <tr><td>Retention and deletion</td><td>Reduces how much data exists and for how long</td><td>Schedules must match legal and contract requirements</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Most mature setups use several at once. Tokenization keeps SSNs and card numbers out of the CRM, the vault encrypts the real values, masking gives agents the last four digits they need and audit logs record every full reveal. Our comparison of <a class="bl-link" href="/blog/tokenization-vs-masking-vs-redaction-ai/">tokenization vs masking vs redaction for AI</a> goes deeper on how each method behaves in LLM requests.</p>
+
+<h2>Which PII Safeguards Fit Each Type of Sensitive Data a Business Holds</h2>
+
+<p><strong>Card numbers fit hosted capture and tokenization, IDs fit field-level vaulting, documents fit encrypted file storage with expiring links, intake fits secure forms and LLM prompts fit tokenization at the model boundary.</strong></p>
+
+<p>Each type of data tends to leak through its own shortcut, so match the safeguard to the data:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Data type</th><th>Risky shortcut</th><th>Safeguard that fits</th></tr></thead>
+    <tbody>
+      <tr><td>Card numbers</td><td>Typing them into a CRM note or asking for a card photo by email</td><td>Hosted capture that tokenizes the card, with staff seeing only the last four digits</td></tr>
+      <tr><td>SSNs, IDs and account numbers</td><td>Storing them as plain fields in the main database</td><td>Field-level tokenization in a data vault with exact-match lookups</td></tr>
+      <tr><td>Passports, tax returns and medical records</td><td>Email attachments and shared drives</td><td>Encrypted file storage with direct upload and expiring, controlled sharing</td></tr>
+      <tr><td>Intake submissions</td><td>Generic forms that copy data into email and spreadsheets</td><td>Secure intake links that send data straight to protected storage</td></tr>
+      <tr><td>Credentials and API keys</td><td>Pasting them into tickets, chat or prompts</td><td>Vaulted secrets and credential detection in AI requests</td></tr>
+      <tr><td>LLM prompts and tool calls</td><td>Sending full records to a model provider</td><td>Tokenization through a protection layer before the model sees the data</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Card data shows how much the capture path matters. When a customer enters a card into a hosted form, your servers never receive the number as long as the integration is built correctly, and you store a token for later approved charges. Our article on <a class="bl-link" href="/blog/card-vault-tokenization/">card vault tokenization</a> walks through how this reduces PCI exposure.</p>
+
+<h2>What Common Mistakes Leave Personal Data Exposed Inside a Company</h2>
+
+<p><strong>Common mistakes that expose personal data include collecting it by email or chat, typing card numbers into CRMs, recording calls that capture card details, logging full requests, skipping backups during deletion and protecting only one AI route.</strong></p>
+
+<p>Most exposure comes from everyday habits that seem reasonable in the moment:</p>
+
+<ul>
+
+  <li><strong>Relying on HTTPS alone:</strong> Secure connections protect data in transit, yet submissions can still land in email, logs and exports once they arrive.</li>
+
+  <li><strong>Collecting card photos on messaging apps:</strong> Images sit on personal phones, cloud backups and screenshots long after the payment clears.</li>
+
+  <li><strong>Recording calls with spoken card numbers:</strong> Call recordings then store card data and may be copied across systems, which brings them into PCI scope.</li>
+
+  <li><strong>Debugging with full request bodies:</strong> Plaintext logs give every engineer with log access a copy of customer data.</li>
+
+  <li><strong>Forgetting backups during deletion:</strong> Records removed from production often survive in backups, exports and vendor systems.</li>
+
+  <li><strong>Protecting one AI route:</strong> When one model provider goes through a protection layer and another is called directly, the second route still sends raw records.</li>
+
+  <li><strong>Assuming a certified vendor means compliance:</strong> Certified providers under PCI DSS or SOC 2 do not make your own environment compliant.</li>
+
+</ul>
+
+<p>Each mistake shares one cause: data travels further than the team expected. Mapping and minimizing first prevents most of them.</p>
+
+<h2>Why Enigma Vault for Safeguarding PII Across Business Systems and LLMs</h2>
+
+<p>At Enigma Vault, we built our platform so you can work with cards, personal data and files without leaving plaintext scattered across your applications, inboxes, staff screens and AI providers. Your systems store tokens and references, while the vault protects the real values and releases them only through controlled, logged actions.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Product</th><th>What it protects</th><th>How it safeguards PII</th></tr></thead>
+    <tbody>
+      <tr><td>Card Vault</td><td>Payment card numbers</td><td>Hosted capture, tokens and proxy injection into approved gateway requests</td></tr>
+      <tr><td>Data Vault</td><td>SSNs, IDs, account numbers and other structured secrets</td><td>Field-level encryption, tokenization, exact-match lookups, retention and deletion</td></tr>
+      <tr><td>File Vault</td><td>Passports, tax returns, medical records and contracts</td><td>AES-GCM envelope encryption, presigned uploads and controlled sharing through ephemeral keys</td></tr>
+      <tr><td>Customer Vault</td><td>Client intake and documents</td><td>Branded intake links, customer profiles, staff inbox, e-signatures and expiring shared links</td></tr>
+      <tr><td>NoPII</td><td>PII in LLM requests</td><td>Consistent tokens before the model, restored values in responses and requests blocked if protection fails</td></tr>
+      <tr><td>AI Vault</td><td>Data used by AI agents</td><td>Scopes what each agent can access and governs when protected values are released</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Whichever LLM provider or framework your team builds on, Enigma Vault works underneath as the infrastructure that holds the real values while models see tokens. <a class="bl-link" href="/nopii/">NoPII</a> connects through a base URL change and protects message content, system prompts, tool call arguments and tool results across nine providers.</p>
+
+<p>Our platform uses AES-256 encryption with per-customer keys, runs as a PCI DSS Level 1 service provider and is SOC 2 Type II audited, and a BAA is available for NoPII. To see what your application sends compared with what a model provider receives, try the NoPII live demo or start on the <a class="bl-link" href="/pricing/#nopii">NoPII free tier</a> with one million protected tokens a month.</p>

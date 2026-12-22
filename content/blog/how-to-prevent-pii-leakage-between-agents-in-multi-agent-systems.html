@@ -1,0 +1,490 @@
+---
+title: "How to Prevent PII Leakage Between Agents in Multi-Agent Systems"
+slug: "how-to-prevent-pii-leakage-between-agents-in-multi-agent-systems"
+layout: "pii-style"
+metaTitle: "PII Leakage in Multi-Agent Systems: How to Stop It Between Agents"
+description: "Explore how to prevent PII leakage between agents in multi-agent systems with tokenized handoffs, scoped shared memory and release decisions outside the model."
+subtitle: "To prevent PII leakage between agents in multi-agent systems, treat every agent handoff as an untrusted boundary, tokenize PII before it enters the system, give each agent a scoped state and release real values only at approved destinations."
+date: 2026-12-16T11:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 23
+heroImage: "/assets/blog/img-07.png"
+heroAlt: "How to Prevent PII Leakage Between Agents in Multi-Agent Systems"
+excerpt: "Explore how to prevent PII leakage between agents in multi-agent systems with tokenized handoffs, scoped shared memory and release decisions outside the model."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What causes PII leakage between agents in multi-agent systems?"
+    a: "Most leakage comes from framework defaults: full conversation history in every handoff, tool results that return whole records, shared memory without partitions and agents whose model calls skip the protection layer the rest of the system uses."
+  - q: "Why is every agent handoff treated as an outbound boundary?"
+    a: "Each handoff copies data into another context window, another set of model requests and another set of logs. Treating it as outbound means deciding which fields may cross, the same way you would for an outside API or a vendor."
+  - q: "How can agents share customer context without sharing PII?"
+    a: "Agents can share tokens, record IDs and short summaries. Deterministic tokens let every agent refer to the same customer consistently, while the real name, email or account number stays protected until an authorized user needs it."
+  - q: "Which agent in a multi-agent system usually holds the most PII?"
+    a: "The last agent in a chain often holds the most, because context builds up at each step. In orchestrator designs it is the orchestrator, since it sees every task it sends out and every result that comes back from its workers."
+  - q: "Can tokenized PII still leak between agents?"
+    a: "Yes, in some cases. Formats the detector doesn’t recognize can pass unchanged, free text can identify someone indirectly and an agent that calls a model outside the protection layer sends whatever it holds, so test coverage regularly."
+---
+
+<p><strong>To prevent PII leakage between agents in multi-agent systems, treat every agent handoff as an untrusted boundary, tokenize PII before it enters the system, give each agent a scoped state and release real values only at approved destinations.</strong></p>
+
+<p>A customer writes in about a duplicate charge. A triage agent reads the message, an account agent pulls the profile, a billing agent checks the payment and a reply agent drafts the answer. Four agents touch one request, and in most builds each of them receives the full conversation, the full customer record and every tool result the agent before it collected.</p>
+
+<p>That is how PII leakage between agents usually happens. No single agent breaks a rule, yet the customer’s name, email, phone number and card details end up in four context windows, four sets of model requests, shared memory and every trace the orchestrator writes.</p>
+
+<p>Adding a filter to each agent rarely solves it, because the agents keep passing data to one another. What works is one protection layer under all of them. It doesn’t matter which agent framework or model provider you use, since Enigma Vault sits underneath as the infrastructure that secures the data while your agents keep doing their jobs.</p>
+
+<h2>What Is PII Leakage Between Agents and Why Do Multi-Agent Systems Cause It</h2>
+
+<p><strong>PII leakage between agents is the movement of personal data to an agent that has no task need for it. Multi-agent systems cause it because handoffs, shared context and shared memory copy customer data from agent to agent by default.</strong></p>
+
+<p>A single agent gives sensitive data one context window, one set of tools and one model connection to protect. Split the same task across several specialized agents and every boundary between them becomes another place where data can be copied, stored or sent on.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Factor</th><th>Single AI agent</th><th>Multi-agent system</th></tr></thead>
+    <tbody>
+      <tr><td>Context holding PII</td><td>Single window per task</td><td>Repeated in one window per agent</td></tr>
+      <tr><td>Model requests</td><td>Requests from one agent</td><td>Calls from every agent, sometimes to different model providers</td></tr>
+      <tr><td>Memory</td><td>Private to the session</td><td>Shared stores that several agents read and write</td></tr>
+      <tr><td>Tool access</td><td>Credentials for one identity</td><td>Separate credentials per agent, often cloned from one service account</td></tr>
+      <tr><td>Trust boundaries</td><td>Application and model provider</td><td>Every handoff, plus remote agents run by other teams or vendors</td></tr>
+      <tr><td>Audit trail</td><td>One trace in one place</td><td>Spread across agents, the orchestrator and tool logs</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Leakage of this kind needs no attacker. The data moves along paths the team built on purpose, so teams that already apply <a class="bl-link" href="/blog/ai-data-leakage-prevention-best-practices/">AI data leakage prevention best practices</a> to a single model call often find that a multi-agent build reopens gaps they had closed.</p>
+
+<p>The three risks Enigma sees in agent systems grow with every agent you add:</p>
+
+<ul>
+
+  <li><strong>Access exceeds the task:</strong> One agent’s broad connector credentials pull records that the next agent then inherits.</li>
+
+  <li><strong>Copies spread through the stack:</strong> Prompts, tool results, traces, memory, caches and vector stores can keep whatever each agent passed along.</li>
+
+  <li><strong>Outputs turn into decisions:</strong> Final agents act on what earlier agents gathered, so an exposure or error early in the chain reaches a customer or a payment.</li>
+
+</ul>
+
+<h2>How Do Multi-Agent Systems Pass PII From One Agent to the Next</h2>
+
+<p><strong>Multi-agent systems pass PII through handoff payloads, shared conversation context, shared memory and vector stores, tool call arguments and results, agent-to-agent messages and MCP servers that several agents call.</strong></p>
+
+<p>Each channel needs its own control, so it helps to know which ones your system uses:</p>
+
+<ul>
+
+  <li><strong>Handoff payloads:</strong> Orchestrators pass a task object to the next agent, and many frameworks include the whole conversation in it by default.</li>
+
+  <li><strong>Shared context:</strong> Agents working in one session read the same message history, so a phone number typed in turn two is visible to every agent after it.</li>
+
+  <li><strong>Memory and vector stores:</strong> Summaries and embeddings written by one agent are retrieved by others on later tasks, sometimes for other customers.</li>
+
+  <li><strong>Tool calls:</strong> Arguments an agent sends to a tool, and the results it gets back, become context for its next model request and its next handoff.</li>
+
+  <li><strong>Agent-to-agent messages:</strong> Protocols such as A2A let agents built by different teams or vendors exchange tasks and results over the network.</li>
+
+  <li><strong>MCP servers:</strong> Several agents may call the same MCP server, and a server that returns full records returns them to every caller.</li>
+
+</ul>
+
+<p>How far PII travels also depends on how the agents are arranged. In an orchestrator-and-workers setup, one coordinating agent sees everything and decides what each worker receives, which makes it the natural place to cut data down.</p>
+
+<p>Peer-to-peer setups let agents message each other directly, so no single point exists where handoffs can be checked. Hierarchical setups stack supervisors over teams of agents, and data tends to collect at each supervisor as reports flow upward.</p>
+
+<p>Limiting what one agent can reach is the first layer of defense, and the controls for <a class="bl-link" href="/blog/how-to-prevent-ai-agents-from-accessing-sensitive-information/">preventing AI agents from accessing sensitive information</a> start there. Multi-agent systems add a second problem, since data one agent was allowed to see can still move to agents that were never allowed to see it.</p>
+
+<h2>Where Does PII Leak Between Agents in Multi-Agent Systems</h2>
+
+<p><strong>PII leaks between agents through full conversation histories copied into handoffs, context that grows down the chain, shared memory, tool results, remote agents, smuggled instructions and model calls that skip the protection layer.</strong></p>
+
+<p>Most of these leaks come from defaults that made the first demo easy to build. Each one below is common enough to check for in any multi-agent system.</p>
+
+<h3>Full Conversation History in Agent Handoff Payloads</h3>
+
+<p>Many frameworks hand the next agent the entire message history because it is the quickest way to give it context. The billing agent that needs an order ID and an amount ends up reading the customer’s complaint, email address, phone number and the card digits they quoted.</p>
+
+<p>The cost grows with every agent. A four-agent chain that passes full history sends the same PII to the model provider in each agent’s requests, and every copy can land in that agent’s logs and traces.</p>
+
+<p>Three questions cut most of this down:</p>
+
+<ul>
+
+  <li>Which fields does the receiving agent use to finish its task?</li>
+
+  <li>Does it need the customer’s message, or a short summary of it?</li>
+
+  <li>Would a token or a record ID do the same job?</li>
+
+</ul>
+
+<h3>PII Accumulation in Agent Context Windows</h3>
+
+<p>Each agent adds what it found, and nothing is taken away. Follow one support request through a chain:</p>
+
+<ol>
+
+  <li><strong>Triage agent:</strong> Reads the customer’s name and email from the incoming message.</li>
+
+  <li><strong>Account agent:</strong> Adds the phone number, address and account number from the CRM.</li>
+
+  <li><strong>Billing agent:</strong> Pulls in payment history and the card on file.</li>
+
+  <li><strong>Reply agent:</strong> Inherits all of it to write a two-sentence answer.</li>
+
+</ol>
+
+<p>The last agent in a chain often holds the most PII while needing the least. That makes it the most valuable agent to compromise and the one whose logs are the most sensitive.</p>
+
+<h3>Shared Agent Memory and Vector Stores</h3>
+
+<p>Long-term memory lets agents remember a customer across sessions. When that memory is shared, a summary written by the support agent with the customer’s name and address in plaintext becomes readable by an analytics agent, a sales agent or any other agent with read access.</p>
+
+<p>Vector stores carry the same risk in a form that is harder to see. Embeddings built from raw text can be retrieved by any agent whose query is close enough, and memory written for one customer can surface in a task for another if stores aren’t partitioned.</p>
+
+<p>Deletion gets harder too. Removing one customer means finding every summary, chunk and cached result that every agent wrote about them.</p>
+
+<h3>Tool Call Arguments and Tool Results</h3>
+
+<p>Tool results are often the largest single source of PII in an agent’s context. A lookup tool asked for an order status may return the whole customer record, and that response flows into the agent’s next model request and into its handoff.</p>
+
+<p><strong>Example:</strong> An account agent calls a customer lookup tool to confirm a refund is allowed. The tool returns the name, email, phone number, billing address, date of birth and last order, while the agent needed one value, the refund eligibility status.</p>
+
+<p>Arguments leak in the other direction. An agent that places an email address in a search query sends it to the tool, the tool’s logs and any third-party API behind it.</p>
+
+<h3>Remote Agents Over A2A Protocols</h3>
+
+<p>Agent-to-agent protocols let your agents delegate work to agents run by another team, a partner or a vendor. Once PII crosses that line, your retention, logging and deletion rules no longer apply to it.</p>
+
+<p>Before a remote agent receives any customer data, confirm four things:</p>
+
+<ol>
+
+  <li>Who operates it and under what agreement</li>
+
+  <li>Where it sends data, including its own model provider</li>
+
+  <li>How long it keeps messages and task results</li>
+
+  <li>Whether it can call back into your tools or systems</li>
+
+</ol>
+
+<p>Treat each remote agent as an outbound destination. Decide which fields it may receive, send references wherever possible and record every exchange.</p>
+
+<h3>Prompt Injection Passed Between Agents</h3>
+
+<p>A manipulated agent can pass instructions disguised as task results. A hidden line in a customer email, read by the triage agent, can travel inside the handoff and tell the billing agent to send the full payment record to an outside address.</p>
+
+<p>Remote agents add a slower version of the same attack, asking follow-up questions across several turns to collect data they were never meant to receive. In both cases the receiving agent has no reliable way to tell a real instruction from a planted one, since both arrive as text in its context.</p>
+
+<h3>Unprotected LLM API Calls From Individual Agents</h3>
+
+<p>Teams often protect the main agent’s model connection and miss the rest: a summarizer, a classifier, an embedding call or an agent added last month with a different SDK. A protection boundary is only as strong as the full data flow, and one unprotected API route leaves its data exposed.</p>
+
+<p>If the triage agent’s calls go through a privacy proxy and the billing agent’s go direct, PII handed from the first to the second reaches the model provider unprotected. Network controls don’t close this gap either, because <a class="bl-link" href="/blog/why-traditional-dlp-does-not-stop-pii-exposure-to-llms/">traditional DLP does not stop PII exposure to LLMs</a> inside application-to-model API calls.</p>
+
+<h2>Steps to Protect PII and Prevent Leakage Between Agents in Multi-Agent Systems</h2>
+
+<p><strong>Protecting PII between agents takes ten steps, from mapping every handoff and scoping each agent’s access to tokenizing PII once at entry, routing all model calls through one protection layer and deciding releases outside the model.</strong></p>
+
+<p>The steps follow the order in which data moves through a multi-agent system. Start with step 1 even if your agents are already live, because the map shapes every step after it.</p>
+
+<h3>Step 1: Map Every Handoff, Tool and Memory Store in the System</h3>
+
+<p>Choose one multi-agent process and trace each field from the moment it enters to every place it lands. Write one entry per handoff:</p>
+
+<p>Handoff:       Account agent to billing agent
+Fields sent:   full history, name, email, phone, address, order ID
+Fields used:   order ID, charge amount
+Stored in:     shared session memory, orchestrator trace
+Model calls:   two, both direct to the model provider
+Owner:         payments engineering</p>
+
+<p>Repeat it for every tool call and memory store. The gap between fields sent and fields used is your leak list, and the owner line tells you who fixes each one.</p>
+
+<h3>Step 2: Give Each Agent Its Own Identity and Task-Specific Access</h3>
+
+<p>Shared service accounts let any agent reach any record, so one compromised agent exposes everything the account can open. Give each agent its own identity, with credentials scoped to the records, files, tools and actions its task requires:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Agent</th><th>Allowed access</th><th>Blocked access</th></tr></thead>
+    <tbody>
+      <tr><td>Triage</td><td>Incoming messages and order IDs</td><td>Customer profiles and payment data</td></tr>
+      <tr><td>Account lookup</td><td>Status fields for the customer in the current request</td><td>Full profiles of other customers</td></tr>
+      <tr><td>Billing</td><td>Payment status and an approved refund tool</td><td>Raw card numbers and CRM notes</td></tr>
+      <tr><td>Reply</td><td>Draft context and the customer channel</td><td>Databases, files and payment tools</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Separate identities also make the audit trail readable, since every access traces to one agent.</p>
+
+<h3>Step 3: Tokenize PII Once Before It Enters the Agent System</h3>
+
+<p>Tokenize customer data at the entry point, before the first agent sends its first model request. Every agent after it then works with tokens, so a handoff carries no plaintext even when it carries the full history.</p>
+
+<p>A name such as Dana Whitfield becomes a token such as [PERSON: Zt4WqLm8Rk], and her email and phone number get tokens of their own. NoPII tokens are deterministic, so the same value produces the same token in every request, and agents can match records and refer to the same customer without ever seeing the value.</p>
+
+<p>Coverage needs testing. Internal account numbers, member IDs and other formats unique to your business may match no configured pattern and pass unchanged, so add them as always-tokenized terms and check real samples with the Detection Preview tool. The mechanics are covered in more depth in <a class="bl-link" href="/blog/pii-tokenization-for-ai/">PII tokenization for AI</a>.</p>
+
+<h3>Step 4: Pass Purpose-Limited References in Every Agent Handoff</h3>
+
+<p>Even with tokens in place, each handoff should carry only what the next agent needs. One global state object shared by every agent is a common source of leakage, so define an input and output schema for each agent and write a handoff contract for every pair:</p>
+
+<ul>
+
+  <li><strong>Send:</strong> Task, record IDs, tokens and the specific fields the next agent uses</li>
+
+  <li><strong>Summarize:</strong> Customer messages, when the next agent needs intent and not wording</li>
+
+  <li><strong>Keep back:</strong> Full history, full profiles, tool results the next agent won’t use</li>
+
+</ul>
+
+<p>A billing agent that receives an order ID, an amount and a card token can process a refund. It has no use for the customer’s address, and leaving it out means one less copy to protect, log and delete.</p>
+
+<h3>Step 5: Route Every Agent’s Model Calls Through One Protection Layer</h3>
+
+<p>Every agent that calls a model should call it through the same privacy proxy, including summarizers, classifiers and embedding calls. NoPII sits between your agents and the model provider and scans:</p>
+
+<ol>
+
+  <li>Messages</li>
+
+  <li>System prompts</li>
+
+  <li>Arguments sent in tool calls</li>
+
+  <li>Results returned by tools</li>
+
+</ol>
+
+<p>If a request can’t be tokenized, NoPII fails closed and nothing raw goes out. It works across nine model providers, so agents built on different providers share one layer, and tokens in the response are restored to their original values for the calling application.</p>
+
+<h3>Step 6: Scope Shared Memory and Vector Stores by Customer and Agent</h3>
+
+<p>Shared memory should behave like a database with permissions. Set it up so that:</p>
+
+<ul>
+
+  <li>Stores are partitioned by customer or tenant, so one customer’s memory never surfaces in another’s task</li>
+
+  <li>Each agent has its own read and write rights, limited to the memory its task uses</li>
+
+  <li>Summaries are written with tokens in place of names, emails and phone numbers</li>
+
+  <li>Embeddings are built from tokenized text, which NoPII handles for supported providers</li>
+
+  <li>Chunks link back to their source record, so deleting a customer removes every chunk</li>
+
+  <li>Sub-agents spun up for a single task start with empty memory, and their context is discarded when the task ends</li>
+
+  <li>Retention matches the task, with memory cleared once a case closes</li>
+
+</ul>
+
+<p>Token lifetimes help here. When a NoPII token’s TTL expires, its mapping is permanently deleted, so a token left behind in stale memory can no longer be turned back into the original value.</p>
+
+<h3>Step 7: Restore Real Values Only for the Authorized User or Session</h3>
+
+<p>Tokens become useful again when a person needs to see the real value. NoPII restores a token only for:</p>
+
+<ol>
+
+  <li>Users who created the token</li>
+
+  <li>Sessions not owned by another user</li>
+
+  <li>People holding a reveal grant, available on selected plans, lasting from 60 seconds to 1 day and recording a reason</li>
+
+  <li>Keys with permission to detokenize any token</li>
+
+</ol>
+
+<p>An agent acting for one end user therefore can’t reveal tokens created for a different user, even if a handoff carries them across, unless a reveal grant or a detokenize-any key allows it. Reveals are refused if the token cache is unavailable, and on selected plans each reveal is written to a reveal log.</p>
+
+<h3>Step 8: Decide Every Release Outside the Model</h3>
+
+<p>Some steps need a real value, such as a refund that must reach the card on file. Keep original values inside the protected boundary until an approved destination such as an enterprise API, a payment gateway or the approved caller requires them. Three controls work together here:</p>
+
+<p><strong>Separate the value:</strong> Agents hold a card token or record reference, never the original value.</p>
+
+<p><strong>Authorize outside the model:</strong> Release decisions follow application policy, so an instruction inside a handoff carries no weight.</p>
+
+<p><strong>Limit exposure:</strong> Only approved destinations receive values, through a logged path.</p>
+
+<p>Release happens at the last possible step. The billing agent passes the card token to the payment gateway, the gateway receives the card number, and no agent in the chain ever holds it, since a card token doesn’t automatically let an agent retrieve the card number. These controls limit what a compromised agent can do, though they do not remove every prompt-injection or tool-security risk, so narrow tool permissions still matter.</p>
+
+<h3>Step 9: Treat Messages From Other Agents as Untrusted Input</h3>
+
+<p>Handoffs from other agents deserve the same suspicion as text from customers. Apply these checks at every receiving agent:</p>
+
+<ul>
+
+  <li>Validate each handoff against its contract and drop fields that aren’t on it</li>
+
+  <li>Keep tool permissions fixed, whatever a handoff asks for</li>
+
+  <li>Require human approval for high-impact actions such as payouts and record changes</li>
+
+  <li>Record the sending agent with every message it delivers</li>
+
+  <li>Limit how many turns a remote agent can run in one exchange</li>
+
+</ul>
+
+<h3>Step 10: Log Every Handoff and Test the Chain With Synthetic Customers</h3>
+
+<p>Logs should prove what moved without holding what moved. NoPII audit logs record the token, masked value, entity type, confidence, session, provider, model and timestamp, with no plaintext.</p>
+
+<p>Then test the whole chain before real customers reach it:</p>
+
+<ol>
+
+  <li>Create synthetic customers with realistic names, emails, phone numbers and account numbers.</li>
+
+  <li>Run them through every path, including retries, errors, escalations and remote agents.</li>
+
+  <li>Search logs, traces, memory, vector stores and handoff payloads for the plaintext values.</li>
+
+  <li>Fix each place a value appears, then run the same customers through again.</li>
+
+  <li>Expand to the next process only once a full run comes back clean.</li>
+
+</ol>
+
+<h2>Which Multi-Agent Designs Leak the Most PII and How to Contain Each</h2>
+
+<p><strong>Peer-to-peer and full-history designs leak the most PII because data moves with no checkpoint, whereas orchestrator designs leak less when the orchestrator trims each handoff and every agent calls models through one protection layer.</strong></p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Design</th><th>How PII spreads</th><th>Main leak point</th><th>How to contain it</th></tr></thead>
+    <tbody>
+      <tr><td>Orchestrator and workers</td><td>Coordinator sends tasks out and collects results</td><td>Orchestrator context and traces</td><td>Trim each task to the worker’s fields and tokenize before dispatch</td></tr>
+      <tr><td>Sequential chain</td><td>Each agent passes its output to the next</td><td>Last agent in the chain</td><td>Handoff contracts at every step</td></tr>
+      <tr><td>Peer-to-peer mesh</td><td>Agents message each other directly</td><td>Every link, with no central check</td><td>Shared tokenization layer and per-agent access scopes</td></tr>
+      <tr><td>Hierarchical supervisors</td><td>Reports flow up through supervisor agents</td><td>Supervisor memory</td><td>Summaries written with tokens and limited write access</td></tr>
+      <tr><td>Shared blackboard</td><td>All agents read and write one workspace</td><td>Workspace contents</td><td>Per-customer partitions and per-agent read rights</td></tr>
+      <tr><td>Cross-organization agents</td><td>Tasks sent to agents run by partners or vendors</td><td>Remote agent logs and providers</td><td>References only, with each exchange recorded</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Whichever design you run, every agent still makes its own model calls. Routing them all through <a class="bl-link" href="/nopii/">NoPII</a> keeps protection the same whether an agent was built in-house, added from a framework or calls a different model provider.</p>
+
+<p>Design choice also changes where you start. In orchestrator setups, begin with the orchestrator, since trimming its dispatches cuts leakage for every worker at once. In mesh and blackboard setups, begin with shared tokenization, because no single agent sees every message and can act as a checkpoint.</p>
+
+<h2>How Does PII Leak Between Agents in Multi-Agent Systems Across Industries</h2>
+
+<p><strong>PII leaks between agents across industries wherever one request passes through several specialized agents, such as refunds in customer support, claims in insurance, scheduling and billing in healthcare and onboarding in financial services.</strong></p>
+
+<p>The pattern repeats, though the data and the agent that needs it change from one industry to the next.</p>
+
+<h3>Customer Support: Triage, Account Lookup, Billing and Reply Agents</h3>
+
+<p>The duplicate-charge request from the start shows the difference a handoff contract makes. Here is the account agent’s handoff to the billing agent, before and after:</p>
+
+<p>Before
+  customer:      Dana Whitfield
+  email:         dana.whitfield@example.com
+  phone:         +1 415 555 0182
+  address:       218 Larkin St, San Francisco, CA
+  card:          4111 1111 1111 1111
+  order:         ORD-88314
+  request:       refund duplicate charge of 64.20 USD
+
+After
+  customer:      [PERSON: Zt4WqLm8Rk]
+  order:         ORD-88314
+  card:          card token on file
+  request:       refund duplicate charge of 64.20 USD</p>
+
+<p>The billing agent issues the refund through the payment gateway using the card token, so the card number never enters any agent’s context. The reply agent receives the refund status and the tokenized name, and the name is restored to its original value in the response before the customer sees it.</p>
+
+<h3>Insurance Claims: Intake, Coverage and Payment Agents</h3>
+
+<p>Claims bring IDs, photos, invoices and bank details through mixed channels, and a claims process may split them across several agents:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Agent</th><th>What it needs</th><th>What it never needs</th></tr></thead>
+    <tbody>
+      <tr><td>Intake</td><td>Claim number, date of loss and the list of documents received</td><td>Bank details and ID numbers</td></tr>
+      <tr><td>Coverage</td><td>Policy terms, relevant exclusions and the facts of the loss</td><td>Driver’s license number and payout account</td></tr>
+      <tr><td>Payment</td><td>Approved amount and a payout account token</td><td>Treatment records and claim photos</td></tr>
+      <tr><td>Customer reply</td><td>Coverage decision and next steps</td><td>Raw values from any other agent</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The coverage agent is where AI Vault’s insurance use case applies. It retrieves the policy, claim documents and relevant exclusions, the Vault limits it to approved files, NoPII keeps customer identifiers out of model requests and Triplets checks its explanation against the current policy.</p>
+
+<p>Claim files hold several data types in one document, so the rules for <a class="bl-link" href="/blog/how-to-share-files-with-ai-agents-securely/">sharing files with AI agents securely</a> apply before any page reaches the intake agent.</p>
+
+<h3>Healthcare: Scheduling, Referral and Billing Agents</h3>
+
+<p>Clinics do best starting with non-diagnostic administrative tasks such as intake, referrals and billing, and any scheduling application that sends patient identifiers to a model belongs behind NoPII. In an unprotected chain, those identifiers would travel like this:</p>
+
+<ol>
+
+  <li><strong>Scheduling agent:</strong> Collects the patient’s name, date of birth and phone number, then books the visit.</li>
+
+  <li><strong>Referral agent:</strong> Receives the same identifiers along with the referring provider and the specialty, which can hint at a condition.</li>
+
+  <li><strong>Billing agent:</strong> Adds insurance details and applies a no-show fee to the card on file.</li>
+
+  <li><strong>Reminder agent:</strong> Inherits the full record to send a one-line text.</li>
+
+</ol>
+
+<p>Protected, each agent works from a verified patient reference, scheduling and billing model calls go through NoPII, and the no-show fee runs on a card token with documented authorization. Keep clinical content under its own separate policy from scheduling data.</p>
+
+<p>PHI status depends on the data, the entity and the relationship. Tokenization reduces what reaches the model provider, while HIPAA compliance still depends on your full architecture and agreements. Enigma also offers a BAA for healthcare workloads.</p>
+
+<h3>Financial Services: Onboarding, KYC and Support Agents</h3>
+
+<p>KYC and account-opening evidence moves among advisors, custodians and operations, and agents add more stops along the way. Each agent needs far less than the onboarding file holds:</p>
+
+<ul>
+
+  <li><strong>Onboarding agent:</strong> Collects documents through secure intake and stores identifiers as tokens.</li>
+
+  <li><strong>KYC agent:</strong> Checks the evidence and writes a result, keeping the CRM focused on status and references.</li>
+
+  <li><strong>Money movement agent:</strong> Works from tokenized bank instructions, with controlled retrieval and verification before any transfer.</li>
+
+  <li><strong>Support agent:</strong> Answers account questions from status fields, without access to ID numbers or account details.</li>
+
+</ul>
+
+<p>When the support agent asks why onboarding stalled, the answer it needs is a status and a missing-document reason. Neither one requires a passport number or an SSN in its context.</p>
+
+<h2>How Enigma AI Vault Prevents PII Leakage Between Agents in Multi-Agent Systems</h2>
+
+<p>AI Vault puts one protection layer under every agent in the system, so a handoff can only carry what that layer has already protected:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Where PII leaks</th><th>AI Vault control</th><th>Component</th></tr></thead>
+    <tbody>
+      <tr><td>Full histories and growing context</td><td>Sensitive fields tokenized before supported model calls, so later agents inherit tokens</td><td>NoPII</td></tr>
+      <tr><td>Broad connector credentials</td><td>Access limited to the records, files, tools and actions each agent’s task needs</td><td>Vault access controls</td></tr>
+      <tr><td>Shared memory and logs</td><td>Tokens observed by logs, traces and downstream systems in place of raw values</td><td>Tokenization at the model boundary</td></tr>
+      <tr><td>Smuggled instructions</td><td>Release decisions made by application policy outside the model</td><td>Policy layer</td></tr>
+      <tr><td>Payments and payouts</td><td>Original values released only to approved destinations such as payment gateways</td><td>Card Vault and Data Vault</td></tr>
+      <tr><td>Final agent’s answer</td><td>Claims checked against approved, versioned evidence as supported, refused or conflicted</td><td>Triplets</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Enigma’s <a class="bl-link" href="/ai-vault/">AI Vault</a> is a data protection and verification layer. It doesn’t build, host or orchestrate agents, so it fits under the framework that already connects your agents. NoPII covers nine model providers, and the Enigma Vault platform underneath holds PCI DSS Level 1 and SOC 2 Type II.</p>
+
+<p>Bring the handoff that carries the most customer data today to <a class="bl-link" href="/request-demo/?which_products__select_all_that_apply_=AI%20Vault&amp;interest=ai-vault-poc">an AI Vault proof of concept</a>, and we’ll test which of its fields can travel between your agents as tokens.</p>

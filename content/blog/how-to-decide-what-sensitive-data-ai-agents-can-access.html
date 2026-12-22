@@ -1,0 +1,539 @@
+---
+title: "How to Decide What Sensitive Data AI Agents Can Access? A Decision Framework"
+slug: "how-to-decide-what-sensitive-data-ai-agents-can-access"
+layout: "pii-style"
+metaTitle: "AI Agent Data Access: How to Decide What Sensitive Data to Allow"
+description: "Explore a decision framework for what sensitive data AI agents can access, with five access levels and clear rules for what agents can see, hold and release."
+subtitle: "To decide what sensitive data AI agents can access, start with each task and data field, then choose what the agent may see, what it may hold as a token and when an original value may be released to an approved destination."
+date: 2026-12-15T09:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 25
+heroImage: "/assets/blog/img-03.png"
+heroAlt: "How to Decide What Sensitive Data AI Agents Can Access? A Decision Framework"
+excerpt: "Explore a decision framework for what sensitive data AI agents can access, with five access levels and clear rules for what agents can see, hold and release."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What sensitive data should an AI agent never be allowed to access?"
+    a: "Live credentials such as API keys, passwords and connection strings, along with any field its task cannot justify. Card numbers, government IDs and bank details usually reach agents as tokens or derived facts, never in full."
+  - q: "Which access level suits most AI agent tasks that touch customer data?"
+    a: "Tokens and derived facts cover most tasks. A token lets the agent follow one customer across steps and call tools, while a status or the last four digits answers questions without exposing the full value to the model."
+  - q: "How can an AI agent complete a payment without seeing the card number?"
+    a: "The agent passes a card token to the payment tool, and policy outside the model approves the release. On supported gateways, a proxy places the card number into the request at the gateway, so the agent only ever holds the token."
+  - q: "When should an AI agent receive the full value of a sensitive field?"
+    a: "Only when the task depends on the literal characters, such as sorting numbers or matching similar spellings of a name. Record the reason, keep the field set narrow and review these exceptions more often than other decisions."
+  - q: "Why is least privilege alone not enough for AI agent data access?"
+    a: "Least privilege limits which records and tools an agent can reach, yet every field inside those records still arrives in full. Access levels add the next decision: whether each field reaches the agent as a token, a fact or the value."
+---
+
+<p><strong>To decide what sensitive data AI agents can access, start with each task and data field, then choose what the agent may see, what it may hold as a token and when an original value may be released to an approved destination.</strong></p>
+
+<p>AI agents usually get their data access in a single step. A team connects the agent to the CRM, the ticketing system, billing and a shared drive under one service account, and from then on every field in those systems is within reach. Nobody sat down and decided whether the agent should see a date of birth, hold a card number or send a bank account to another system, even though most of those fields are personal or payment data.</p>
+
+<p>That decision belongs to the business, made task by task and field by field and enforced outside the model. The framework below gives you five access levels, three core decisions on what an agent can see, hold and release, and the questions that settle each field. It applies to whichever agent framework or model provider you use, since Enigma sits underneath as the layer that protects the data.</p>
+
+<h2>What Does Deciding Which Sensitive Data an AI Agent Can Access Involve</h2>
+
+<p><strong>Deciding which sensitive data an AI agent can access means choosing, for each agent task and data field, what the agent may see, what it may hold in context, what it may send onward and what it may state in its answers.</strong></p>
+
+<p>A permission that lets an agent read the CRM settles none of these questions. Access for an agent is a set of smaller decisions, and each one covers a different point where sensitive data can travel:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Decision</th><th>What it settles</th><th>Example for a bank support agent</th></tr></thead>
+    <tbody>
+      <tr><td>See</td><td>Which records, files and tools the task can reach</td><td>Account summary for the customer in the conversation</td></tr>
+      <tr><td>Hold</td><td>What stays in the agent’s context, logs and memory</td><td>Customer’s account number kept as a token across the chat</td></tr>
+      <tr><td>Send</td><td>Original values that may leave the protected boundary, and their destination</td><td>Card number released to the payment gateway for a fee refund</td></tr>
+      <tr><td>Say</td><td>Statements the agent may make or confirm in its answer</td><td>Confirmation that the card ends in 4821</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>These decisions are made for every combination of agent, task and field, so the same agent can see a field in one task and never touch it in another. Seeing, holding and releasing decide where sensitive data travels, and they get their own sections below. What the agent says is settled by <a class="bl-link" href="/triplets/">checking its answers against approved evidence</a> before they reach a customer or a system of record.</p>
+
+<h2>Why Do AI Agent Data Access Decisions Differ From Employee Access Decisions</h2>
+
+<p><strong>AI agent data access decisions differ from employee decisions because agents serve many users at once, follow instructions hidden in content, copy data into prompts, logs and memory and act faster than anyone can review.</strong></p>
+
+<p>Employee access rests on a person’s judgment. Copying an employee’s permissions to an agent copies the access without that judgment:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Factor</th><th>Employee</th><th>AI agent</th></tr></thead>
+    <tbody>
+      <tr><td>Who they serve</td><td>One role with one set of duties</td><td>Many users through one set of credentials</td></tr>
+      <tr><td>Instructions</td><td>Recognizes a suspicious request in an email</td><td>Can treat text inside a document or email as part of the task</td></tr>
+      <tr><td>Copies created</td><td>Screens viewed and occasional exports</td><td>Prompts, tool results, traces, logs and memory on every request</td></tr>
+      <tr><td>Speed</td><td>Minutes per record</td><td>Dozens of records in a single run</td></tr>
+      <tr><td>Judgment</td><td>Stops when something looks wrong</td><td>Continues unless a control outside the model stops it</td></tr>
+      <tr><td>Accountability</td><td>Named person in the access log</td><td>Shared service account unless the agent has its own identity</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Decisions for agents need one extra assumption as a result. Anything placed in an agent’s context can be repeated, copied or sent somewhere the business never intended, so the safest decision is the one that keeps the value out of that context in the first place.</p>
+
+<h2>Which Types of Sensitive Data Do AI Agents Most Often Request</h2>
+
+<p><strong>AI agents most often request PII, payment cards, PHI, bank and account numbers, government IDs, credentials and API keys, sensitive files and confidential business context, usually through connectors, documents and tool results.</strong></p>
+
+<p>The same categories appear across healthcare, financial services, legal and insurance, the industries where Enigma AI Vault focuses. Each one has a sensible starting point before any task-specific decision:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Data type</th><th>Where agents meet it</th><th>Usual default level</th></tr></thead>
+    <tbody>
+      <tr><td>PII such as names, emails and phone numbers</td><td>CRM records, tickets and chat transcripts</td><td>Token or reference</td></tr>
+      <tr><td>Payment cards</td><td>Billing systems, payment tools and call transcripts</td><td>Release to an approved destination</td></tr>
+      <tr><td>PHI</td><td>Intake forms, referrals and claim files</td><td>Excluded for scheduling and billing tasks, derived facts where needed</td></tr>
+      <tr><td>Bank and account numbers</td><td>Payout records, KYC files and statements</td><td>Reference token, released for payouts</td></tr>
+      <tr><td>Government IDs</td><td>Onboarding files and identity checks</td><td>Derived fact such as verified or on file</td></tr>
+      <tr><td>Credentials and API keys</td><td>Configs, tickets and stack traces</td><td>No access</td></tr>
+      <tr><td>Sensitive files</td><td>Shared drives, document stores and intake uploads</td><td>Permitted pages or fields only</td></tr>
+      <tr><td>Confidential business context</td><td>Contracts, pricing and legal matters</td><td>Decided per task, since detection cannot recognize it</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Everyday fields deserve a default too, since a name, an email and a date of birth together can point to one person, which is why most <a class="bl-link" href="/blog/what-is-pii/">personally identifiable information</a> starts at the token level.</p>
+
+<p>The last row needs the most care. Contract terms, a legal strategy or a note about someone’s debt carry sensitive meaning without containing a recognizable identifier. Tokenization cannot catch that meaning, so the decision has to limit what the agent retrieves in the first place.</p>
+
+<h2>What Access Levels Can an AI Agent Have to a Sensitive Data Field</h2>
+
+<p><strong>An AI agent can have five access levels to a sensitive data field: no access, a derived fact, a token or reference, release to an approved destination without holding the value, or the full value in context with a recorded reason.</strong></p>
+
+<p>Most teams treat access as yes or no. Five levels give every decision far more room:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Level</th><th>What the agent gets</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>1. No access</td><td>Nothing, since the field never enters its context</td><td>API keys inside a support ticket the agent summarizes</td></tr>
+      <tr><td>2. Derived fact</td><td>Status, result or partial value</td><td>Identity verified, policy active, card ending in 4821</td></tr>
+      <tr><td>3. Token or reference</td><td>Deterministic stand-in it can reuse across steps</td><td>[NAME_1] in place of a customer’s name in every message</td></tr>
+      <tr><td>4. Release to an approved destination</td><td>Ability to trigger a release it never sees</td><td>Card token charged at the gateway through a proxy</td></tr>
+      <tr><td>5. Full value in context</td><td>Original value, with a recorded reason</td><td>Numeric sort across Social Security numbers</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Levels 2 to 4 cover most agent tasks. Level 3 does the heaviest lifting, because a deterministic token lets the agent follow one customer through a conversation, join records and call tools without the original value. <a class="bl-link" href="/vault/data-vault/">Enigma Data Vault</a> returns deterministic tokens for stored fields, and exact-match lookup on encrypted values keeps record searches working.</p>
+
+<p>Level 5 exists because some tasks do need the literal value. Sorting Social Security numbers numerically or matching similar spellings of a name both depend on the real characters, and tokens do not preserve that similarity. Treat these as design exceptions: record the reason, narrow the fields involved and review them more often than the rest.</p>
+
+<h2>What Sensitive Data Should an AI Agent Be Allowed to See During a Task</h2>
+
+<p><strong>An AI agent should see only the records, files and tools its task is authorized to use, filtered to the user it acts for, with connectors returning the minimum fields and files scoped to the permitted pages or passages.</strong></p>
+
+<p>Seeing is where most exposure starts, since anything retrieved can travel onward. Three filters narrow what an agent sees:</p>
+
+<ol>
+
+  <li><strong>Task:</strong> Each task gets its own list of records, files, tools and actions it may use. A scheduling task needs appointment slots and a contact preference, and has no use for clinical notes.</li>
+
+  <li><strong>User:</strong> When the agent acts for a person, it sees only what that person could see in the source system.</li>
+
+  <li><strong>Fields:</strong> Connectors return the fields the task names, so a lookup for an appointment time returns the appointment time.</li>
+
+</ol>
+
+<p>Applied to four common tasks, those filters draw a clear line:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Task</th><th>Agent may see</th><th>Kept out of view</th></tr></thead>
+    <tbody>
+      <tr><td>Rescheduling a clinic appointment</td><td>Appointment slots and contact preference</td><td>Clinical notes and insurance ID</td></tr>
+      <tr><td>Explaining a bank fee</td><td>Fee record and account type</td><td>Account number and unrelated transactions</td></tr>
+      <tr><td>Drafting a law firm engagement letter</td><td>Client name, matter type and fee terms</td><td>Identity documents and bank details</td></tr>
+      <tr><td>Answering a claim status question</td><td>Claim status and open items</td><td>Medical records and payout bank details</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Files need the same scoping. Access can cover the permitted information in a document, such as the pages a task needs, without opening the whole repository. When the documents sit in an <a class="bl-link" href="/vault/file-vault/">encrypted file vault</a> with a separate data key for each file, your application holds a reference, so the agent works with that reference until a task is cleared to open the file.</p>
+
+<p>One question tests every field on the list: could this task work with a token or a status in its place? When the answer is yes, the field moves down to level 2 or 3.</p>
+
+<h2>What Sensitive Data Should an AI Agent Hold in Its Context and Memory</h2>
+
+<p><strong>An AI agent should hold sensitive values in its context and memory only as tokens or derived facts, so prompts, tool results, logs, memory and vector stores carry stand-ins while credentials are never held at all.</strong></p>
+
+<p>Holding covers everything the agent keeps after it retrieves something. Held data travels further than most teams expect:</p>
+
+<ul>
+
+  <li><strong>Prompts:</strong> Every turn sends the conversation and system prompt to the model provider.</li>
+
+  <li><strong>Tool calls:</strong> Arguments and results pass between steps and between agents.</li>
+
+  <li><strong>Memory:</strong> Session summaries carry details into later conversations.</li>
+
+  <li><strong>Logs and traces:</strong> Observability tools record requests and responses.</li>
+
+  <li><strong>Vector stores:</strong> Documents the agent searches become embedded chunks.</li>
+
+</ul>
+
+<p>The model rarely needs the real values it holds. It needs consistent ones, so a customer stays the same customer across every step. An <a class="bl-link" href="/nopii/">LLM privacy proxy such as NoPII</a> handles this in the model path, tokenizing PII in messages, system prompts, tool call arguments and tool results before they reach the model provider, and the same value always produces the same token:</p>
+
+<p>Tool result:   Customer Maria Chen, maria.chen@example.com, asked to update her billing address
+Agent holds:   Customer [PERSON: aBcDeFgH12], [EMAIL_ADDRESS: kLmNoPqRsT],
+               asked to update her billing address</p>
+
+<p>Credentials belong at level 1. NoPII detects 14 families of secret patterns, including cloud and model API keys, database connection strings and private keys, and tokenizes them before the request leaves, which matters for agents that read tickets and configs. If a protected request cannot be tokenized, it fails closed and never reaches the model.</p>
+
+<p>How long the agent holds a token is a decision too. Token lifetimes control how long tokenized data is stored, and when a token expires, its mapping is permanently deleted, so memory of a customer ends when the business decides it should. Embeddings requests for supported providers are tokenized as well, which keeps a vector store built by the agent from becoming a second copy of customer data.</p>
+
+<h2>When Should an AI Agent Release Sensitive Data to Another System</h2>
+
+<p><strong>An AI agent should trigger the release of an original value only when an approved destination such as a payment gateway or enterprise API requires it, with the decision made by application policy outside the model.</strong></p>
+
+<p>Release is the moment an original value leaves the protected boundary. Until an approved destination requires it, the value stays in the vault and the agent works with its token. Four conditions define a safe release:</p>
+
+<ol>
+
+  <li><strong>Destination is approved:</strong> Enterprise APIs, payment gateways and the application that made the call are the usual approved destinations.</li>
+
+  <li><strong>Decision sits outside the model:</strong> Release follows application policy, so an instruction in a prompt or a retrieved document cannot authorize it.</li>
+
+  <li><strong>Agent never holds the value:</strong> For payments, the agent passes a card token, and on supported gateways an HMAC-signed proxy places the card number into the request at the gateway.</li>
+
+  <li><strong>Every release is recorded:</strong> Values reach the destination through a logged path, captured in vault access records.</li>
+
+</ol>
+
+<p>Here is how those conditions play out for four requests:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Release request</th><th>Destination</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td>Refund of a duplicate fee</td><td>Payment gateway through the proxy</td><td>Released while the agent holds only the token</td></tr>
+      <tr><td>Customer address for a shipping label</td><td>Carrier’s enterprise API</td><td>Approved under the shipping rule</td></tr>
+      <tr><td>Full account number for an email reply</td><td>Outside email address</td><td>Refused and logged for review</td></tr>
+      <tr><td>Name and policy number for an adjuster’s screen</td><td>Claims application the adjuster uses</td><td>Restored for the authorized application</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The last row is controlled restoration: real values come back for an authorized application or person while the model keeps the token. Tokenizing is safe to allow widely, and revealing needs rules. NoPII reveals a token only for the user who created it, the session it came from, a time-limited reveal grant, available on selected plans, or a server key given explicit reveal rights.</p>
+
+<h2>What Questions Decide Which Sensitive Data an AI Agent Can Access</h2>
+
+<p><strong>Six questions decide which sensitive data an AI agent can access: whether the task needs the value, who the agent acts for, where the value goes, whether the action can be undone, which rules apply and what a compromised agent could do.</strong></p>
+
+<p>Run each field through these questions in order. The first answer that points to a lower access level usually settles it.</p>
+
+<h3>Does the Task Need the Value or Only a Fact About It</h3>
+
+<p>Ask whether the business needs to see this value again, or only needs to perform an action with it. An identity check needs a verified result, a payment reminder needs the last four digits and a refund needs a token the gateway can resolve. In each case the agent can stay accurate with a stand-in, because <a class="bl-link" href="/blog/pii-tokenization-for-ai/">PII tokenization for AI</a> keeps every reference consistent across the task.</p>
+
+<p>Write the answer down for each field as one of three outcomes: the task needs nothing, a fact about the value or the value itself. Only the third outcome moves a field toward level 4 or 5, and it should always come with a named destination or a recorded reason.</p>
+
+<h3>Who Is the Agent Acting For in This Request</h3>
+
+<p>Two sets of permissions apply to every request:</p>
+
+<ul>
+
+  <li><strong>Agent’s role:</strong> Records and tools its task is authorized to use.</li>
+
+  <li><strong>Requesting user:</strong> What that person could see in the source system.</li>
+
+</ul>
+
+<p>Allow only the overlap, so two people asking the same agent the same question can get different answers. Take one assistant shared by a support contractor and a billing specialist. Both ask why a customer’s refund is delayed. The contractor gets the refund status and the card’s last four digits, while the billing specialist also sees the payment reference needed to follow up with the processor. The agent and the task stay the same, and the answer changes with the person behind the request.</p>
+
+<p>Pass the requesting user’s identity into every agent call so this check happens at retrieval time, since an agent running under a shared service account cannot tell its users apart.</p>
+
+<h3>Where Does the Value Go After the Agent Uses It</h3>
+
+<p>When the answer is an approved destination, the field sits at level 4. When the answer is a chat reply, an email or another agent, keep it at level 2 or 3 and let the release conditions above decide the rest.</p>
+
+<p>Trace the full path before deciding, because values often travel further than the task suggests:</p>
+
+<ul>
+
+  <li><strong>Customer-facing replies:</strong> Chat messages and emails leave your control once they are sent, so they should carry derived facts such as the last four digits.</li>
+
+  <li><strong>Other agents:</strong> Handoffs pass the whole context, so the receiving agent inherits whatever the first one held.</li>
+
+  <li><strong>Business systems:</strong> Ticket notes, CRM fields and case histories keep a copy long after the task ends.</li>
+
+  <li><strong>Approved destinations:</strong> Payment gateways and enterprise APIs receive the original value through a logged path, outside the agent’s context.</li>
+
+</ul>
+
+<p>A field headed to several places should follow the strictest rule among them.</p>
+
+<h3>Can the Resulting Action Be Undone</h3>
+
+<p>Reversibility moves a field up or down the levels:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Action</th><th>How reversible it is</th><th>What it means for access</th></tr></thead>
+    <tbody>
+      <tr><td>Updating a contact preference</td><td>Easily undone</td><td>Tokens are enough for the agent to act alone</td></tr>
+      <tr><td>Issuing a refund</td><td>Hard to recover once sent</td><td>Release with an amount limit and approval above it</td></tr>
+      <tr><td>Deleting customer records</td><td>Often permanent</td><td>No agent access, with a person handling the request</td></tr>
+      <tr><td>Sending sensitive details to a customer</td><td>Impossible to recall</td><td>Derived facts only in the message</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Reversibility also shapes who notices a mistake first. Actions a customer or a regulator would see, such as a message or a payment, deserve a stricter level than internal updates your team can quietly correct.</p>
+
+<h3>Which Laws and Contracts Govern This Data</h3>
+
+<p>Rules set a floor that no task decision can go below:</p>
+
+<ul>
+
+  <li><strong>Cards:</strong> PCI DSS governs where card numbers are stored, processed and transmitted.</li>
+
+  <li><strong>Health data:</strong> PHI status depends on the data, the entity and the relationship, so start with non-diagnostic administrative tasks such as intake, referrals or billing.</li>
+
+  <li><strong>Financial customer data:</strong> GLBA and the institution’s own policies shape what support agents may handle.</li>
+
+  <li><strong>Legal matters:</strong> Privilege and client confidentiality need their own assessment, since tokenizing names does not protect privileged content.</li>
+
+  <li><strong>Contracts and residency:</strong> Customer agreements and data location rules can rule out certain model providers or regions.</li>
+
+</ul>
+
+<h3>What Could a Compromised Agent Do With This Field</h3>
+
+<p>Treat this as a short exercise for every field above level 1:</p>
+
+<ol>
+
+  <li>Assume a hidden instruction in a document takes control of the agent.</li>
+
+  <li>List what the agent could then read, hold and send.</li>
+
+  <li>Lower any field whose exposure the business could not accept.</li>
+
+</ol>
+
+<p>A card token does not automatically grant the ability to retrieve the card number behind it, and fields at levels 2 to 4 give an attacker far less to work with. These controls reduce the damage a compromised agent can do, though they do not remove every prompt-injection or tool-security risk.</p>
+
+<h2>How to Decide What Sensitive Data AI Agents Can Access: Step by Step</h2>
+
+<p><strong>Decide what sensitive data AI agents can access by listing agents and tasks, inventorying what each task touches, classifying data, running the decision questions, recording levels in a matrix, naming destinations and enforcing outside the model.</strong></p>
+
+<p>The nine steps below turn the framework into a record your security, privacy and engineering teams can work from.</p>
+
+<h3>1. List Every Agent and the Tasks It Performs</h3>
+
+<p>Start with an inventory of agents, including the ones built into vendor products your teams already use. Break each agent into the tasks it performs, and give every task an owner from the business who can say what it needs.</p>
+
+<p>For each task, capture four details:</p>
+
+<ul>
+
+  <li><strong>Owner:</strong> Business lead who can confirm what the task needs and approve changes.</li>
+
+  <li><strong>Users:</strong> People the agent acts for, such as customers, support staff or finance teams.</li>
+
+  <li><strong>Trigger:</strong> Event that starts the task, such as a chat message, a new ticket or a scheduled run.</li>
+
+  <li><strong>Outcome:</strong> Result the task produces, from a reply to a payment or a record update.</li>
+
+</ul>
+
+<p>Tasks that share an agent often need very different access, so splitting them early keeps one broad permission from covering them all.</p>
+
+<h3>2. Inventory the Records Files Tools and Actions Each Task Touches</h3>
+
+<p>Write down everything a task can reach, one task at a time:</p>
+
+<p>Agent:     support-copilot
+Task:      Explain a disputed fee
+Records:   Customer profile, fee record, account type
+Files:     Fee schedule PDF
+Tools:     fee_lookup, refund_request
+Actions:   Refund up to the policy limit</p>
+
+<p>The inventory usually shows a tool or connector that returns far more than the task uses.</p>
+
+<h3>3. Classify Each Data Element by Sensitivity</h3>
+
+<p>Sort every field the inventory lists into a small number of tiers:</p>
+
+<ul>
+
+  <li><strong>Restricted:</strong> Cards, PHI, government IDs, bank account numbers and credentials.</li>
+
+  <li><strong>Confidential:</strong> Names, contact details, account references and confidential business context.</li>
+
+  <li><strong>Internal:</strong> Operational data with no personal or regulated content.</li>
+
+</ul>
+
+<p>Two adjustments keep the tiers honest. Combinations matter, since a name and a date of birth together carry more risk than either alone, so classify fields as the task will see them together. Free text matters too, because notes, transcripts and case narratives can hold restricted details even when the field label looks harmless.</p>
+
+<h3>4. Run Each Element Through the Decision Questions</h3>
+
+<p>Take every restricted and confidential field through the six questions. Most fields land at level 2 or 3 after the first question, and the remaining questions catch the exceptions.</p>
+
+<p>Here is the full account number from the disputed-fee task, worked through in order:</p>
+
+<ol>
+
+  <li><strong>Need:</strong> Explaining a fee requires the account type, with no use for the full number.</li>
+
+  <li><strong>Acting for:</strong> Support contractor whose own access excludes full account numbers.</li>
+
+  <li><strong>Destination:</strong> Chat reply that leaves your systems once sent.</li>
+
+  <li><strong>Reversibility:</strong> Sent replies cannot be recalled.</li>
+
+  <li><strong>Rules:</strong> GLBA and the bank’s own customer data policy.</li>
+
+  <li><strong>Compromise:</strong> Hijacked agents could send the number to an outside address.</li>
+
+</ol>
+
+<p>Every answer points the same way, so the account number sits at level 1 for this task while the fee record and account type stay at level 2.</p>
+
+<h3>5. Record the Access Level per Task in an Access Decision Matrix</h3>
+
+<p>Write each decision down with its reason, so the next review starts from evidence:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Field</th><th>Task</th><th>Level</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Card number</td><td>Refund a duplicate fee</td><td>4</td><td>Gateway needs it and the agent does not</td></tr>
+      <tr><td>Date of birth</td><td>Explain a disputed fee</td><td>1</td><td>Task never uses it</td></tr>
+      <tr><td>Customer name</td><td>Draft the reply</td><td>3</td><td>Reply needs a consistent reference</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>6. Name the Approved Destinations for Every Release</h3>
+
+<p>List each system allowed to receive an original value, such as the payment gateway or a specific enterprise API, along with the fields it may receive and the condition that allows it:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Approved destination</th><th>Fields it may receive</th><th>Condition</th></tr></thead>
+    <tbody>
+      <tr><td>Payment gateway</td><td>Card number through the proxy</td><td>Charge or refund within the policy limit</td></tr>
+      <tr><td>Carrier API</td><td>Delivery name and address</td><td>Confirmed order</td></tr>
+      <tr><td>Claims application</td><td>Name and policy number</td><td>Adjuster assigned to the claim</td></tr>
+      <tr><td>Identity verification provider</td><td>Government ID number</td><td>New customer onboarding</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Anything missing from the list is refused by default. Review it with each system owner, so a destination added for one task does not quietly become available to every agent.</p>
+
+<h3>7. Decide Which Actions Need Human Approval</h3>
+
+<p>Keep the approval list short and tied to impact. A short list keeps reviewers attentive, while a long one trains them to approve without reading.</p>
+
+<p>Three signals usually mean an action needs a person:</p>
+
+<ol>
+
+  <li>Money leaves the business above a set amount.</li>
+
+  <li>Records leave in bulk, such as an export of customer data.</li>
+
+  <li>Changes cannot be reversed, such as deletions or permission updates.</li>
+
+</ol>
+
+<p>Approvers should see the action, the record and the reason for the request. The sensitive value itself can stay tokenized on their screen unless their own role is cleared to view it.</p>
+
+<h3>8. Enforce Each Decision Outside the Model</h3>
+
+<p>Instructions in a prompt are not a security boundary, so each decision needs a control the model cannot change: an identity for each agent, connectors scoped by field, tokenization in the model path and release policy for original values. Setting these up is a project of its own, and the controls for <a class="bl-link" href="/blog/how-to-prevent-ai-agents-from-accessing-sensitive-information/">preventing AI agents from accessing sensitive information</a> walk through each one, from agent identity to release rules.</p>
+
+<p>Test the enforcement before trusting it. Seed synthetic values into the records each task touches, run the task and confirm that level 1 fields never reach the agent, level 3 fields arrive as tokens and level 4 releases reach only the named destinations.</p>
+
+<h3>9. Review Decisions Whenever Tasks Tools or Data Change</h3>
+
+<p>A new tool, connector or model can quietly change what an agent reaches. Vault access records give a history of access and release to review against the matrix, and refused release requests point to decisions that are either too tight or no longer needed.</p>
+
+<p>Revisit the matrix whenever one of these changes:</p>
+
+<ul>
+
+  <li><strong>Tools and connectors:</strong> New ones may return fields the original inventory never listed.</li>
+
+  <li><strong>Tasks:</strong> Each new task needs its own row, even when the agent already exists.</li>
+
+  <li><strong>Models and providers:</strong> Contracts, regions and retention terms may differ from the last review.</li>
+
+  <li><strong>Data sources:</strong> Documents and records added for retrieval can carry fields nobody classified.</li>
+
+</ul>
+
+<p>A scheduled review, such as once a quarter, catches the changes nobody announced.</p>
+
+<h2>What Does an AI Agent Access Decision Matrix Look Like in Practice</h2>
+
+<p><strong>An AI agent access decision matrix lists data fields against agents or tasks, with each cell showing an access level, so teams can see at a glance which agent gets a token, a fact, a release or no access for every field.</strong></p>
+
+<p>Here is a sample matrix for four agents drawn from the <a class="bl-link" href="/solutions/industries/">industries Enigma works across</a>. Numbers match the five access levels, from 1 for no access to 5 for the full value in context:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Data field</th><th>Clinic scheduling agent</th><th>Bank support agent</th><th>Law firm intake agent</th><th>Insurance claims agent</th></tr></thead>
+    <tbody>
+      <tr><td>Customer name</td><td>3</td><td>3</td><td>3</td><td>3</td></tr>
+      <tr><td>Date of birth</td><td>2</td><td>2</td><td>3</td><td>3</td></tr>
+      <tr><td>Government ID number</td><td>1</td><td>2</td><td>2</td><td>2</td></tr>
+      <tr><td>Payment card</td><td>4</td><td>2</td><td>4</td><td>4</td></tr>
+      <tr><td>Bank account number</td><td>1</td><td>3</td><td>1</td><td>4</td></tr>
+      <tr><td>Health details</td><td>1</td><td>1</td><td>5</td><td>5</td></tr>
+      <tr><td>Case or claim documents</td><td>1</td><td>1</td><td>3</td><td>3</td></tr>
+      <tr><td>API keys and credentials</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>A few cells explain the reasoning behind the rest:</p>
+
+<ul>
+
+  <li><strong>Clinic scheduling:</strong> Health details stay at level 1 because booking a slot is a non-diagnostic task, and a deposit card sits at level 4 so the charge happens at the gateway.</li>
+
+  <li><strong>Bank support:</strong> Payment cards sit at level 2, since confirming the last four digits answers most card questions.</li>
+
+  <li><strong>Law firm intake:</strong> Medical chronologies for personal injury matters put health details at level 5, with the reason recorded and the field set kept narrow.</li>
+
+  <li><strong>Insurance claims:</strong> Bank account numbers sit at level 4, because payouts go to the payment system while the agent holds a token.</li>
+
+</ul>
+
+<h2>How Enigma AI Vault Enforces What Sensitive Data AI Agents Can Access</h2>
+
+<p>Every level in the framework needs a control the model cannot override. Enigma AI Vault brings together The Vault, NoPII and Triplets with a policy layer outside the model, and each one enforces part of the decision:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Access level or decision</th><th>How Enigma enforces it</th></tr></thead>
+    <tbody>
+      <tr><td>No access</td><td>Task-specific access in The Vault, plus NoPII secret detection for credentials</td></tr>
+      <tr><td>Derived fact</td><td>Lookups on encrypted Data Vault values that let your application return a result</td></tr>
+      <tr><td>Token or reference</td><td>Deterministic tokens from Data Vault for stored fields and from NoPII in model requests and tool calls</td></tr>
+      <tr><td>Release to an approved destination</td><td>Policy outside the model, with HMAC-signed payment proxy paths on supported gateways</td></tr>
+      <tr><td>Full value in context</td><td>Controlled restoration for an authorized application, logged in vault access records</td></tr>
+      <tr><td>What the agent says</td><td>Triplets checks against approved evidence, returning supported, refused or conflicted verdicts</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Because <a class="bl-link" href="/ai-vault/">AI Vault</a> does not build, host or orchestrate agents, it works with the agent frameworks you already run, and NoPII covers nine model providers. The platform runs on infrastructure that holds PCI DSS Level 1 and SOC 2 Type II, along with an AWS Foundational Technical Review.</p>
+
+<p>Choose one agent task with sensitive fields in it, and <a class="bl-link" href="/request-demo/?which_products__select_all_that_apply_=AI%20Vault&amp;interest=ai-vault-poc">map its access decisions with our team</a> to see which levels each field can run on.</p>

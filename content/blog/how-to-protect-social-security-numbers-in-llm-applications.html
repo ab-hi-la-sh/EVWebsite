@@ -1,0 +1,372 @@
+---
+title: "How to protect Social Security numbers in LLM applications: A Complete Guide"
+slug: "how-to-protect-social-security-numbers-in-llm-applications"
+layout: "pii-style"
+metaTitle: "How to protect Social Security numbers in LLM applications: A Complete Guide"
+description: "Explore how to protect Social Security numbers in LLM applications, from where SSNs leak to tokenizing them before model calls and keeping them out of logs."
+subtitle: "To protect Social Security numbers in LLM applications, store SSNs in a vault, tokenize them before every model call, test detection on the formats your users send and restore real numbers only in authorized applications."
+date: 2026-12-15T13:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 19
+heroImage: "/assets/blog/img-05.png"
+heroAlt: "How to protect Social Security numbers in LLM applications: A Complete Guide"
+excerpt: "Explore how to protect Social Security numbers in LLM applications, from where SSNs leak to tokenizing them before model calls and keeping them out of logs."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "Can LLMs process Social Security numbers safely?"
+    a: "They can when SSNs never reach the model in plaintext. Tokenize each SSN before the model call, keep real numbers in a vault and restore them only for authorized users, so the provider and its logs hold tokens alone."
+  - q: "Why does NoPII rename the SSN label before the model call?"
+    a: "Some models refuse or warn when a prompt mentions Social Security numbers, even after the number is tokenized. Rewording the label to ID number avoids those refusals, and the original wording returns in the response."
+  - q: "How should an application display an SSN after tokenization?"
+    a: "Show the last four digits in your own interface where staff need to confirm identity, and restore the full number only for authorized users. Tokens-only mode keeps replies tokenized when nobody needs the real value."
+  - q: "Is a tokenized SSN still personal data?"
+    a: "Yes. An authorized system can reverse the token, so tokenized SSNs remain personal data under most privacy laws. Tokenization reduces how many systems hold the real number without making the data anonymous."
+  - q: "What happens to an SSN inside an uploaded document?"
+    a: "NoPII converts supported documents to text, tokenizes the SSN and sends that text in place of the file. Scans and images need OCR reading, and pages it cannot read confidently are refused before anything reaches the model."
+---
+
+<p><strong>To protect Social Security numbers in LLM applications, store SSNs in a vault, tokenize them before every model call, test detection on the formats your users send and restore real numbers only in authorized applications.</strong></p>
+
+<p>Social Security numbers reach LLM applications more often than most teams expect. Loan assistants ask applicants to confirm identity, HR and payroll bots answer questions about tax forms, tax help chats read uploaded W-2s and claims agents pull records that carry an SSN in a header field. Each of those moments can send a full SSN to a model provider and into the logs around it.</p>
+
+<p>An SSN is hard to change and opens the door to credit, tax refunds and benefits, so one leak can follow a person for years. The safer approach keeps real SSNs in a vault, replaces them with tokens before any prompt leaves your systems and restores them only where an authorized application needs them. It works with whichever model providers and frameworks your teams already use, because the protection sits beneath them.</p>
+
+<h2>Why Do Social Security Numbers Need Special Protection in LLM Applications</h2>
+
+<p><strong>Social Security numbers need special protection in LLM applications because they rarely change, unlock credit and benefits, trigger breach notification duties and spread quickly once they enter prompts, logs and indexes.</strong></p>
+
+<p>Most personal data loses value over time. Email addresses change, cards expire and phone numbers get reassigned. An SSN usually stays with a person for life, and many banks, employers, insurers and government agencies still use it to confirm identity, which makes a leaked number useful to criminals long after the original incident.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Factor</th><th>Payment card number</th><th>Social Security number</th></tr></thead>
+    <tbody>
+      <tr><td>How easily it is replaced</td><td>Reissued by the bank within days</td><td>Rarely changed, and only in limited cases</td></tr>
+      <tr><td>What it unlocks</td><td>Purchases until the card is blocked</td><td>Credit applications, tax refunds and benefit claims</td></tr>
+      <tr><td>Where it is stored</td><td>Payment systems governed by PCI DSS</td><td>HR, lending, tax, insurance and healthcare records</td></tr>
+      <tr><td>Format checks</td><td>Check digit that confirms valid numbers</td><td>Range rules only, with no check digit</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>That last row matters for LLM applications. Card numbers carry a check digit that helps tools confirm a real match, while SSNs follow range rules, so detection leans more on format, context and labels. Our explainer on <a class="bl-link" href="/blog/what-is-pii/">what is PII</a> shows where SSNs sit among the most sensitive identifiers.</p>
+
+<h2>Where Do Social Security Numbers Enter and Spread in LLM Applications</h2>
+
+<p><strong>Social Security numbers enter LLM applications through chats, call transcripts, uploaded tax and ID documents, retrieval sources, tool results and system prompts, then spread into model logs, traces, vector stores and memory.</strong></p>
+
+<p>SSNs seldom arrive through a single form field. They come in through several routes at once:</p>
+
+<ol>
+
+  <li><strong>Typed chat and forms:</strong> Applicants type their SSN to prove identity or to ask about an application.</li>
+
+  <li><strong>Call transcripts:</strong> Voice assistants and contact center tools turn spoken digits into text.</li>
+
+  <li><strong>Uploaded documents:</strong> W-2s, 1099s, tax returns, benefit letters and ID scans carry SSNs on the page.</li>
+
+  <li><strong>Retrieval sources:</strong> Case files and HR records indexed for search return passages with SSNs inside them.</li>
+
+  <li><strong>Tool results:</strong> HR, payroll and loan systems return full employee or applicant records to an agent.</li>
+
+  <li><strong>System prompts:</strong> Applications that paste customer profiles into the prompt send every field along with them.</li>
+
+</ol>
+
+<p>Once an SSN reaches the model request, copies form in places the original system never governed:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Place</th><th>How SSNs get there</th></tr></thead>
+    <tbody>
+      <tr><td>Model provider logs</td><td>Full prompts sent with each request</td></tr>
+      <tr><td>Application logs and traces</td><td>Debug settings and tracing tools capture request bodies</td></tr>
+      <tr><td>Vector stores</td><td>Documents indexed for retrieval become searchable chunks</td></tr>
+      <tr><td>Agent memory</td><td>Session summaries save identity details for later conversations</td></tr>
+      <tr><td>Helpdesk and CRM notes</td><td>Assistants copy details into tickets and case history</td></tr>
+      <tr><td>Fine-tuning data</td><td>Conversation exports reused for training keep every number in them</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Our breakdown of <a class="bl-link" href="/blog/pii-risks-in-llms/">PII risks in LLMs</a> covers how the same spread happens across chat, retrieval and agent features.</p>
+
+<h2>What Are the Risks of Exposing Social Security Numbers to LLMs</h2>
+
+<p><strong>Exposing Social Security numbers to LLMs puts them in third-party logs, lets models repeat them in answers, lets odd formats slip past detection, leaves SSNs in documents unchecked and can trigger model refusals.</strong></p>
+
+<p>Most of these risks come from normal use. They appear when a team tests with clean sample data and then meets the way real customers write, speak and upload.</p>
+
+<h3>SSNs Held by Third-Party Model Providers</h3>
+
+<p>Every prompt is a data transfer. Once an SSN sits inside a prompt, its fate depends on terms your team does not control:</p>
+
+<ul>
+
+  <li><strong>Logging:</strong> Request logs on the provider’s side can hold the full prompt.</li>
+
+  <li><strong>Retention:</strong> Copies stay for as long as the provider’s retention settings allow.</li>
+
+  <li><strong>Location:</strong> Processing may happen in regions outside your own.</li>
+
+  <li><strong>Deletion:</strong> Removing it later relies on the provider’s processes and timelines.</li>
+
+</ul>
+
+<p>A breach notification analysis has to count that copy as well.</p>
+
+<h3>SSNs Repeated Back in Model Responses</h3>
+
+<p>Models often echo what they receive. A customer asks a lending assistant to check an application, and the reply opens by confirming the full SSN on file. That one answer then travels further:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Where the reply lands</th><th>Who can read it there</th></tr></thead>
+    <tbody>
+      <tr><td>Chat transcript</td><td>Support staff and anyone with transcript access</td></tr>
+      <tr><td>Helpdesk ticket</td><td>Every agent working the queue</td></tr>
+      <tr><td>Email summary</td><td>The recipient, plus every system that archives mail</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>Formats That Slip Past Simple Patterns</h3>
+
+<p>A pattern that only matches the dashed format misses most of what real users send:</p>
+
+<p>987-65-4321                       dashed
+987 65 4321                       spaced
+987654321                         no separators
+nine eight seven, six five...     spoken digits in a transcript
+my social ends in 4321            partial number with context
+9XX-7X-XXXX                       ITIN, which shares the SSN shape</p>
+
+<p>Each line can reach the model unless detection covers it, and an ITIN in the same shape raises its own question about whether it is caught.</p>
+
+<h3>SSNs Inside Documents, Scans and Images</h3>
+
+<p>Tax forms, pay stubs and benefit letters often arrive as files, and each kind hides the SSN differently. When an application passes the file straight to a model that reads documents or images, the number on the page goes with it:</p>
+
+<ul>
+
+  <li><strong>PDFs and spreadsheets:</strong> SSNs sit in a text layer or cell that text checks on the chat message never look at.</li>
+
+  <li><strong>Scans and photos:</strong> Numbers exist only as pixels until something reads the image.</li>
+
+  <li><strong>Handwritten forms:</strong> Automated reading of handwriting is unreliable, so the digits can be misread or missed.</li>
+
+</ul>
+
+<h3>Model Refusals When an SSN Label Appears</h3>
+
+<p>Some models hesitate when a prompt mentions Social Security numbers, even after the number itself is replaced. A prompt that pairs the SSN label with a token can still lead to a refusal or a warning, which breaks the application for an ordinary support question. Rewording the label to a neutral term avoids that without changing what the model needs to know.</p>
+
+<h2>Redaction vs Masking vs Tokenization for Social Security Numbers in LLMs</h2>
+
+<p><strong>Redaction removes the SSN, masking hides it behind a placeholder and tokenization replaces it with a reversible token, so only tokenization keeps model answers accurate while letting your application restore the real number.</strong></p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Method</th><th>What the model sees</th><th>Restorable by the app</th><th>Effect on answers</th><th>Best fit</th></tr></thead>
+    <tbody>
+      <tr><td>Redaction</td><td>Blank space or [REDACTED]</td><td>No</td><td>Model loses track of which record is which</td><td>Documents shared outside the business</td></tr>
+      <tr><td>Masking</td><td>Generic label such as [SSN]</td><td>No</td><td>Several people blur into one placeholder</td><td>Quick internal tests</td></tr>
+      <tr><td>Partial display</td><td>Last four digits</td><td>No, from the prompt alone</td><td>Enough for confirmation, risky in bulk</td><td>Screens where staff verify identity</td></tr>
+      <tr><td>Tokenization</td><td>Consistent token for each SSN</td><td>Yes, through an authorized path</td><td>Model keeps each person distinct</td><td>Production LLM applications</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Tokenization is the method that fits most LLM applications. Each SSN gets the same token every time it appears, so the model can follow one applicant across a conversation, and your application restores the real value in the response. NoPII pairs that with label rewording, so the model sees a neutral phrase next to the token:</p>
+
+<p>Before:  Customer Maria Chen, SSN 987-65-4321, asked why her loan is on hold.
+After:   Customer [PERSON: aBcDeFgH12], ID number [US_SSN: iJkLmNoPqR],
+         asked why her loan is on hold.</p>
+
+<p>The SSN label becomes ID number on the way to the model and returns to its original wording in the response. Our explainer on <a class="bl-link" href="/blog/pii-tokenization-for-ai/">PII tokenization for AI</a> covers why consistent tokens keep answers accurate where masking falls short.</p>
+
+<h2>How to Protect Social Security Numbers in LLM Applications: Step by Step</h2>
+
+<p><strong>Protect Social Security numbers in LLM applications by mapping where SSNs enter, keeping them in a vault, tokenizing them before model calls, testing real formats, covering documents and embeddings and restoring them only for authorized users.</strong></p>
+
+<p>The steps move from knowing where SSNs live, to keeping them out of the model, to controlling when the real number comes back.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Step</th><th>What it protects</th></tr></thead>
+    <tbody>
+      <tr><td>Map every path SSNs take</td><td>Shared view of inputs, tools and stores</td></tr>
+      <tr><td>Decide whether the full SSN is needed</td><td>Amount of SSN data the application touches</td></tr>
+      <tr><td>Store SSNs in a vault</td><td>Databases, CRMs and warehouses</td></tr>
+      <tr><td>Tokenize SSNs before model calls</td><td>Content sent to the model provider</td></tr>
+      <tr><td>Test detection on real formats</td><td>Gaps between sample data and live data</td></tr>
+      <tr><td>Cover embeddings and vector stores</td><td>Search indexes built from documents</td></tr>
+      <tr><td>Handle documents and scans</td><td>Tax forms, ID scans and benefit letters</td></tr>
+      <tr><td>Restore SSNs only for authorized users</td><td>Points where real numbers reappear</td></tr>
+      <tr><td>Keep SSNs out of logs and memory</td><td>Copies created after the model call</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>1. Map Every Path SSNs Take Into the Application</h3>
+
+<p>List each route from the previous section for your own application: chat inputs, transcripts, uploads, retrieval sources, tool calls and system prompts. For each one, note which system sends the data, which model provider receives it and where logs, traces and memory keep copies. The map usually turns up at least one route nobody planned for, such as a tool that returns full employee records when the assistant only needed a job title.</p>
+
+<h3>2. Decide Whether the Application Needs the Full SSN at All</h3>
+
+<p>Many features never need the full number. A benefits assistant can confirm identity with the last four digits and a date of birth checked in your own system, and a loan assistant can work from an application ID. Ask two questions for every feature:</p>
+
+<ul>
+
+  <li><strong>Does the business need to see this SSN again, or only act on it?</strong> Verification results and application IDs often do the job.</li>
+
+  <li><strong>Could the system keep a token in place of the number?</strong> Tokens support lookups and joins without exposing the value.</li>
+
+</ul>
+
+<p>Every feature that drops the full SSN removes one more path to protect.</p>
+
+<h3>3. Store SSNs in a Vault and Keep Only Tokens in Your Database</h3>
+
+<p>Where the business does need the full SSN, keep it in one protected place. <a class="bl-link" href="/vault/data-vault/">Enigma Data Vault</a> stores the SSN and returns a token, which goes into the column where the SSN used to be:</p>
+
+<p>Sent to the vault:   987-65-4321
+Token returned:      Ry0Ixd1qP8vKmN3aBcDeFg
+Stored in your app:  applicants.ssn_token = Ry0Ixd1qP8vKmN3aBcDeFg</p>
+
+<p>Each value is encrypted at the field level with AES-256, using per-customer keys, and exact-match lookup on encrypted values lets your application still find a record by SSN. Deterministic tokens keep joins and deduplication working across systems, and records can be set to expire anywhere from 60 seconds to seven years, so SSNs collected for a one-time check do not linger.</p>
+
+<h3>4. Confirm SSN Detection and Tokenize Before Every Model Call</h3>
+
+<p>Customers will still type or paste SSNs, so the model path needs its own protection. NoPII sits between your application and the model provider, and US Social Security numbers are among the entity types it detects by default, alongside names, emails, phone numbers, locations, US passport and driver’s license numbers, card numbers, IBANs, IP addresses and credentials. Confirm the setting in the admin console before launch.</p>
+
+<p>Detection runs on message content, system prompts, tool call arguments and tool results, which matters for agents that pass employee or applicant records between tools. Each SSN becomes a deterministic token, and tokens in the response are restored before your application sees them. If detection or tokenization cannot complete, the request is blocked and nothing reaches the model. <a class="bl-link" href="/nopii/">NoPII</a> needs only a base URL change in your existing LLM client.</p>
+
+<h3>5. Test Detection Against the SSN Formats Your Users Send</h3>
+
+<p>Detection covers enabled types above a confidence threshold, which defaults to 0.4, and a value it does not identify as PII goes to the model unchanged. That makes testing on your own data essential:</p>
+
+<ol>
+
+  <li><strong>Collect real formats:</strong> Pull anonymized examples of how SSNs appear in your chats, transcripts and documents, including spaced, unseparated and partial numbers.</li>
+
+  <li><strong>Use synthetic numbers:</strong> Test with SSNs that belong to no one, such as the range the SSA reserves for advertising, never with real customer data.</li>
+
+  <li><strong>Run Detection Preview:</strong> Check each format in the admin console tool before changing production settings.</li>
+
+  <li><strong>Check tax IDs separately:</strong> NoPII rewords ITIN, TIN and EIN labels to a neutral phrase, detects EINs as a beta type and lists no separate ITIN entity type, so confirm how your ITIN examples are handled.</li>
+
+  <li><strong>Tune the threshold:</strong> Lower thresholds catch more and higher ones reduce false matches, so set it against your own examples.</li>
+
+</ol>
+
+<p>For terms the detector cannot know, such as an internal employee reference that maps to an SSN, always-tokenized terms let you add up to 500 custom terms that are replaced wherever they occur.</p>
+
+<h3>6. Tokenize SSNs Before They Reach Embeddings and Vector Stores</h3>
+
+<p>A vector database built from HR files or loan documents is a second copy of every SSN inside them. NoPII proxies the embeddings endpoint for supported providers and tokenizes each input before it is embedded, so the index holds tokens, and consistent tokens still let a search for one person find every document about them. Three habits keep the index clean over time:</p>
+
+<ol>
+
+  <li>Index tokenized text only, including when documents are re-embedded.</li>
+
+  <li>Link each chunk to its source record.</li>
+
+  <li>Delete the chunks when the source record is deleted.</li>
+
+</ol>
+
+<h3>7. Handle W-2s, SSN Cards and Scanned Forms Safely</h3>
+
+<p>Uploaded documents need their own path. By default, NoPII converts PDFs with a text layer, .docx and .xlsx files, CSV, JSON and similar formats to text, scans that text and sends the tokenized version in place of the file, so the file itself never reaches the provider. If any page cannot be read, the whole request is refused, and legacy .doc and .xls files are refused as unsupported.</p>
+
+<p>Scanned pages and image files can be read by OCR, currently in beta and available on selected plans. A few limits shape how you use it:</p>
+
+<ul>
+
+  <li><strong>Inline images:</strong> Images placed directly in chat requests are forwarded as they are unless reading by OCR is turned on.</li>
+
+  <li><strong>Low-confidence pages:</strong> Pages read below the confidence floor are refused, which keeps uncertain text from passing silently.</li>
+
+  <li><strong>Handwriting:</strong> OCR does not read handwriting reliably, so handwritten SSNs need review or another capture route.</li>
+
+</ul>
+
+<p>Store the original tax forms and ID scans in <a class="bl-link" href="/vault/file-vault/">Enigma File Vault</a>, which encrypts each file with its own data key and shares it through short-lived links, so the source document stays protected after the text has been processed.</p>
+
+<h3>8. Restore SSNs Only Where an Authorized Application Needs Them</h3>
+
+<p>Tokenizing is safe to allow widely, while revealing a real SSN needs rules. NoPII allows a reveal only for the user who created the token, the session it was created in, a time-limited reveal grant that records a reason, or a server key given explicit reveal rights. Every other request is refused per token, and while NoPII’s shared cache is unavailable, every reveal is refused.</p>
+
+<p>Applications that never need the real number on the way back can use tokens-only mode, which keeps the reply tokenized so neither the browser nor the backend sees the SSN. Where staff do need to confirm identity, showing the last four digits in your own interface usually serves the purpose without revealing the full number.</p>
+
+<h3>9. Keep SSNs Out of Logs, Traces and Memory</h3>
+
+<p>Downstream logs and traces in the protected path see tokens, and NoPII’s audit entries record the token, a masked form of the value, entity type, confidence, session, provider, model and timestamp, with plaintext never written to the log. Reveal attempts are logged per token, refusals included, which helps spot repeated attempts to see numbers someone does not own.</p>
+
+<p>Retention needs a decision too. Tokens carry a lifetime, and when one expires, the mapping behind it is permanently deleted. Match those lifetimes to your records policy, keep agent memory to tokens and case IDs, and purge tokens when a deletion request or retention limit applies.</p>
+
+<h3>Test the Full Path With Synthetic SSNs Before Launch</h3>
+
+<p>Seed test conversations, documents and tool results with synthetic SSNs, then check each area before real users arrive:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Area</th><th>What a pass looks like</th></tr></thead>
+    <tbody>
+      <tr><td>Prompts</td><td>Every format in the test set reaches the model as a token</td></tr>
+      <tr><td>Responses</td><td>Replies show restored values only where the application allows</td></tr>
+      <tr><td>Documents</td><td>Test W-2s and scans are converted and tokenized, or refused</td></tr>
+      <tr><td>Search index</td><td>Embedded chunks hold tokens and still return the right records</td></tr>
+      <tr><td>Logs and traces</td><td>Searches find no synthetic SSNs in plaintext</td></tr>
+      <tr><td>Reveals</td><td>Requests from the wrong user or session are refused and logged</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Any synthetic SSN found in plaintext outside the vault marks a path that skipped protection. Fix it before launch and rerun the tests whenever a new input route or tool is added.</p>
+
+<h2>Which Laws and Rules Apply to Social Security Numbers in LLM Applications</h2>
+
+<p><strong>SSNs in LLM applications fall under the same laws as SSNs anywhere else, including the FTC Safeguards Rule for financial businesses, HIPAA for health records, state SSN and breach laws and IRS expectations for tax preparers.</strong></p>
+
+<p>Putting an LLM in the path does not create new SSN rules, though it adds systems those rules now reach. The model provider, tracing tools and vector stores all become places where the number is stored or transmitted.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Rule or law</th><th>Who it applies to</th><th>What it means for SSNs in LLM applications</th></tr></thead>
+    <tbody>
+      <tr><td>FTC Safeguards Rule under GLBA</td><td>Many non-bank financial businesses, including lenders, brokers and tax preparers</td><td>Customer data in prompts, logs and vendors falls under the written security program</td></tr>
+      <tr><td>HIPAA</td><td>Covered entities and business associates</td><td>SSNs in health records are PHI, so vendors that receive them need a BAA</td></tr>
+      <tr><td>SSN display and transmission laws in states such as California</td><td>Organizations collecting SSNs from residents of those states</td><td>Limits on displaying SSNs and sending them over the internet without protection</td></tr>
+      <tr><td>Breach notification laws across the states</td><td>Any business holding residents’ personal information</td><td>SSN exposure commonly triggers notification duties</td></tr>
+      <tr><td>IRS data security expectations</td><td>Professional tax preparers</td><td>A written information security plan that covers every system holding taxpayer data</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Each of these rules looks at the whole environment: contracts, access controls, retention and the people involved. Tokenization reduces how many systems hold real SSNs, while compliance still depends on the complete program your legal and security teams maintain.</p>
+
+<h2>How Enigma NoPII Protects Social Security Numbers in LLM Applications</h2>
+
+<p>Follow one Social Security number through an application built on Enigma, and each stop shows a different layer at work.</p>
+
+<ul>
+
+  <li><strong>Stored once:</strong> Each SSN enters Data Vault at capture, and your database, CRM and warehouse keep only its token.</li>
+
+  <li><strong>Hidden from the model:</strong> NoPII detects the SSN in messages, system prompts, tool calls, tool results, documents and supported embeddings, replaces it with a token, rewords the label and blocks the request if protection cannot complete.</li>
+
+  <li><strong>Restored with rules:</strong> Real values come back only for the user or session that owns them, or under a recorded grant, and tokens-only mode keeps them hidden end to end where nobody needs them.</li>
+
+  <li><strong>Recorded without plaintext:</strong> Audit and reveal logs show which token was used, by whom and when, while the SSN itself never appears in them.</li>
+
+</ul>
+
+<p>NoPII works with OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, Mistral, Groq, Together and Fireworks, as a managed service or a self-hosted edition. It is built on Enigma Vault infrastructure that holds PCI DSS Level 1 and SOC 2 Type II, and a BAA is available for teams handling SSNs inside health records. For agents that look up applicants, file claims or update payroll, <a class="bl-link" href="/ai-vault/">Enigma AI Vault</a> adds task-specific access and release decisions made outside the model.</p>
+
+<p>The quickest way to see the difference is with your own data. Point your LLM client at NoPII, send a few synthetic SSNs in the formats your users write and check what the model receives, using the <a class="bl-link" href="https://app.nopii.co">free NoPII tier</a> with no credit card required.</p>

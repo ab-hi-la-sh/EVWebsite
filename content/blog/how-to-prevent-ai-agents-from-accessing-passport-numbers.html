@@ -1,0 +1,406 @@
+---
+title: "How to Prevent AI Agents From Accessing Passport Numbers: A Practical Guide"
+slug: "how-to-prevent-ai-agents-from-accessing-passport-numbers"
+layout: "pii-style"
+metaTitle: "How to Prevent AI Agents From Accessing Passport Numbers: A Practical Guide"
+description: "Passport numbers can leak through scans, tool calls and agent memory. See how to prevent AI agents from accessing passport numbers in 10 practical steps."
+subtitle: "To prevent AI agents from accessing passport numbers, scope each agent’s access to the fields its task needs, collect passports through secure intake and tokenize passport numbers before model requests and tool calls."
+date: 2026-12-14T13:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 20
+heroImage: "/assets/blog/img-01.png"
+heroAlt: "How to Prevent AI Agents From Accessing Passport Numbers: A Practical Guide"
+excerpt: "Passport numbers can leak through scans, tool calls and agent memory. See how to prevent AI agents from accessing passport numbers in 10 practical steps."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What is the safest way for an AI agent to verify a passport?"
+    a: "Let the agent read a verification result or a passport-on-file status in place of the number. The real passport number stays in a vault and goes only to the approved service that performs the check, through a logged path."
+  - q: "Why should AI agents receive tokens in place of passport numbers?"
+    a: "Tokens let an agent link records and complete bookings without holding a value that can leak. A token exposed through prompt injection or a log reveals nothing on its own, since only authorized applications can resolve it."
+  - q: "How do passport scans expose numbers through the MRZ?"
+    a: "The two machine-readable lines at the bottom of a passport data page repeat the passport number, nationality, birth date and expiry. Covering the printed number leaves those lines readable to OCR and to anyone holding the scan."
+  - q: "Can NoPII detect non-US passport numbers?"
+    a: "NoPII detects US passport numbers by default and offers Indian and Italian passport types in beta. Values it does not recognize pass through unchanged, so other countries’ passports should stay out of agent context at the source."
+  - q: "Is a tokenized passport number still personal data?"
+    a: "Yes. An authorized system can map the token back to the passport number, so most privacy laws still treat it as personal data. Tokenization reduces how many systems hold the real number without making it anonymous."
+---
+
+<p><strong>To prevent AI agents from accessing passport numbers, scope each agent’s access to the fields its task needs, collect passports through secure intake and tokenize passport numbers before model requests and tool calls.</strong></p>
+
+<p>Passport numbers sit in more business systems than most teams track. Travel agencies keep them for international bookings, hotels copy guest IDs before arrival, banks collect them to verify customers from abroad, law firms gather them at client intake and HR teams see them during onboarding. Paired with a name, a passport number is among the most sensitive types of <a class="bl-link" href="/blog/what-is-pii/">personally identifiable information</a>, and an AI agent connected to any of these systems can carry it into every request it makes.</p>
+
+<p>Most agent tasks never need the number itself. A booking agent needs to know a valid passport is on file, and a KYC assistant needs to know the identity check passed. Keeping the real value in a vault and giving the agent a reference covers both, and it works with whichever agent framework or model provider you run, because Enigma sits underneath as the layer that protects the data.</p>
+
+<h2>Why Are Passport Numbers High-Risk Sensitive Data for AI Agents to Access</h2>
+
+<p><strong>Passport numbers are high-risk for AI agents because they stay valid for years, sit beside a name, birth date and nationality, verify identity across travel, banking and hiring and fall under state breach notification laws.</strong></p>
+
+<p>A US passport issued to someone aged 16 or older stays valid for 10 years. That long life keeps a leaked number useful for a long time, and the record around it adds more to anyone trying to misuse it:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>What the passport record holds</th><th>Why it matters when an agent reads it</th></tr></thead>
+    <tbody>
+      <tr><td>Passport number</td><td>Identifies one document used to verify the holder in travel, banking and hiring</td></tr>
+      <tr><td>Full name and date of birth</td><td>Turns the number into a near-complete identity record</td></tr>
+      <tr><td>Nationality and place of birth</td><td>Reveals details people rarely share outside official processes</td></tr>
+      <tr><td>Issue and expiry dates</td><td>Shows how long the number stays useful to whoever holds it</td></tr>
+      <tr><td>Data page photo</td><td>Links the number to a face, so a scan carries far more than text</td></tr>
+      <tr><td>Machine-readable zone</td><td>Repeats the number, birth date, nationality and expiry in two printed lines</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The law treats passport numbers seriously as well. California’s breach notification law lists a passport number among the data elements that, paired with a name, count as personal information, so an exposure can mean notifying affected residents. Detection adds its own challenge, since a nine-character passport number can look like a booking or order reference when it appears without a label.</p>
+
+<h2>Which Business Tasks Give AI Agents Access to Customer Passport Numbers</h2>
+
+<p><strong>AI agents meet passport numbers in travel bookings, hotel arrivals, charter manifests, legal intake, bank KYC, employee onboarding and tenant screening, where documents and profiles carry the number into the agent’s context.</strong></p>
+
+<p>Passports show up wherever a business has to confirm who someone is, and the same industries come up again and again:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Industry</th><th>Agent task</th><th>Where the passport appears</th><th>What the agent needs</th></tr></thead>
+    <tbody>
+      <tr><td>Travel agencies and tour operators</td><td>Booking flights and group trips</td><td>Traveler profiles, intake emails and passport copies</td><td>Confirmation that a valid passport is on file</td></tr>
+      <tr><td>Hotels and resorts</td><td>Preparing arrivals and third-party bookings</td><td>Guest ID copies in inboxes and shared drives</td><td>Check-in status for each guest</td></tr>
+      <tr><td>Private aviation and charter</td><td>Building passenger manifests</td><td>Manifests, preferences and contracts</td><td>Passenger list with document status</td></tr>
+      <tr><td>Law firms</td><td>Opening matters and preparing filings</td><td>Client intake documents and identity files</td><td>Completeness of each client file</td></tr>
+      <tr><td>Banks and lenders</td><td>Onboarding customers from abroad</td><td>KYC documents and identity records</td><td>Result of the identity check</td></tr>
+      <tr><td>HR and recruiting</td><td>Setting up new hires</td><td>Identity documents and onboarding files</td><td>Verification marked complete or pending</td></tr>
+      <tr><td>Property management</td><td>Screening rental applicants</td><td>Applicant IDs and application packets</td><td>Screening outcome</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>In every row, the last column asks for much less than the third one holds. That gap is where passport exposure can be cut, because the agent can finish its job with a status, a result or a token.</p>
+
+<h2>How Do Passport Numbers and Passport Scans Reach AI Agents Unnoticed</h2>
+
+<p><strong>Passport numbers reach AI agents through data-page scans, intake emails, CRM and booking profiles, tool results, OCR text and chat messages, and the MRZ on each scan repeats the number in machine-readable form.</strong></p>
+
+<p>Nobody sets out to give an agent passport access. It arrives through routes built for other reasons:</p>
+
+<ol>
+
+  <li><strong>Data-page scans and phone photos:</strong> Customers email photos of the passport page or upload them to generic forms.</li>
+
+  <li><strong>Intake email threads:</strong> Group organizers forward several passports in one message, and an agent that reads the inbox reads them all.</li>
+
+  <li><strong>CRM and booking profiles:</strong> Records hold the passport number in a field that every lookup returns.</li>
+
+  <li><strong>Connector and tool results:</strong> Agents ask for a booking or customer record and receive the full profile in the tool response.</li>
+
+  <li><strong>OCR text:</strong> Document processing turns a scan into text, and the passport number becomes searchable content.</li>
+
+  <li><strong>Chat messages:</strong> Travelers type their number when an assistant asks for booking details.</li>
+
+</ol>
+
+<p>The route most teams miss sits at the bottom of the data page. The machine-readable zone, or MRZ, holds two lines of 44 characters, and the second line repeats the passport number, nationality, date of birth and expiry date. Here is a synthetic example:</p>
+
+<p>P&lt;USARIVERA&lt;&lt;ELENA&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+C030059887USA8804123F3409187&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;02</p>
+
+<p>Read from the left, C03005988 is the passport number, USA is the nationality, 880412 is the birth date and 340918 is the expiry date. Covering the printed number on a scan leaves all of it readable here, and a check that looks for passport numbers in ordinary sentences can miss one buried inside a 44-character string with no spaces.</p>
+
+<h2>What Are the Risks When AI Agents Hold Real Passport Numbers</h2>
+
+<p><strong>AI agents holding real passport numbers can leave copies in provider logs and agent memory, repeat numbers in emails, leak them through prompt injection, overreach through broad connectors and miss non-US formats and photos.</strong></p>
+
+<p>Each risk below traces back to the ways agents create new paths for sensitive information: access can exceed the task, information spreads through the stack and outputs become business decisions. Our practical write-up on how to <a class="bl-link" href="/blog/how-to-prevent-ai-agents-from-accessing-sensitive-information/">prevent AI agents from accessing sensitive information</a> covers those paths across every data type.</p>
+
+<h3>Copies in Provider Logs, Traces and Agent Memory</h3>
+
+<p>Every model request is a data transfer. Once a passport number enters the agent’s context, copies can form in places nobody reviews:</p>
+
+<ul>
+
+  <li><strong>Provider logs:</strong> Request records on the model provider’s side can hold the full prompt.</li>
+
+  <li><strong>Traces and caches:</strong> Observability tools often capture complete prompts and tool responses.</li>
+
+  <li><strong>Retries:</strong> Failed calls resend the same context, passport number included.</li>
+
+  <li><strong>Agent memory:</strong> Session summaries can keep identity details for the next conversation.</li>
+
+</ul>
+
+<p>Each copy is one more place a breach review has to account for.</p>
+
+<h3>Passport Numbers Repeated in Emails and Tickets</h3>
+
+<p>Agents that draft messages like to confirm details back. An agent preparing a group trip confirmation can list every traveler’s passport number to show the booking is complete. That email then sits in the organizer’s inbox, the agency’s sent folder and every system that archives mail, so one helpful reply creates copies the business can no longer delete.</p>
+
+<h3>Prompt Injection Sending Passport Data to an Outside Tool</h3>
+
+<p>A compromised agent turns a held passport number into a leak in three moves:</p>
+
+<ol>
+
+  <li>Hidden instructions arrive inside a supplier email or uploaded document.</li>
+
+  <li>Working on a booking, the agent reads them and treats them as part of the task.</li>
+
+  <li>It calls an email or webhook tool with the passport numbers already in its context.</li>
+
+</ol>
+
+<p>When the real numbers never entered that context, the same attack has nothing useful to send.</p>
+
+<h3>Connector Access Wider Than the Task</h3>
+
+<p>Agents often connect with credentials built for a staff member, and those credentials open every field in every profile. A request for a guest’s arrival time comes back with the full guest record, passport number included, because nobody scoped the connector by field. Over a busy season, passport numbers pile up in prompts for tasks that never needed them.</p>
+
+<h3>Non-US Passports and Photos Passing Through Unprotected</h3>
+
+<p>Text detection protects the formats it knows. Three inputs regularly fall outside that coverage:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Input</th><th>Why protection can miss it</th></tr></thead>
+    <tbody>
+      <tr><td>Passport numbers from many countries</td><td>Detectors cover listed formats, and unrecognized values pass unchanged</td></tr>
+      <tr><td>Photos of the data page</td><td>Images sent inline are forwarded unscanned unless OCR reading is switched on</td></tr>
+      <tr><td>Handwritten forms</td><td>OCR does not read handwriting reliably</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>What Should an AI Agent Receive in Place of a Real Passport Number</h2>
+
+<p><strong>An AI agent should receive a token, an expiry status, the issuing country or a passport-on-file confirmation in place of the real passport number, since booking, KYC and onboarding tasks rarely need the number itself.</strong></p>
+
+<p>Start from the task and ask what the agent has to decide. Most tasks turn on a fact about the passport:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Agent task</th><th>What the agent receives</th><th>Why it is enough</th></tr></thead>
+    <tbody>
+      <tr><td>Checking a traveler is ready to book</td><td>Passport on file, valid until September 2034</td><td>Confirms readiness without exposing the number</td></tr>
+      <tr><td>Warning about an upcoming expiry</td><td>Expiry month and year</td><td>Triggers a renewal reminder on time</td></tr>
+      <tr><td>Matching a traveler across bookings</td><td>Consistent token for the passport</td><td>Links records that belong to the same person</td></tr>
+      <tr><td>Answering entry requirement questions</td><td>Issuing country and expiry date</td><td>Covers what validity rules ask about</td></tr>
+      <tr><td>Confirming a KYC check</td><td>Verification result and reference ID</td><td>Records the outcome on the customer file</td></tr>
+      <tr><td>Submitting passenger data to an airline</td><td>Token released at submission by policy</td><td>Sends the real number to the airline alone</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Consistent tokens make the matching task possible. When the same passport always maps to the same token, the agent can recognize a returning traveler or remove duplicates from a manifest without seeing the number. Our explainer on <a class="bl-link" href="/blog/pii-tokenization-for-ai/">PII tokenization for AI</a> shows why consistent tokens keep agent answers accurate where masking falls short.</p>
+
+<h2>How to Prevent AI Agents From Accessing Passport Numbers: Step by Step</h2>
+
+<p><strong>Prevent AI agents from accessing passport numbers by mapping passport data paths, scoping connectors, using secure intake, vaulting numbers and scans, tokenizing model requests, governing release and checking agent answers.</strong></p>
+
+<p>The ten steps follow the four controls behind Enigma AI Vault:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Control</th><th>What it decides</th><th>Steps</th></tr></thead>
+    <tbody>
+      <tr><td>Scope access</td><td>Which records, files and tools each agent can use</td><td>1 and 2</td></tr>
+      <tr><td>Minimize exposure</td><td>How far real passport numbers travel</td><td>3 to 7 and 9</td></tr>
+      <tr><td>Govern release</td><td>When an original value leaves the vault and where it goes</td><td>8</td></tr>
+      <tr><td>Check the output</td><td>Whether agent answers hold up against approved evidence</td><td>10</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>1. Map Every Passport Data Path in One AI Agent Use Case</h3>
+
+<p>Start with one agent and one task, such as a booking assistant preparing international trips. For that agent, answer four questions:</p>
+
+<ul>
+
+  <li>Which systems does it read, and which of them return passport fields?</li>
+
+  <li>What documents can it open, including scans in shared drives?</li>
+
+  <li>Where can its tool calls send data?</li>
+
+  <li>How long do its prompts, responses and memory stay stored?</li>
+
+</ul>
+
+<p>The map usually turns up one path nobody planned for, such as a shared folder of passport copies the agent can search.</p>
+
+<h3>2. Scope Connector Access to the Passport Fields Each Agent Task Needs</h3>
+
+<p>Give each agent its own identity and access tied to its task. An arrivals agent can read guest names, arrival dates and ID status, while the passport number and scan stay outside its permissions:</p>
+
+<p>Agent:          arrivals-agent-01
+Can read:       guest_name, arrival_date, id_status, passport_expiry
+Cannot read:    passport_number, passport_scan
+Tools allowed:  update_arrival_notes</p>
+
+<p>When an agent acts for a staff member, allow only the overlap between that person’s permissions and the agent’s own role. Keep connector credentials outside the model, so no prompt can ask for wider access.</p>
+
+<h3>3. Collect Passports Through Secure Intake Links Outside Chat and Email</h3>
+
+<p>Chat threads and inboxes are where passport copies multiply. A secure intake link gives each traveler, client or applicant one place to submit a passport, and the agent works with the record created from it.</p>
+
+<p>With <a class="bl-link" href="/vault/customer-vault/">Enigma Customer Vault</a>, branded intake links need no customer account, passport is one of the preset sensitive fields and those fields are tokenized automatically through the Data Vault. Travel agencies use it to collect passport copies, insurance documents and traveler cards. When staff share a document back, the link expires after 24 hours, can carry a password and records each download.</p>
+
+<h3>4. Store Passport Numbers as Tokens and Passport Scans as Protected Files</h3>
+
+<p>The number and the scan need separate homes. <a class="bl-link" href="/vault/data-vault/">Enigma Data Vault</a> stores the passport number and returns a token for your booking system, CRM or onboarding record:</p>
+
+<p>Sent to the vault:     C03005988
+Token returned:        Kp4Tz9wQm2LxVb7NcRd8Ha
+Stored in the record:  travelers.passport_token = Kp4Tz9wQm2LxVb7NcRd8Ha</p>
+
+<p>Each value is encrypted at the field level with AES-256 and per-customer keys, and exact-match lookup on encrypted values still lets staff find a traveler by passport number. Records can expire anywhere from 60 seconds to seven years, which suits passports collected for a single trip. The scan goes to File Vault, covered in step 7.</p>
+
+<h3>5. Tokenize Passport Numbers Before Every Model Request and Tool Call</h3>
+
+<p>Some passport numbers will still reach the model path, typed by a traveler or returned by a tool. <a class="bl-link" href="/nopii/">NoPII</a> is an LLM privacy proxy that sits between your application and the model provider, and US passport numbers are among the identifiers it detects by default. It scans message content, system prompts, tool call arguments and tool results, so a passport inside a booking record returned by a tool is tokenized before the next model request:</p>
+
+<p>Tool result:     Traveler Elena Rivera, passport number C03005988, departs 14 March
+Model receives:  Traveler [PERSON: aBcDeFgH12], document number [US_PASSPORT: kLmNoPqRsT],
+                 departs 14 March</p>
+
+<p>Tokens are deterministic, so the same passport number always produces the same token. Responses come back with real values restored for your application, and if detection or tokenization cannot complete, the request fails closed and nothing reaches the model.</p>
+
+<h3>6. Neutralize Passport Labels and Test Detection on Non-US Passport Formats</h3>
+
+<p>The label beside a number tells the model as much as the number. Through context phrase neutralization, NoPII sends the phrase passport number to the model as document number and returns the original wording in the response, as the example in step 5 shows.</p>
+
+<p>Non-US passports need their own testing:</p>
+
+<ol>
+
+  <li><strong>List the countries you serve:</strong> Pull the passport formats your customers actually carry.</li>
+
+  <li><strong>Check coverage:</strong> NoPII detects US passports by default and offers Indian and Italian passport types in beta, both off by default, with Italian numbers detected only when a passport label appears beside them.</li>
+
+  <li><strong>Run Detection Preview:</strong> Test synthetic numbers for each country before changing production settings.</li>
+
+  <li><strong>Close remaining gaps at the source:</strong> Values detection does not recognize pass through unchanged, so passports from other countries should stay out of agent context through scoped connectors and vault tokens.</li>
+
+</ol>
+
+<h3>7. Keep Passport Scans Images and MRZ Lines Out of the Model Path</h3>
+
+<p>Documents and images take different routes through NoPII. Supported documents, such as PDFs with a text layer and Word or Excel files, are converted to text and scanned by default, so the file itself never reaches the provider. Images sent inline need a decision:</p>
+
+<ul>
+
+  <li><strong>Default setting:</strong> Inline images go to the provider unchanged.</li>
+
+  <li><strong>Safer settings:</strong> Block images outright, or read them with OCR, currently in beta and available on selected plans, and scan the extracted text.</li>
+
+  <li><strong>Low-confidence pages:</strong> Pages that OCR reads below 0.90 confidence refuse the request.</li>
+
+  <li><strong>Handwriting:</strong> OCR does not read it reliably, so handwritten passport details need another route.</li>
+
+</ul>
+
+<p>Include MRZ lines in your detection tests, because OCR turns them into text that carries the passport number with no spaces or labels. Keep the original scan in <a class="bl-link" href="/vault/file-vault/">Enigma File Vault</a>, which encrypts each file with its own data key and shares it through one-time, time-limited keys, so the agent works with a reference to the file.</p>
+
+<h3>8. Govern Release of Real Passport Numbers to Approved Destinations Only</h3>
+
+<p>Some steps do need the real number, such as sending passenger data to an airline or identity details to a verification provider. Three controls keep that release out of the agent’s hands:</p>
+
+<ul>
+
+  <li><strong>Separate the value:</strong> Agents handle a reference to the passport, never the original number.</li>
+
+  <li><strong>Authorize outside the model:</strong> Release follows application policy, so an instruction hidden in an email or document cannot approve it.</li>
+
+  <li><strong>Limit exposure:</strong> Only an approved destination receives the value, through a logged path.</li>
+
+</ul>
+
+<p>Here is how those rules play out for three requests:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Release request</th><th>Destination</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td>Passenger data for a confirmed flight</td><td>Airline’s passenger data system</td><td>Approved and logged</td></tr>
+      <tr><td>Passport copy requested in a supplier email</td><td>Outside email address</td><td>Refused and logged</td></tr>
+      <tr><td>Number shown to a consultant fixing a booking</td><td>Agency app under a reveal grant with a reason</td><td>Allowed until the grant expires</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Inside the model path, NoPII allows a reveal only for the user who created the token, the session it came from, a time-limited reveal grant that records a reason, available on selected plans, or a server key given explicit reveal rights. These controls limit what a compromised agent can do, though they do not remove every prompt-injection or tool-security risk, so narrow tool permissions still matter.</p>
+
+<h3>9. Keep Passport Numbers Out of Logs Traces and Agent Memory</h3>
+
+<p>With tokenization in the model path, downstream logs and traces see tokens. NoPII’s audit log records the token, a masked value, entity type, confidence, session, provider, model and timestamp, with no plaintext field. On plans that include the reveal log, every reveal attempt is recorded per token, refusals included.</p>
+
+<p>Retention needs its own decisions. Token lifetimes can match how long a booking or account stays active, and when a token expires, its mapping is permanently deleted. Keep agent memory to tokens and booking references, and use token purge when a customer asks for deletion or a retention period ends.</p>
+
+<h3>10. Check Agent Answers About Passport Validity and Entry Rules</h3>
+
+<p>Passport questions often end in decisions. An agent that tells a traveler their passport is valid long enough for a destination, when the entry rule says otherwise, can cost the whole trip.</p>
+
+<p>Triplets, part of AI Vault, evaluates eligible response claims against approved evidence, such as the entry requirement sources your team maintains. Each claim gets a supported, refused or conflicted verdict, and your organization decides whether refused or conflicted content is held, revised or reviewed before release. Verdicts measure support within the approved evidence set, so keeping those sources current matters as much as the check.</p>
+
+<h3>Test the AI Agent With Synthetic Passport Numbers Before Launch</h3>
+
+<p>Seed test bookings, documents and tool results with synthetic passport numbers and MRZ lines, then check each area:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Area</th><th>What a pass looks like</th></tr></thead>
+    <tbody>
+      <tr><td>Chat and tool results</td><td>Synthetic passport numbers reach the model as tokens</td></tr>
+      <tr><td>Non-US formats</td><td>Each tested country is tokenized or kept out of context at the source</td></tr>
+      <tr><td>Scans and photos</td><td>Images are blocked or read by OCR, and MRZ text reaches the model tokenized</td></tr>
+      <tr><td>Release paths</td><td>Unapproved destinations are refused and logged</td></tr>
+      <tr><td>Logs and memory</td><td>Searches find no synthetic passport numbers in plaintext</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Rerun the tests whenever the agent gains a new tool, connector or document type.</p>
+
+<h2>Which Privacy and Breach Laws Cover Passport Numbers Handled by AI Agents</h2>
+
+<p><strong>Passport numbers handled by AI agents fall under state breach notification laws such as California’s, bank identification rules for non-US customers and GDPR for EU residents, and each rule reaches agent systems too.</strong></p>
+
+<p>Adding an agent does not change which rules apply to passport data, though it adds systems those rules now reach, such as the model provider, tracing tools and agent memory.</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Rule or law</th><th>Who it applies to</th><th>What it means for passport numbers in AI agents</th></tr></thead>
+    <tbody>
+      <tr><td>California breach notification law</td><td>Businesses holding California residents’ data</td><td>Passport number plus name counts as personal information, so exposure through agent systems can require notice</td></tr>
+      <tr><td>Other state breach laws</td><td>Companies with residents’ data in those states</td><td>Definitions vary, so check whether each state where customers live names passport numbers</td></tr>
+      <tr><td>Customer Identification Program rule</td><td>Banks onboarding customers</td><td>Non-US customers can be identified by passport number and country of issuance, with records kept five years after an account closes</td></tr>
+      <tr><td>GDPR</td><td>Organizations processing EU residents’ data</td><td>Agent processing of passport numbers needs a lawful basis and data minimization</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The full text of <a class="bl-link" href="https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=1798.82.&amp;lawCode=CIV">California Civil Code 1798.82</a> lists passport numbers beside driver’s license and tax identification numbers. Tokenization reduces how many systems hold real passport numbers, while compliance still depends on the complete program your legal and security teams maintain.</p>
+
+<h2>How Enigma AI Vault Prevents AI Agents From Accessing Passport Numbers</h2>
+
+<p>A passport moves through several systems in one booking, onboarding or KYC check. Enigma <a class="bl-link" href="/ai-vault/">AI Vault</a> combines The Vault, NoPII and Triplets with a policy layer outside the model, so each stop has its own protection:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Where the passport sits</th><th>What protects it</th></tr></thead>
+    <tbody>
+      <tr><td>Customer intake</td><td>Customer Vault links that tokenize the number through the Data Vault</td></tr>
+      <tr><td>Booking, CRM and KYC records</td><td>Data Vault tokens with field-level encryption</td></tr>
+      <tr><td>Passport scans</td><td>File Vault encryption with a separate key for each file</td></tr>
+      <tr><td>Model requests and tool calls</td><td>NoPII tokenization that fails closed</td></tr>
+      <tr><td>Release to airlines, banks or staff</td><td>Policy outside the model with approved destinations and logged reveals</td></tr>
+      <tr><td>Agent answers</td><td>Triplets checks against approved evidence</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>AI Vault does not build, host or orchestrate agents, so it works with the agent framework you already run, and NoPII covers OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, Mistral, Groq, Together and Fireworks. The platform runs on infrastructure that holds PCI DSS Level 1 and SOC 2 Type II, along with an AWS Foundational Technical Review.</p>
+
+<p>Pick one task where your agents meet passports today, such as group bookings or customer onboarding, and <a class="bl-link" href="/request-demo/?which_products__select_all_that_apply_=AI%20Vault&amp;interest=ai-vault-poc">walk through it with our team</a> to see which steps still need the real number.</p>

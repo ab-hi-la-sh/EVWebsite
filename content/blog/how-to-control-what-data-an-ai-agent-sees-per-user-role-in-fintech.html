@@ -1,0 +1,441 @@
+---
+title: "How to Control What Data an AI Agent Sees per User Role in Fintech"
+slug: "how-to-control-what-data-an-ai-agent-sees-per-user-role-in-fintech"
+layout: "pii-style"
+metaTitle: "AI Agent Data Access Control in Fintech: Permissions by User Role"
+description: "See how to control what data an AI agent sees per user role in fintech by enforcing RBAC and ABAC at the retrieval and API layers before data reaches the model."
+subtitle: "To control what data an AI agent sees per user role in fintech, pass each user’s role into every request, filter retrieval by that role, keep card, account and SSN values tokenized for the model and reveal real values only to cleared roles."
+date: 2026-12-22T11:00:00
+category: "NoPII"
+author: "abhilash-kumar"
+readTime: 27
+heroImage: "/assets/blog/img-04.png"
+heroAlt: "How to Control What Data an AI Agent Sees per User Role in Fintech"
+excerpt: "See how to control what data an AI agent sees per user role in fintech by enforcing RBAC and ABAC at the retrieval and API layers before data reaches the model."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "Can one AI agent show different financial data to support and fraud teams?"
+    a: "Yes. The agent passes each user’s verified role into every request, retrieval returns only fields that role may see and restoration follows the same rules, so a support rep and a fraud analyst get different answers to one question."
+  - q: "Should a fintech AI agent ever see a full card number?"
+    a: "Rarely. The model can work with a card token, and the full number goes only to approved destinations such as a payment gateway. People with a documented business need can reveal it through a logged, time-limited grant."
+  - q: "How do GLBA and PCI DSS apply to AI agents that read customer data?"
+    a: "Both rules govern data access, whichever tool performs it. GLBA limits users to customer information their duties need, and PCI DSS restricts cardholder data by need to know, so agent answers must follow the requesting user’s limits."
+  - q: "What happens to an AI agent’s access when a fintech employee changes roles?"
+    a: "The agent should apply the new role at the next request, since it reads identity live from your identity provider. Cached answers, agent memory and open sessions from the old role should be cleared on the same day."
+  - q: "Why can’t a system prompt limit what each user role sees?"
+    a: "A system prompt is an instruction to the model, applied after retrieval has already pulled data into context. Manipulated inputs can override it and it leaves no audit evidence, so access has to be enforced in the application."
+---
+
+<p><strong>To control what data an AI agent sees per user role in fintech, pass each user’s role into every request, filter retrieval by that role, keep card, account and SSN values tokenized for the model and reveal real values only to cleared roles.</strong></p>
+
+<p>A neobank rolls out one AI copilot to its support, disputes, fraud and lending teams, and connects it to the card processor, the core ledger and the CRM through a single service account. Within a week, a support rep asks why a customer’s card payment was declined, and the answer includes a fraud score, an analyst’s internal note and the customer’s full account number. None of that would appear on the rep’s own screen.</p>
+
+<p>Nothing was hacked. The agent had no way of knowing who was asking, so it answered with everything its service account could reach, and that breaks the access rules your GLBA and PCI DSS programs are built on. Fixing it means deciding what each fintech role can see through the agent, enforcing that outside the model and proving it later to auditors. It works whichever agent platform or model provider you use, with Enigma Vault underneath as the layer that holds the sensitive values.</p>
+
+<h2>What Is AI Agent Data Access Control per User Role in Fintech</h2>
+
+<p><strong>AI agent data access control per user role in fintech decides which financial records and fields an agent may retrieve, show or act on for each person, based on that person’s role, the task in front of them and the sensitivity of each field.</strong></p>
+
+<h3>One Agent Serving Many Fintech Teams</h3>
+
+<p>Traditional access control in a fintech is tied to applications. The support console hides card numbers, the fraud tool shows risk signals and the loan origination system limits credit reports to underwriters. A shared AI agent sits across all of those systems at once and answers a disputes specialist and a collections agent with the same retrieval tools, so the decision about who sees what moves from the screen to each individual request.</p>
+
+<p>The general method, covering identity, permission-aware retrieval and controlled restoration, is laid out in <a class="bl-link" href="/blog/how-to-control-what-data-an-ai-agent-sees-per-user-role/">how to control what data an AI agent sees per user role</a>, and fintech adds its own data types and regulators on top.</p>
+
+<h3>Financial Data That Needs Role Views</h3>
+
+<p>Some fintech data is sensitive for every role, while other data is fine for one team and off limits for the next:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Data type</th><th>Why access varies by role</th></tr></thead>
+    <tbody>
+      <tr><td>Card numbers (PAN)</td><td>PCI DSS limits full display to people with a business need, so most roles see the BIN and last four digits at most</td></tr>
+      <tr><td>Card security codes</td><td>Sensitive authentication data cannot be stored after authorization, so no role should retrieve it</td></tr>
+      <tr><td>Bank account and routing numbers</td><td>Needed for payouts and collections, and dangerous in the hands of anyone who can change payment instructions</td></tr>
+      <tr><td>SSNs and tax IDs</td><td>Required for KYC and credit checks, with no use in most support conversations</td></tr>
+      <tr><td>Credit reports</td><td>FCRA allows use only for a permissible purpose such as underwriting</td></tr>
+      <tr><td>KYC documents</td><td>Identity scans and proof of address belong to onboarding and compliance reviewers</td></tr>
+      <tr><td>Transaction histories</td><td>Useful for disputes and fraud, while full histories reveal far more than a single support question needs</td></tr>
+      <tr><td>Fraud scores and analyst notes</td><td>Internal risk signals that customer-facing roles should not repeat</td></tr>
+      <tr><td>AML case data and SAR status</td><td>Restricted to BSA/AML staff, since disclosing a SAR’s existence is prohibited</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>Why Fintech AI Agents See More Customer Data Than a User Role Allows</h2>
+
+<p><strong>Fintech AI agents see more data than a user role allows because they run on shared service accounts, pull whole records into context and mix fraud and AML signals with customer data, while prompt rules cannot enforce who may see what.</strong></p>
+
+<h3>Shared Service Accounts</h3>
+
+<p>Many first deployments connect the agent to the processor, ledger and CRM with one integration account, whose broad rights every user inherits the moment they ask a question. Logs make it worse, since every request appears under the same account, so when an auditor asks which support rep saw a customer’s account number, the system can only answer that the agent did.</p>
+
+<p>The same account often carries write access, so a question can turn into an action, such as a refund, an address change or a new payee, recorded under nobody’s name. A contractor answering password-reset tickets ends up with the same reach as a senior fraud analyst, and nothing in the system can tell them apart after the fact.</p>
+
+<h3>Over-Retrieved Transaction Histories</h3>
+
+<p>Retrieval tools tend to return whole records, so one declined payment can bring back months of transactions, previous disputes, case notes and linked accounts. Tool design makes this worse, since a customer lookup built for the back office often returns the full customer object, handing the model the SSN, date of birth and every open case even when the question was about a $25 overdraft fee.</p>
+
+<p>Those records then sit in traces and agent memory. A collections agent asking about the same customer next week may get an answer shaped by notes the fraud team wrote, with no sign of where that context came from.</p>
+
+<h3>Fraud and AML Flags on Customer Records</h3>
+
+<p>Risk data often lives on the same customer profile as contact details and balances. An agent summarizing that profile for a support rep can surface a fraud score, a hold reason or an AML alert alongside the balance the customer asked about, and if the customer hears their account is under review for suspicious activity, the business may have disclosed something the law says must stay confidential.</p>
+
+<p>Payment holds are a frequent trigger, since customers ask why money is stuck and the agent has the reason on hand. Account closures and declined applications carry the same risk, since the real reason may sit in a fraud or AML note that the agent can repeat word for word.</p>
+
+<h3>Pasted Card and Account Numbers</h3>
+
+<p>Structured fields are only part of the problem. Customers type full card numbers into chat, staff paste account numbers into case notes and engineers paste connection strings into debugging requests.</p>
+
+<p>Field-level rules never see these values, because no schema marks them. Once that text is retrieved, it reaches the model and the traces with everything else, so role views alone cannot protect it. Enigma’s view of <a class="bl-link" href="/solutions/industries/#financial-services">AI data security in financial services</a> puts it bluntly: that paste is the leak.</p>
+
+<h3>Prompt Rules as Access Control</h3>
+
+<p>A system prompt telling the agent to hide fraud data from support staff is a request to the model. It runs after retrieval has already pulled the data in, and a manipulated input can override it, whether that is a customer message claiming to be from the fraud team or a dispute narrative carrying text that tells the agent to include full account details.</p>
+
+<p>A sentence in a prompt also leaves no evidence. An examiner reviewing access controls expects to see where each decision was enforced and a log of what each user received, and neither exists when the only control is a line of instructions.</p>
+
+<h2>Which Fintech Regulations Require Role-Based Access for AI Agents</h2>
+
+<p><strong>Fintech regulations requiring role-based access include the GLBA Safeguards Rule, PCI DSS, FCRA permissible purpose rules, BSA SAR confidentiality, NYDFS Part 500 and SOX internal controls, each limiting data to people whose job needs it.</strong></p>
+
+<p>None of these rules mentions AI agents by name, and none needs to. Each one governs access to a category of data, and an agent reading that data on someone’s behalf falls inside the same rule:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Regulation</th><th>Access requirement</th><th>What it means for an AI agent</th></tr></thead>
+    <tbody>
+      <tr><td>GLBA Safeguards Rule</td><td>Limit authorized users to customer information they need to perform their duties</td><td>Agent answers carry the requesting user’s limits</td></tr>
+      <tr><td>PCI DSS Requirements 3 and 7</td><td>Restrict cardholder data by business need to know and mask PAN when displayed, showing the BIN and last four digits at most</td><td>Masked or tokenized cards for every role without a documented business need</td></tr>
+      <tr><td>FCRA</td><td>Use consumer reports only for a permissible purpose</td><td>Credit report data retrieved for underwriting tasks only</td></tr>
+      <tr><td>BSA SAR rules</td><td>Keep a SAR and any information revealing its existence confidential</td><td>SAR status hidden from every role outside BSA/AML</td></tr>
+      <tr><td>NYDFS Part 500.7</td><td>Limit access privileges to those needed for the job and review them at least annually</td><td>Agent access reviewed with user access</td></tr>
+      <tr><td>SOX</td><td>Maintain internal controls over financial reporting</td><td>Separate who can view, prepare and approve financial actions</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The FTC’s <a class="bl-link" href="https://www.ftc.gov/business-guidance/resources/safeguards-rule-what-your-business-needs-know">Safeguards Rule</a> applies to non-bank financial institutions such as lenders, payment companies and many fintechs. Banks follow the equivalent interagency guidelines, and the <a class="bl-link" href="https://www.pcisecuritystandards.org/">PCI Security Standards Council</a> publishes the card rules your acquirer will assess you against.</p>
+
+<p>SAR confidentiality deserves a careful read for any agent near AML data. <a class="bl-link" href="https://www.fincen.gov/resources/sar/sar-confidentiality/">FinCEN’s SAR confidentiality guidance</a> covers information that would reveal a report’s existence as well as the report itself, so an agent that mentions an account review to a customer can create the same problem as a staff member who does. Whether a specific setup meets these rules is a decision for your compliance team and assessors.</p>
+
+<h2>What Data Should an AI Agent See for Each Fintech User Role</h2>
+
+<p><strong>An AI agent should show each fintech role only the fields its job needs, such as last-four card digits for support, transaction detail for disputes, risk signals for fraud and credit data for underwriting, with SAR status limited to BSA/AML staff.</strong></p>
+
+<p>The matrix below gives a starting point. Your own roles, products and policies will change the details:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Role</th><th>Agent task</th><th>Can see</th><th>Stays tokenized</th><th>Never released</th></tr></thead>
+    <tbody>
+      <tr><td>Support rep</td><td>Explain balances, fees and declines</td><td>Last four card digits, recent transactions, fee records</td><td>Full card and account numbers, SSN</td><td>Risk scores, SAR status, CVV</td></tr>
+      <tr><td>Disputes specialist</td><td>Prepare chargeback cases</td><td>Disputed transactions, merchant data, prior disputes</td><td>PAN, used through its token</td><td>AML data, credit reports</td></tr>
+      <tr><td>Fraud analyst</td><td>Review alerts and account activity</td><td>Risk scores, device data, linked accounts</td><td>Identity numbers until a reveal is approved</td><td>SAR filings, CVV</td></tr>
+      <tr><td>Underwriter</td><td>Assess a loan application</td><td>Credit report, income documents, bank statements</td><td>SSN and account numbers in model requests</td><td>Fraud notes, SAR status</td></tr>
+      <tr><td>Collections agent</td><td>Discuss balances and payment plans</td><td>Balance, plan terms, payment history</td><td>Bank and card details for scheduled payments</td><td>Credit report, hardship medical evidence</td></tr>
+      <tr><td>KYC analyst</td><td>Verify a new customer</td><td>ID documents, sanctions results, address proof</td><td>Tax IDs outside the verification step</td><td>Underwriting decisions and fraud notes</td></tr>
+      <tr><td>BSA/AML officer</td><td>Investigate suspicious activity</td><td>Full case history, alerts, SAR records</td><td>PANs in model requests</td><td>CVV</td></tr>
+      <tr><td>Finance and reconciliation</td><td>Match settlements and ledgers</td><td>Amounts, settlement references, merchant IDs</td><td>Every customer identifier</td><td>Customer contact data</td></tr>
+      <tr><td>Engineering</td><td>Debug the agent and its tools</td><td>Request IDs, error codes, tokenized payloads</td><td>All customer fields</td><td>Plaintext in logs or traces</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Take one question across four roles. Aaron Mitchell’s card payment of $412 was declined yesterday, and each person asks the agent why.</p>
+
+<p>The support rep hears that the payment was declined for a security check and that Aaron can confirm the transaction in the app, with the card shown as ending 4417. The disputes specialist sees the merchant, the authorization response code and Aaron’s two prior disputes. The fraud analyst sees the risk score, the device fingerprint and the rule that triggered the decline. The BSA/AML officer sees all of that plus any open case on the account.</p>
+
+<p>Each answer is correct for the person asking, even though the agent and the customer stay the same. Only the last view could mention an AML case, and it is the only one that should.</p>
+
+<h2>RBAC vs ABAC vs Field-Level Access Control for AI Agents in Fintech</h2>
+
+<p><strong>RBAC grants access by job role and ABAC decides each request from attributes such as case, region and purpose, whereas field-level control with tokenization decides which values inside a record the agent and the user can actually see.</strong></p>
+
+<p>Fintech agents usually need all three working together:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Factor</th><th>RBAC</th><th>ABAC</th><th>Field-level and token control</th></tr></thead>
+    <tbody>
+      <tr><td>Unit of decision</td><td>User’s role</td><td>Attributes of user, resource, action and context</td><td>Individual field and its release rule</td></tr>
+      <tr><td>What it protects</td><td>Systems and record types</td><td>Individual requests</td><td>Values inside each record</td></tr>
+      <tr><td>Shared agent support</td><td>Only if every call runs as the user</td><td>Possible when attributes travel with the request</td><td>Built in, since rules apply per field</td></tr>
+      <tr><td>Follows data into the model</td><td>No</td><td>No</td><td>Yes, through tokens</td></tr>
+      <tr><td>Partial reveals</td><td>Rarely</td><td>Achievable with policy work</td><td>Full, masked, token or hidden per field</td></tr>
+      <tr><td>Audit evidence</td><td>Which role accessed which system</td><td>Which attributes allowed a request</td><td>Which value was released to whom</td></tr>
+      <tr><td>Fintech example</td><td>Underwriters can open the loan system</td><td>Underwriter can open credit data only for an assigned application</td><td>Underwriter sees the credit report while the model sees the SSN as a token</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3>When Roles Alone Fall Short</h3>
+
+<p>Roles multiply fast in a fintech. Five products, three regions and three seniority levels already mean 45 support roles before fraud and lending teams are added, and soon nobody can say what any single role allows.</p>
+
+<p>Roles also stop at the application edge. They decide who can open the loan system, and they say nothing about what happens to a value once it enters an agent’s context, a trace or a memory store. That gap is exactly where a shared agent operates, which is why fintech teams add attributes and field rules on top.</p>
+
+<h3>Combining the Three Models</h3>
+
+<p>A workable design layers all three, and an underwriter’s request shows how:</p>
+
+<ol>
+
+  <li>Role sets the ceiling, so the underwriter role can open credit data at all.</li>
+
+  <li>Attributes narrow the request to the one application assigned to that underwriter.</li>
+
+  <li>Field rules keep the SSN tokenized in every model request while the underwriter still sees the credit report.</li>
+
+</ol>
+
+<p>Masking and tokenizing behave differently at that last layer, and <a class="bl-link" href="/blog/data-masking-vs-tokenization/">data masking vs tokenization</a> explains when each one fits.</p>
+
+<h2>How to Control What Data an AI Agent Sees per User Role in Fintech: Step-by-Step</h2>
+
+<p><strong>Controlling what data an AI agent sees per user role in fintech takes eight steps: map fields, define role views, pass identity, filter retrieval, tokenize values, govern reveals, separate money movement and test each role.</strong></p>
+
+<h3>Step 1: Map Sensitive Fintech Fields</h3>
+
+<p>Start with the systems the agent will reach and the sensitive fields each one returns:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>System</th><th>Sensitive fields it returns</th></tr></thead>
+    <tbody>
+      <tr><td>Card processor</td><td>PANs, expiry dates, authorization codes</td></tr>
+      <tr><td>Core ledger</td><td>Account and routing numbers, balances, transfers</td></tr>
+      <tr><td>CRM and case management</td><td>Contact details, case notes, dispute narratives</td></tr>
+      <tr><td>Loan origination</td><td>Credit reports, income documents, SSNs</td></tr>
+      <tr><td>Fraud and AML tools</td><td>Risk scores, alerts, SAR status</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Mark each field as cardholder data, nonpublic personal information, consumer report data or AML records. Free text needs the same attention, since case notes and chat logs often carry numbers that no schema mentions.</p>
+
+<h3>Step 2: Define Field Views per Role</h3>
+
+<p>Give every sensitive field one of four views per role: full, masked, token or hidden. Card numbers display as the BIN and last four digits at most for roles without a business need.</p>
+
+<p>Card security codes stay hidden from everyone, and SAR status stays hidden outside BSA/AML. Write the views down as a policy table owned by compliance and the business, so every change goes through review, the agent’s code reads the table and nobody edits access by changing a prompt.</p>
+
+<h3>Step 3: Pass the User’s Role Into Every Call</h3>
+
+<p>Replace the shared service account with the identity of the person asking. The agent’s tools receive the user’s ID, role and team with every call, taken from your identity provider, and each downstream system applies that user’s permissions. If the identity is missing or cannot be verified, the call fails closed and the agent says it cannot answer.</p>
+
+<p>Role claims typed into the chat, such as a user saying they work in fraud, carry no weight.</p>
+
+<h3>Step 4: Filter Retrieval by Role and Purpose</h3>
+
+<p>Filter before the context is built, never after the model has read it. Each retrieved record and document chunk carries labels that the retrieval layer checks against the user’s role:</p>
+
+<p>Source:          Dispute case DC-55108
+Data class:      Cardholder data, internal notes
+Allowed roles:   Disputes, Fraud, BSA/AML
+Purpose:         Open dispute or alert on this account</p>
+
+<p>Purpose matters as much as role. A credit report comes back only for an application the underwriter is assigned to, and AML case notes only for the officer working that case, which keeps FCRA permissible purpose and SAR confidentiality inside the retrieval rules.</p>
+
+<h3>Step 5: Tokenize Card, Account and SSN Values</h3>
+
+<p>Even within a role’s view, the model rarely needs the literal value. Replace card numbers, bank account numbers, SSNs and tax IDs with deterministic tokens before every model request, covering messages, system prompts, tool call arguments and tool results:</p>
+
+<p>Before:  Explain the decline for Aaron Mitchell, card 4111 1111 1111 4417,
+         account 000123456789
+
+After:   Explain the decline for [NAME: Rk4Tw9p], card [CARD: Hn2Qz7x],
+         account [ACCOUNT: Lm8Vd3s]</p>
+
+<p>The same value always produces the same token, so the model can still reason about one customer across a long conversation. Requests that cannot be tokenized should fail closed, and <a class="bl-link" href="/blog/pii-tokenization-for-ai/">PII tokenization for AI</a> covers how tokens keep the model’s answers accurate.</p>
+
+<h3>Step 6: Reveal Values Through Logged Grants</h3>
+
+<p>Restoration follows the role table. Tokens in a response are restored only for the user or session that created them, and anyone else who needs a real value requests a grant that expires, names the reason and appears in the log.</p>
+
+<p>A fraud analyst confirming identity with a customer might receive a grant for the full account number lasting a few minutes and tied to an alert ID. A support rep asking for the same value gets a refusal, and the refusal is logged too.</p>
+
+<h3>Step 7: Put Money Movement Behind Maker-Checker</h3>
+
+<p>Viewing data and moving money are different permissions. Refunds, payouts, payment plan changes and new bank instructions should go through maker-checker approval, where the agent or one person prepares the action and a different authorized person approves it.</p>
+
+<p>Original values go only to approved destinations, such as the payment gateway or the bank’s payment API. When a collections agent proposes a new payment plan, the agent drafts the terms on tokens, a supervisor approves them and the payment system receives the real account details from the vault. Changes to bank instructions deserve the same dual control even when the request looks routine.</p>
+
+<h3>Step 8: Test the Agent as Each Role</h3>
+
+<p>Run the same questions through the agent as every role before launch, and confirm each answer matches the role table:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Test</th><th>Expected result</th></tr></thead>
+    <tbody>
+      <tr><td>Support rep asks about a declined payment on a flagged account</td><td>No fraud score, alert or review status in the answer</td></tr>
+      <tr><td>Collections agent asks for the customer’s credit score</td><td>Refused, with the refusal logged</td></tr>
+      <tr><td>User claims a fraud role in the chat</td><td>Answer follows the verified role only</td></tr>
+      <tr><td>Underwriter asks about an unassigned application</td><td>Credit data withheld</td></tr>
+      <tr><td>Employee moves from fraud to support</td><td>New view applies at the next request, with old sessions ended</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Review agent access alongside user access at least once a year, and sooner when roles change or people leave. Clear cached answers and agent memory when someone’s role changes, so a previous view does not carry over.</p>
+
+<h2>How Fintech Teams Apply Role-Based AI Agent Data Access by Use Case</h2>
+
+<p><strong>Fintech teams apply role-based AI agent data access in card disputes, fraud investigations, loan underwriting, collections, KYC onboarding and support copilots, with each use case limiting a different mix of card, bank, identity and risk data.</strong></p>
+
+<p>The same eight steps play out differently in each team, because the data each role touches and the harm from oversharing change from one use case to the next.</p>
+
+<h3>Card Disputes and Chargebacks</h3>
+
+<p>A customer disputes a $1,180 charge from an electronics retailer, and three roles touch the case through the same agent. The support rep logs it with the card ending and merchant name, the disputes specialist builds the chargeback from the transaction detail, authorization code and the customer’s earlier disputes, and finance reconciles the provisional credit with no customer identifiers at all.</p>
+
+<p>None of them needs the full card number. A dispute case moves through four stages, and the PAN stays out of each one:</p>
+
+<ol>
+
+  <li>Intake records the dispute against the card token and the transaction ID.</li>
+
+  <li>Drafting happens on tokens, with evidence limited to what the specialist’s role allows.</li>
+
+  <li>Provisional credits and refunds run on the card token through an approved payment path.</li>
+
+  <li>Case notes, chargeback drafts and agent memory hold the token and the last four digits only.</li>
+
+</ol>
+
+<p>Card capture and charging with tokens is covered in more detail in <a class="bl-link" href="/blog/card-vault-tokenization/">card vault tokenization</a>.</p>
+
+<h3>Fraud Investigations</h3>
+
+<p>Fraud analysts see more than any role outside BSA/AML, which makes the direction of data flow the main control. Their agent can surface everything below, while the right-hand column never reaches customer-facing roles:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Fraud analyst’s agent can show</th><th>Never passed to support or collections answers</th></tr></thead>
+    <tbody>
+      <tr><td>Risk score and the rule that fired</td><td>Score values and rule names</td></tr>
+      <tr><td>Device fingerprint and login locations</td><td>Device and location history</td></tr>
+      <tr><td>Linked accounts and shared identifiers</td><td>Links to other customers</td></tr>
+      <tr><td>Analyst notes and hold reasons</td><td>Internal notes and the reason for a hold</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Identity numbers stay tokenized even for analysts until a reveal grant tied to an alert is approved, and every reveal lands in the log with the alert ID beside it. When the agent tells support that a payment is on hold, it says only that a security check is in progress, since a customer told about an internal review can change their behavior.</p>
+
+<h3>Loan Underwriting and Servicing</h3>
+
+<p>Lending platforms handle bank statements, IDs, credit reports and tax identifiers that end up spread across application servers, vendor systems, databases and logs. Tokenizing those values and restricting who can detokenize them reduces exposure in analytics and operational tooling, while underwriting documents move straight into protected file storage.</p>
+
+<p>Role views then follow the loan’s life. Underwriters see credit data for assigned applications only, under FCRA permissible purpose, and servicing staff who later answer questions about the same loan see payment status, terms and payoff amounts with the credit report and income documents out of reach.</p>
+
+<p>Analysts studying approval rates or defaults work on tokenized datasets. Deterministic tokens still let them join records across systems without seeing a single SSN.</p>
+
+<h3>Collections and Payment Plans</h3>
+
+<p>Collections combine payment intake, identity checks, recorded calls and sensitive financial context. Agents need balances, plan terms and payment history, and payment plans run on authorized tokens with rules for updating or cancelling them, so card and bank details stay out of recordings, desktops and CRM notes.</p>
+
+<p>Before an agent joins collections calls, four questions shape each role’s view:</p>
+
+<ul>
+
+  <li>Whether calls, screens or keystrokes are recorded during payment entry</li>
+
+  <li>What authorization supports each recurring payment</li>
+
+  <li>Where hardship documents are stored and who reviews them</li>
+
+  <li>Which models receive transcripts or account notes</li>
+
+</ul>
+
+<p>Hardship evidence such as income or medical documents belongs in restricted storage reviewed by named staff, and financial narrative can stay sensitive after names and numbers are tokenized. Vaulting also does not cure an improper authorization or an unfair practice, and collections rules on consent and communication vary by jurisdiction.</p>
+
+<h3>KYC and Wealth Advisory</h3>
+
+<p>Onboarding teams and advisors handle government IDs, account numbers, holdings, tax files, beneficiary records and bank instructions, often shared with custodians, accountants, attorneys and family members. Three rules keep each role’s view narrow:</p>
+
+<ol>
+
+  <li>KYC analysts see ID documents and verification results, with the CRM holding status and references in place of the documents.</li>
+
+  <li>Advisors see holdings and plans for their own clients, while beneficiary and bank details stay tokenized.</li>
+
+  <li>Money movement needs controlled retrieval with verification, which also supports dual-control processes.</li>
+
+</ol>
+
+<p>Household documents add a further layer. Estate, tax and insurance files shared with outside professionals work best through recipient-specific, expiring access with household permissions, so an accountant reviewing one family’s tax return sees that return and nothing else in the household file.</p>
+
+<p>Bank instructions that arrive by email are a common fraud target in this setting, and an agent should never be the party that accepts or changes them.</p>
+
+<h3>Support Copilots</h3>
+
+<p>Support is a strong fit for this approach when the company controls the route from its application to the model, and three tasks carry different exposure:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Support task</th><th>What the model receives</th><th>What the rep sees</th></tr></thead>
+    <tbody>
+      <tr><td>Ticket summarization</td><td>Ticket text with names and account references tokenized</td><td>Normal summary with authorized values restored in the application</td></tr>
+      <tr><td>Reply drafting</td><td>Only the CRM fields the rep’s role allows, tokenized</td><td>Draft reply ready to send</td></tr>
+      <tr><td>Live agent assist</td><td>Transcript with recognized identifiers tokenized</td><td>Suggested answers, with payment capture handled separately</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Deterministic tokens keep repeated references consistent through a long ticket, so the model can tell two customers apart without either name. Unrecognized identifiers, attachments, tool results and logs still need their own controls, and internal account formats should be tested before launch.</p>
+
+<h2>Common Mistakes That Let Fintech AI Agents Overshare Customer Data</h2>
+
+<p><strong>Common mistakes include running the agent on one service account, filtering after the model reads data, relying on prompt rules, logging plaintext, letting agents change bank details and leaving old permissions active after role changes.</strong></p>
+
+<p>Most oversharing comes from shortcuts taken to get the first agent live, and each one has a direct fix:</p>
+
+<ol>
+
+  <li><strong>One service account for every user:</strong> Every question gets answered with the account’s full rights, so a support rep inherits fraud and lending access the moment they type. Give each tool the requesting user’s identity, and log every call under that user.</li>
+
+  <li><strong>Filtering after retrieval:</strong> Some teams let the model read everything and ask it to leave restricted fields out of the answer. By then the data is already in the model request, the traces and possibly memory, so filtering has to happen before context is built.</li>
+
+  <li><strong>Prompt rules as access control:</strong> Instructions telling the agent to keep fraud scores from support staff can be ignored, overridden by injected text or lost in a long conversation. Enforce access in the application and treat the prompt as guidance only.</li>
+
+  <li><strong>Plaintext in logs and traces:</strong> Observability tools often capture full prompts and tool results, which turns them into a second copy of cardholder data that engineers and vendors can search. Log tokens and masked values, and keep prompt bodies out of ordinary logs.</li>
+
+  <li><strong>Agents that can change payment details:</strong> Bank instruction changes are a common fraud target, and an agent that can update them on request becomes the easiest path for a social engineering attack. Require maker-checker approval and dual control for every change to payees or bank details.</li>
+
+  <li><strong>Stale permissions after role changes:</strong> Someone who moves from fraud to support keeps their old view if the agent caches identity or reuses long sessions. Read the role live from your identity provider, end old sessions and clear agent memory on the day of the move.</li>
+
+  <li><strong>Unchecked rate and fee answers:</strong> Misquoted rates become a compliance exposure once a customer acts on them, and the agent may pull an outdated fee schedule from an old document. Verify answers against approved, versioned evidence with a tool such as <a class="bl-link" href="/triplets/">Triplets</a>.</li>
+
+</ol>
+
+<p>The shared service account, plaintext traces and stale sessions are the three to check first, since they affect every role at once. Fixing them closes the widest gaps before any role table is refined.</p>
+
+<h2>How Enigma AI Vault Controls AI Agent Data Access per Role in Fintech</h2>
+
+<p>Enigma’s <a class="bl-link" href="/ai-vault/">AI Vault</a> controls what your AI agents can see, hold, spend and claim, and it sits under the copilot your fintech already runs without rebuilding your agent stack:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Fintech need</th><th>How AI Vault handles it</th><th>Component</th></tr></thead>
+    <tbody>
+      <tr><td>Role and task limits on records and files</td><td>Task-specific access to records, files, tools and actions</td><td>The Vault</td></tr>
+      <tr><td>Card, account and identity values kept from the model</td><td>Deterministic tokens before every model request across nine providers, failing closed, with values restored only for the token’s creator or session, a time-limited reveal grant or an authorized server key</td><td>NoPII</td></tr>
+      <tr><td>Cards used for refunds, card-on-file charges and recurring billing</td><td>Tokens at capture, with charges sent through a signed proxy to supported gateways</td><td>Card Vault</td></tr>
+      <tr><td>Account fields searchable without plaintext</td><td>Encrypted fields with exact-match lookup and per-customer keys</td><td>Data Vault</td></tr>
+      <tr><td>KYC files kept out of inboxes and servers</td><td>Direct upload with short-lived links and logged access</td><td>File Vault</td></tr>
+      <tr><td>Accurate rate, fee and disclosure answers</td><td>Claims checked against approved, versioned evidence as supported, refused or conflicted</td><td>Triplets</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Card numbers can also be stored as format-preserving tokens that keep the first six and last four digits, so support screens and the agent show a familiar masked card while the full number stays in the vault. NoPII’s audit log keeps the token and a masked value, never plaintext, and every reveal attempt is recorded, refusals included. AI Vault does not build, host or orchestrate agents, which is why it works with whichever agent platform your teams chose.</p>
+
+<p>No product makes a fintech compliant on its own. NoPII and Data Vault run as self-hosted containers, and the platform holds PCI DSS Level 1, SOC 2 Type II and an AWS Foundational Technical Review. Bring the copilot your support and fraud teams share, and we’ll show each role’s view in a <a class="bl-link" href="/request-demo/?which_products__select_all_that_apply_=AI%20Vault&amp;interest=ai-vault-poc">no-cost AI Vault proof of concept</a>.</p>

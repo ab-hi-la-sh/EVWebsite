@@ -1,0 +1,400 @@
+---
+title: "How to Secure Card Data When AI Agents Process Customer Payments"
+slug: "how-to-process-payments-with-ai-agents-securely"
+layout: "pii-style"
+metaTitle: "How AI Agents Can Take Card Payments Without Seeing Card Numbers"
+description: "Learn how to process payments with AI agents securely using card tokens and a signed vault proxy that keeps the card number out of the agent."
+subtitle: "To process payments with AI agents securely, keep the card number out of the conversation, tokenize it at capture, let the agent charge with the token through a signed vault proxy and delete the security code after authorization."
+date: 2026-12-21T09:00:00
+category: "Card Vault"
+author: "abhilash-kumar"
+readTime: 22
+heroImage: "/assets/blog/img-01.png"
+heroAlt: "How to Secure Card Data When AI Agents Process Customer Payments"
+excerpt: "Learn how to process payments with AI agents securely using card tokens and a signed vault proxy that keeps the card number out of the agent."
+tags: ["pii", "ai", "nopii"]
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "Can an AI agent take a card payment without hearing or seeing the card number?"
+    a: "Yes. The agent hands card entry to keypad capture on calls or a hosted form in chat, and the vault returns a token. The agent then charges with that token and confirms the result using only the last four digits."
+  - q: "How does a card token let an agent charge a card it never held?"
+    a: "The agent sends the token and a booking reference to a payment tool. A vault proxy places the real card number into the gateway request inside the vault and signs it, so only the gateway receives the number."
+  - q: "Why must the CVV never stay in an AI agent’s transcript or logs?"
+    a: "The CVV is sensitive authentication data, and PCI DSS prohibits storing it after authorization. A code left in a transcript or log breaks that rule even when the card number itself is tokenized everywhere else."
+  - q: "Is an AI payment agent in PCI DSS scope if it only holds tokens?"
+    a: "An agent that never stores, processes or transmits card numbers may fall outside scope, while capture pages and the vault stay in. Your acquirer or QSA confirms the result, since a provider’s certification does not exempt you."
+  - q: "Which payment tasks should an AI agent hand to a person?"
+    a: "Disputes, refunds to a new card, high-value charges above your limits, hardship requests and supplier portals without a payment API all belong with staff. The agent passes them on with the booking or account reference attached."
+---
+
+<p><strong>To process payments with AI agents securely, keep the card number out of the conversation, tokenize it at capture, let the agent charge with the token through a signed vault proxy and delete the security code after authorization.</strong></p>
+
+<p>A guest calls a hotel to book two nights, and a voice agent handles the whole call. The room is available, the rate is confirmed and the last step is a deposit. In many setups the guest now reads the card number aloud, and that number lands in the call recording, the transcript, the prompt sent to the model and the tool call that charges it.</p>
+
+<p>The deposit still has to go through, so the job of the agent stays the same. What changes is where the card number travels. This works with whichever agent platform, model provider and payment gateway you already use, because Enigma Vault sits underneath as the layer that holds the card while your agents keep taking payments.</p>
+
+<h2>What Happens When an AI Agent Processes a Payment for a Customer</h2>
+
+<p><strong>When an AI agent processes a payment, it collects payment intent, triggers card capture, requests a charge and confirms the result, while the card itself should be handled only by a secure capture channel, a vault and the payment gateway.</strong></p>
+
+<p>Every agent payment moves through the same five stages. The question at each one is who touches the card number:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Stage</th><th>What happens</th><th>Who should touch the card number</th></tr></thead>
+    <tbody>
+      <tr><td>Capture</td><td>Customer provides card details</td><td>Secure capture channel, never the agent</td></tr>
+      <tr><td>Storage</td><td>Card is kept for this charge or later ones</td><td>Vault, which returns a token</td></tr>
+      <tr><td>Approval</td><td>Amount, customer and destination are checked</td><td>Your application, working with the token</td></tr>
+      <tr><td>Charge</td><td>Request goes to the processor</td><td>Vault proxy and payment gateway</td></tr>
+      <tr><td>Confirmation</td><td>Customer hears or reads the result</td><td>Agent, using the last four digits and a status</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The agent appears in only two rows, and in neither one does it need the full number. It asks for the payment, triggers the right capture step and tells the customer what happened. The parts that require the real card sit with systems built to hold it.</p>
+
+<p>A second kind of agent payment runs the other way, when an agent pays a supplier on the business’s behalf. The same stages apply, with the business card in the place of the customer’s, and that case gets its own section further down.</p>
+
+<h2>Where Is the Card Number Exposed When an AI Agent Processes a Payment</h2>
+
+<p><strong>The card number is exposed when an AI agent processes a payment through spoken or typed card details, call recordings, transcripts, model requests, tool call arguments, order records, logs, traces and agent memory.</strong></p>
+
+<p>Here is the hotel deposit as many teams first build it, with every place the number lands:</p>
+
+<p>Guest (voice):     My card is 4111 1111 1111 1111, expiry 09/28, code 737
+Call recording:    Full audio of the card read aloud
+Transcript:        "card is 4111 1111 1111 1111 ... code 737"
+Model request:     Transcript sent to the model provider to decide next step
+Tool call:         charge_card: number 4111111111111111, cvv 737, amount 180.00
+Order record:      card_number field filled for the next stay
+Logs and traces:   Raw request bodies kept by the observability platform</p>
+
+<p>That is seven places holding one card number from a single call, and the security code travels into most of them. Each system holding a copy can come into PCI DSS scope, since the standard applies to everything that stores, processes or transmits payment account data, along with systems that can affect its security.</p>
+
+<p>Agents widen the problem because they pass context forward by design, so a number spoken once can reappear in a summary or a follow-up email. The general controls for limiting what an agent can reach are covered in <a class="bl-link" href="/blog/how-to-prevent-ai-agents-from-accessing-sensitive-information/">how to prevent AI agents from accessing sensitive information</a>, and payments add rules of their own.</p>
+
+<h2>Which Card Details Need Protection When AI Agents Take Payments</h2>
+
+<p><strong>Card details that need protection in AI agent payments are the primary account number, the cardholder name, the expiry date and the security code, and the security code can never be stored once the payment is authorized.</strong></p>
+
+<p>PCI DSS sorts card details into two groups, and each one is protected differently during an agent payment:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Card detail</th><th>PCI DSS category</th><th>How it is protected in an agent payment</th></tr></thead>
+    <tbody>
+      <tr><td>Primary account number (PAN)</td><td>Cardholder data (CHD)</td><td>Tokenized at capture and stored only in the vault</td></tr>
+      <tr><td>Cardholder name</td><td>CHD when stored with the PAN</td><td>Kept out of the agent’s context, with the agent using a customer reference</td></tr>
+      <tr><td>Expiry date</td><td>Counted as CHD alongside the PAN</td><td>Filled into the gateway request by the proxy from inside the vault</td></tr>
+      <tr><td>Security code (CVV or CVC)</td><td>Sensitive authentication data (SAD)</td><td>Held briefly for authorization, then deleted</td></tr>
+      <tr><td>PIN and full track data</td><td>SAD as well</td><td>Never collected by an agent at all</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The security code needs the strictest handling. Sensitive authentication data may not be stored after authorization, so a CVV that survives in a transcript, a log line or a CRM note breaks the rule even when everything else is tokenized. Enigma Card Vault holds the CVV encrypted for at most 30 minutes, then deletes it.</p>
+
+<p>The last four digits are the one detail an agent can use freely. They let the agent confirm the right card with the customer without bringing the full number into its context.</p>
+
+<h2>How Does Card Tokenization Protect the Card Number During an AI Agent Payment</h2>
+
+<p><strong>Card tokenization protects the card number during an AI agent payment by replacing it with a token at capture, so the agent, the model and your records hold only the token while the real number stays in the vault.</strong></p>
+
+<p>A token stands in for the card everywhere outside the vault. The agent can attach it to a booking, pass it to a payment tool or store it against a customer, and none of those systems holds anything a thief could charge elsewhere. When a charge needs the real number, the vault supplies it at the gateway boundary.</p>
+
+<p>Card Vault offers three token formats, and each suits a different part of an agent payment:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Token format</th><th>What it looks like</th><th>Where an AI agent uses it</th></tr></thead>
+    <tbody>
+      <tr><td>Random</td><td>No structure to reverse, the default</td><td>Any one-off charge, such as a deposit</td></tr>
+      <tr><td>Deterministic</td><td>Same card always maps to the same token</td><td>Card on file, recurring billing and spotting a returning customer’s card</td></tr>
+      <tr><td>Format-preserving</td><td>Keeps the first six and last four digits</td><td>Systems that expect a card-shaped value, and replies that mention the card ending 1111</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Tokenization happens in two places in an agent payment, and they solve different problems. Card Vault tokenizes the card at capture, so the number never enters the conversation. NoPII covers the case where a customer types a card number into chat anyway, tokenizing it before the request reaches the model provider and changing the label credit card number to account number.</p>
+
+<p>A token on its own does not unlock the card. In AI Vault, a token or reference does not automatically grant the ability to retrieve a card number, so an agent holding a token still depends on policy to move money. Vault, processor and network tokens are compared in detail in <a class="bl-link" href="/blog/card-vault-tokenization/">card vault tokenization</a>.</p>
+
+<h2>How Can AI Agents Take Card Payments on Calls and Chat Without Hearing the Number</h2>
+
+<p><strong>AI agents can take card payments on calls and chat without hearing the number by handing card entry to a secure channel, such as keypad entry on the call or a hosted payment form in chat, which returns a token to the agent.</strong></p>
+
+<p>The agent’s role in capture is to start the step and wait for the result. Where the card goes depends on the channel:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Channel</th><th>How the customer enters the card</th><th>What the agent receives</th></tr></thead>
+    <tbody>
+      <tr><td>Phone or voice agent</td><td>Keys the digits on the phone keypad through Twilio Pay, sent straight to the vault</td><td>Token and a success or failure result</td></tr>
+      <tr><td>Website or in-app chat</td><td>Types into a hosted iframe form embedded in the page</td><td>Token returned through a postMessage callback</td></tr>
+      <tr><td>Email or text follow-up</td><td>Opens a branded Customer Vault link and enters the card, tokenized at capture</td><td>Payment status once the card is captured</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>For the hotel deposit, the voice agent says it will transfer the guest to secure card entry, and the guest keys in the digits. The transcript records that a payment step took place and nothing more. When the call returns to the agent, it holds a token and can confirm the deposit to the card ending 1111.</p>
+
+<p>Contact centers benefit most from this, since secure keypad entry or isolated payment entry keeps card numbers out of audio, desktops and agent notes. <a class="bl-link" href="/vault/card-vault/">Enigma Card Vault</a> also tokenizes cards through a REST API with OAuth2 machine-to-machine authentication, for capture flows your own application controls.</p>
+
+<h2>How Does the Card Number Reach the Gateway When an AI Agent Charges It</h2>
+
+<p><strong>The card number reaches the gateway through a vault proxy, which places the real card into the request inside the vault, signs it and sends it only to an allowlisted gateway, while the agent and your servers handle the token.</strong></p>
+
+<p>Here is the hotel deposit charged with a token:</p>
+
+<p>Agent tool call
+  Action: charge_deposit
+  Booking: HB-30482
+  Card token: tok_4Rq9Lm
+
+Application policy
+  Amount: 180.00 USD, read from the booking
+  Destination: approved gateway for this property
+  Result: approved
+
+Vault proxy
+  Card details: number and expiry placed into the request inside the vault
+  Signature: HMAC-SHA256
+  Sent to: allowlisted gateway domain only
+
+Agent receives
+  Status: succeeded
+  Card: ending 1111</p>
+
+<p>The agent never supplies the amount or the destination. Your application reads the deposit from the booking and picks the gateway, so a customer who talks the agent into a different figure gets nowhere. Raw card values never touch your servers, since the substitution happens inside the vault.</p>
+
+<p>Card Vault’s proxy works with Authorize.net, Stripe, Braintree, PayPal, Mastercard APIs and any REST-based payment gateway, with Mastercard requests signed using OAuth 1.0a RSA-SHA256. This is the same separation a <a class="bl-link" href="/blog/data-privacy-vault/">data privacy vault</a> applies to other sensitive fields: the value lives in one place, and everything else works with a reference.</p>
+
+<h2>Steps to Process Payments With AI Agents Securely Without Exposing Card Numbers</h2>
+
+<p><strong>Processing payments with AI agents securely takes eight steps: map the card’s path, move entry to a secure channel, tokenize at capture, tokenize typed numbers, charge through a signed proxy, set policy, delete the CVV and confirm scope.</strong></p>
+
+<p>The steps follow the card from the moment a customer offers it to the moment your assessor reviews the setup. Each one closes a specific place where the card number can leak, so skipping one leaves a gap the others cannot cover.</p>
+
+<h3>Step 1: Map Every Place the Card Number Can Enter the Payment Task</h3>
+
+<p>Pick one payment task, such as hotel deposits, subscription renewals or collections payments, and trace a single call or chat from start to finish. Follow the audio, the screen, the transcript, the agent’s desktop, the CRM and the payment path, since card numbers hide in all of them.</p>
+
+<p>Four questions surface most of the gaps:</p>
+
+<ol>
+
+  <li>Which calls or chats contain spoken or typed card data?</li>
+
+  <li>Are calls, screens or keystrokes recorded while the card is entered?</li>
+
+  <li>What ends up in transcripts, after-call notes and summaries the agent writes?</li>
+
+  <li>Does the agent call the model through an endpoint your application controls?</li>
+
+</ol>
+
+<p>The answers define your cardholder data environment: the people, processes and technology that store, process or transmit card data or can affect its security. A protection boundary is only as strong as the full data flow, so one forgotten route, such as a summarizer reading raw transcripts, leaves the card exposed.</p>
+
+<h3>Step 2: Move Card Entry to a Secure Channel Outside the Conversation</h3>
+
+<p>Remove the moment where the customer reads or types the card to the agent. On calls, the agent hands entry to keypad capture through Twilio Pay, and the digits go straight to the vault. In web chat, a hosted iframe form takes the card, and for email or text follow-ups, a branded secure link does the same job.</p>
+
+<p>The agent needs one instruction and one tool: never ask for a card number, and call the capture step when payment is due. Check that recording pauses or keypad masking can be enforced reliably on your telephony platform, since a recording that keeps running defeats the purpose.</p>
+
+<p><strong>Hotel example:</strong> Many properties still accept third-party card authorizations as PDF forms and card images sent by email. A voice or chat agent can send the booker a branded link that captures the card as a token, collects a signature and limits access by time, so the reservation carries a traceable authorization record in place of an attachment.</p>
+
+<h3>Step 3: Tokenize the Card at Capture and Give the Agent Only the Token</h3>
+
+<p>The vault returns a token the moment the card is captured, and that token is what gets stored against the booking, order or customer. Choose the format for the job:</p>
+
+<ul>
+
+  <li>Random tokens for one-off charges such as deposits</li>
+
+  <li>Deterministic tokens where the same card will be charged again</li>
+
+  <li>Format-preserving tokens for systems that expect a card-shaped value and need the last four digits</li>
+
+</ul>
+
+<p>Then check every record the agent touches. A travel agency’s CRM and inbox should show a token in place of the card number, and a hotel’s property management system should store the token in place of the full card. Some hotel systems already use processor tokens, so the vault covers the gaps between systems, such as sales tools and group booking threads.</p>
+
+<p>From this point on, the agent starts every payment with the token, and the real card is handled only at the gateway boundary.</p>
+
+<h3>Step 4: Tokenize Card Numbers Customers Type Before They Reach the LLM</h3>
+
+<p>Some customers will paste a card number into chat no matter what the agent says, and voice transcripts can pick up digits a caller reads out before the transfer. A privacy proxy in front of the model provider should detect card numbers in messages, system prompts, tool call arguments and tool results, then replace them with tokens before the request leaves your application.</p>
+
+<p>Labels matter as well. Changing the words credit card number to account number keeps the context from announcing what the token stands for, and a request that cannot be tokenized should fail closed so nothing raw reaches the model. How tokens keep the meaning a model needs is explained in <a class="bl-link" href="/blog/pii-tokenization-for-ai/">PII tokenization for AI</a>.</p>
+
+<p>Contact centers running agent-assist should route that application through the proxy and test it on real voice-transcript formats, where digits are often split or spelled out. A proxy protects only the application path it sits on, so staff pasting card numbers into a consumer chatbot on their own still need a separate policy.</p>
+
+<h3>Step 5: Charge Through a Signed Vault Proxy to Allowlisted Gateways</h3>
+
+<p>Every charge runs through the vault proxy in the same order:</p>
+
+<ol>
+
+  <li>Agents send a token and a booking, invoice or plan reference to the payment tool.</li>
+
+  <li>Your application approves the request under its payment rules.</li>
+
+  <li>Placeholders for the card number, CVV and expiry are replaced with real values inside the vault.</li>
+
+  <li>Each request is signed with HMAC-SHA256, or OAuth 1.0a RSA-SHA256 for Mastercard APIs.</li>
+
+  <li>Only gateway domains on your allowlist receive it, and the agent gets back a status and the last four digits.</li>
+
+</ol>
+
+<p>A hotel group running two processors can allowlist both gateways and route each property to its own, and moving to a third processor later is a configuration change.</p>
+
+<p>Payment gateways belong on the short list of approved destinations for original values. Anything off the allowlist is refused, so a manipulated agent cannot send a charge to an unknown endpoint.</p>
+
+<h3>Step 6: Keep Amounts and Approvals in Application Policy Outside the Model</h3>
+
+<p>Decide in your application what each payment may do, and keep those rules away from the model:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Rule</th><th>Where it comes from</th></tr></thead>
+    <tbody>
+      <tr><td>Amount</td><td>Booking, invoice or payment plan, never the conversation</td></tr>
+      <tr><td>Destination</td><td>Approved gateway for that business unit</td></tr>
+      <tr><td>Limits</td><td>Per-charge and daily caps your team sets</td></tr>
+      <tr><td>Approval</td><td>Human review above a threshold or for a new card</td></tr>
+      <tr><td>Repeats</td><td>Idempotency keys so a retry does not charge twice</td></tr>
+      <tr><td>Channel</td><td>Phone payments flagged as MOTO through your processor</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Phone payments need particular care. A mail or telephone order is a recognized card-not-present channel and never a loophole, so each charge should be flagged correctly and tied to the customer’s authorization, the amount, the purpose and an audit trail.</p>
+
+<p>Release decisions follow application policy, so an instruction hidden in a message or an order note carries no weight. These controls limit what a manipulated agent can do, though they do not remove every prompt-injection or tool-security risk, so narrow tool permissions still matter.</p>
+
+<h3>Step 7: Delete the Security Code After Authorization and Keep Logs Free of Card Numbers</h3>
+
+<p>Treat the CVV as a value with a short life. Hold it encrypted only for the minutes authorization needs, then delete it, and make sure nothing else in the payment path keeps it at all. Check the places it tends to hide:</p>
+
+<ul>
+
+  <li>Call recordings and screen recordings made during payment entry</li>
+
+  <li>Transcripts and after-call notes written by the agent</li>
+
+  <li>Raw request bodies stored by logging and tracing tools</li>
+
+  <li>Exports and spreadsheets that were meant to be temporary</li>
+
+</ul>
+
+<p>Logs should still prove what happened. A release record can carry everything an auditor asks for without a single card digit:</p>
+
+<p>Event:         card_release
+Token:         tok_4Rq9Lm
+Destination:   hotel gateway, allowlisted
+Amount:        180.00 USD
+Approved by:   deposit policy, booking HB-30482
+Time:          2026-12-24 10:42 UTC</p>
+
+<h3>Step 8: Confirm PCI DSS Scope With Your Acquirer or QSA</h3>
+
+<p>Prove the setup before go-live with a synthetic call. Run a test billing call, capture a payment without the card number reaching the agent desktop, charge it through the proxy and confirm the agent’s transcript and model requests hold only tokens.</p>
+
+<p>Then take the evidence to your acquirer and, where you use one, your Qualified Security Assessor:</p>
+
+<ol>
+
+  <li>Data flow map from step 1</li>
+
+  <li>Each capture method from step 2</li>
+
+  <li>Your vault provider’s Attestation of Compliance</li>
+
+  <li>Results from the synthetic test run</li>
+
+</ol>
+
+<p>This setup can reduce exposure without guaranteeing a particular self-assessment questionnaire, so bring your acquirer or QSA into any claim about SAQ eligibility. A service provider’s PCI certification does not make a merchant PCI exempt, and your business still owns its integration, access, staff behavior and the validation method its acquirer requires.</p>
+
+<h2>How Do AI Agents Handle Repeat Payments Without Storing Card Numbers</h2>
+
+<p><strong>AI agents handle repeat payments without storing card numbers by charging a saved card token on schedule, while the vault keeps the real card and your application enforces the customer’s authorization, update and cancellation rules.</strong></p>
+
+<p>Repeat payments are where agents save the most time, and where stored card numbers used to pile up in billing systems. With a vault, the card is tokenized once and charged as often as the customer has agreed, whether that is a monthly subscription, a membership renewal or the next stay at the same hotel.</p>
+
+<p>Deterministic tokens keep the records tidy. The same card always maps to the same token, so the agent can recognize a returning customer’s card on file without ever comparing card numbers.</p>
+
+<p>Payment plans need extra rules: store only authorized tokens, and enforce the customer’s update and cancellation rules on every charge. An agent running a plan works like this:</p>
+
+<ol>
+
+  <li>Each plan record holds the card token, the schedule and the customer’s authorization.</li>
+
+  <li>On every due date, the agent calls the payment tool with the plan reference.</li>
+
+  <li>Your application checks the plan is still active and the amount matches the schedule.</li>
+
+  <li>Vault proxies charge the card, and the agent sends the receipt.</li>
+
+  <li>If the charge fails because the card expired, the agent sends a branded capture link for a new card.</li>
+
+</ol>
+
+<p>Changing processors later does not disturb any of this. With a vault that works across gateways, switching processors is a configuration change, and the tokens attached to every plan keep working.</p>
+
+<h2>What Changes When an AI Agent Pays Suppliers on Behalf of the Business</h2>
+
+<p><strong>When an AI agent pays suppliers on the business’s behalf, the card being protected is the company’s or the client’s, so payments go through the signed proxy where the supplier has an API, and through a governed reveal where it does not.</strong></p>
+
+<p>Travel agencies show the pattern clearly. An agent booking a trip pays an airline, a hotel and a transfer company, often with a client’s card that the agency holds on file. Each supplier connects differently, and the card reaches each one by a different route:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Supplier connection</th><th>How the card reaches the supplier</th><th>What the agent holds</th></tr></thead>
+    <tbody>
+      <tr><td>Gateway or payment API</td><td>Signed vault proxy fills in the card for that one request</td><td>Token and the booking reference</td></tr>
+      <tr><td>Manual web portal</td><td>Authorized staff view the card in an approved, logged session</td><td>Confirmation that payment went through</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>The second route works as a governed reveal, where an authorized person retrieves the card with approval and logging, ideally on an isolated device. The agent prepares everything else and hands off only the payment step.</p>
+
+<p>Some responsibilities stay with the business whatever the route. Client authorization for each use, supplier rules on third-party card payments and dispute handling all sit outside the vault, since storing a card does not authenticate the cardholder.</p>
+
+<h2>How Different Industries Process Payments With AI Agents Securely</h2>
+
+<p><strong>Industries process payments with AI agents securely by capturing cards through keypad entry or hosted forms, keeping tokens with bookings, plans and accounts, and charging through a vault proxy, while staff handle disputes and exceptions.</strong></p>
+
+<p>The payment task changes from one industry to the next, and so does the first place to protect the card:</p>
+
+<div class="bl-tablewrap">
+  <table class="bl-table">
+    <thead><tr><th>Industry</th><th>Agent payment task</th><th>First protection to put in place</th></tr></thead>
+    <tbody>
+      <tr><td>Contact centers and subscriptions</td><td>Phone payments and plan changes</td><td>Secure keypad entry so agents and recordings never receive the card</td></tr>
+      <tr><td>Collections and payment servicing</td><td>Agreed payments and payment plans</td><td>Authorized tokens with update and cancellation rules</td></tr>
+      <tr><td>Clinics and dental practices</td><td>Copays and no-show fees</td><td>Card token with documented authorization</td></tr>
+      <tr><td>Travel agencies</td><td>Supplier payments for flights and hotels</td><td>Proxy release to supplier gateways, governed reveal for manual portals</td></tr>
+      <tr><td>Hotels and resorts</td><td>Booking deposits and incidentals</td><td>Token stored with the reservation</td></tr>
+      <tr><td>Law firms and accountants</td><td>Retainers and recurring fees</td><td>Branded intake link at onboarding, token kept on the client matter</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p>Two industries need extra care around the card. Clinics handle health information alongside payments, so the agent’s conversation may also need protection for patient identifiers, and collections teams work with hardship documents that belong in restricted storage away from agent inboxes.</p>
+
+<h2>How Enigma AI Vault Protects Card Numbers When AI Agents Process Payments</h2>
+
+<p>Take the hotel deposit once more, this time with Enigma’s <a class="bl-link" href="/ai-vault/">AI Vault</a> underneath. The guest keys the card into Card Vault through Twilio Pay, the vault returns a token, and the booking stores only that token. If the guest still reads digits into a chat window, NoPII tokenizes them before the request reaches the model provider.</p>
+
+<p>When the agent asks to charge the deposit, application policy outside the model checks the amount and the gateway. Card Vault’s proxy fills in the card inside the vault, signs the request and sends it to an allowlisted gateway. The CVV is deleted within 30 minutes of capture. Triplets can then check the agent’s reply about cancellation fees or refund timing against your approved, versioned policies, and your team decides whether refused or conflicted claims are held, revised or reviewed.</p>
+
+<p>AI Vault doesn’t build, host or orchestrate agents, so it works under the agent platform, model provider and gateway you already run. The platform holds PCI DSS Level 1 and SOC 2 Type II, and your acquirer or QSA confirms what stays in scope for your own environment.</p>
+
+<p>Choose the agent payment your team worries about most, such as phone deposits or invoice collection, and <a class="bl-link" href="/request-demo/?which_products__select_all_that_apply_=AI%20Vault&amp;interest=ai-vault-poc">test it in an AI Vault proof of concept</a> to trace where the card number goes before and after.</p>

@@ -1,0 +1,1077 @@
+---
+title: "Best PII Tokenization Software for Healthcare in 2026: Top 12 Picks"
+titleEmphasis: "Top 12 Picks"
+slug: "best-pii-tokenization-software-for-healthcare"
+layout: "pii-style"
+metaTitle: "Best PII Tokenization Software for Healthcare in 2026: Top 12 Picks"
+description: "The top 12 PII tokenization platforms for healthcare, compared on SSNs, member IDs, intake documents, record linkage, AI on clinical notes, and pricing."
+subtitle: "How each platform protects patient SSNs, member IDs, and medical record numbers from intake through billing, analytics, and AI on clinical notes."
+date: 2026-12-23T00:05:00
+draft: false
+category: "Data Vault"
+author: "abhilash-kumar"
+readTime: 30
+heroImage: "/assets/blog/img-02.png"
+heroAlt: "A patient record with SSN, date of birth, and member ID fields replaced by tokens"
+excerpt: "The top 12 PII tokenization platforms for clinics, payers, and digital health teams, compared on patient identifiers, intake documents, record linkage, AI, and price."
+tags: ["tokenization", "healthcare", "pii", "phi", "data-vault", "nopii"]
+ogImage: "/assets/og/vault-data.jpg"
+ogImageAlt: "Best PII Tokenization Software for Healthcare in 2026: Top 12 Picks | Enigma Vault"
+ogType: article
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css", "pages/vs-tri-table.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What Is the Best PII Tokenization Software for Healthcare?"
+    a: "It depends on where patient identity lives. Enigma Vault is best for secure patient intake and keeping PHI out of AI requests; Skyflow suits health apps mapping PHI controls to HIPAA rules; Protegrity suits payer analytics on member data in cloud warehouses; Thales CipherTrust Tokenization suits hospitals running tokenization on their own key management; Basis Theory suits digital health apps storing patient PII next to saved cards; Bluefin ShieldConex suits patient portals and claim files flowing into Epic; VGS suits health apps aliasing patient PII before it reaches their servers; Evervault suits health apps encrypting patient fields while keeping ciphertext in their own database; K2view suits health systems tokenizing patient records across operational databases; Limina suits de-identifying clinical text inside your own infrastructure; Protecto suits health AI teams tokenizing PHI in claims and clinical notes before models see it; and Datavant suits linking de-identified patient records for research."
+  - q: "Which Patient Data Should a Healthcare Organization Tokenize First?"
+    a: "Start with identifiers that do harm on their own if copied: SSNs, dates of birth, member IDs, and driver’s license numbers. Then move to insurance card photos, referrals, and consents, and finally to identifiers written inside notes and patient messages. Keep fields clinicians need for care readable inside the EHR."
+  - q: "Does Tokenizing Patient Identifiers Make Data De-Identified Under HIPAA?"
+    a: "Not by itself. HIPAA’s de-identification rule at 45 CFR 164.514 allows expert determination or safe harbor removal of 18 identifiers, and a re-identification code only if it is not derived from information about the patient. A reversible vault token still lets your organization re-identify the patient, so treat tokenized data as PHI."
+  - q: "Is Datavant the Same Kind of Tokenization as a PII Vault?"
+    a: "No. Datavant replaces patient identifiers with an encrypted token it says cannot be reverse-engineered, so the same patient can be matched across datasets without sharing identity. A vault such as Enigma Vault, Skyflow, VGS, or Basis Theory issues reversible tokens that an authorized system can swap back."
+  - q: "How Do We Keep Patient Identifiers Out of AI Features?"
+    a: "Send the LLM calls your own applications make through a proxy that tokenizes them first. Enigma Vault’s NoPII swaps recognized PII for tokens before it reaches the model provider, puts the real values back into the answer, and NoPII Enterprise can be signed under a BAA. Only API traffic routed through it is covered, so clinicians typing into consumer chat apps still need policy and DLP controls."
+  - q: "What Does PII Tokenization Cost for a Medical Practice?"
+    a: "Enigma Vault has a free Lite sandbox for Data Vault and File Vault, then $49 a month per product; Customer Vault starts at $199 a month and NoPII is free for the first 1M tokens a month. Basis Theory lists $995 a month with 20,000 tokens, Evervault lists $995 a month plus usage, and VGS plans start at $1,000 a month. Skyflow, Protegrity, Thales, Bluefin, K2view, Limina, Protecto, and Datavant quote privately; Protegrity offers a free developer option, and Limina has a free Starter plan with 75 API calls a day."
+---
+<style>
+.bl-content blockquote.bl-quote-cta{margin:24px 0;padding:14px 20px;border-left:3px solid var(--ev-mineral-blue);background:var(--ev-warm-cloud);border-radius:0 10px 10px 0}.bl-content blockquote.bl-quote-cta p{margin:0;font-size:16px}
+.bl-content figure.bl-shot{margin:20px 0 24px;padding:10px;border:1px solid var(--ev-cool-stone);border-radius:10px;background:var(--ev-warm-cloud)}.bl-content figure.bl-shot img{display:block;width:100%;height:auto;border-radius:6px}.bl-content figure.bl-shot figcaption{margin-top:8px;text-align:center;font-size:13px;color:var(--ev-slate)}
+/* Vendor header card: rank, name, best-for pill, review scores, key facts. */
+.bl-content .vc { margin: 40px 0 20px; }
+.bl-content .vc__head { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; margin-bottom: 14px; }
+.bl-content .vc__num { font-size: 34px; font-weight: 600; line-height: 1; color: var(--ev-mineral-blue); font-variant-numeric: tabular-nums; }
+.bl-content h3.vc__name { margin: 0; padding: 0; font-size: 26px; line-height: 1.25; font-weight: 600; color: var(--ev-ink); }
+.bl-content .vc__sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.bl-content .vc__pill { display: table; margin-top: 10px; padding: 6px 12px; border-radius: 6px; background: var(--ev-mineral-blue); color: #fff; font-size: 12px; line-height: 1.4; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.bl-content .vc__rates { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.bl-content .vc__rate { display: flex; flex-direction: column; align-items: flex-end; padding: 8px 14px; border: 1px solid var(--ev-cool-stone); border-radius: 10px; background: #fff; text-decoration: none !important; min-width: 128px; }
+.bl-content a.vc__rate:hover { border-color: var(--ev-mineral-blue); }
+.bl-content .vc__score { font-size: 20px; font-weight: 700; color: var(--ev-ink); line-height: 1.2; }
+.bl-content .vc__score small { font-size: 13px; font-weight: 500; color: var(--ev-slate); }
+.bl-content .vc__src { font-size: 12px; color: var(--ev-slate); line-height: 1.3; }
+.bl-content .vc__rate--new .vc__score { font-size: 15px; }
+.bl-content .vc__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; margin: 0; padding: 18px 22px; border-radius: 12px; background: var(--ev-warm-cloud); }
+.bl-content .vc__facts div { margin: 0; }
+.bl-content .vc__facts .vc__best { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid var(--ev-cool-stone); }
+.bl-content .vc__facts dt { margin: 0 0 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ev-slate); }
+.bl-content .vc__facts dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ev-ink); }
+@media (max-width: 700px) {
+  .bl-content .vc__head { grid-template-columns: auto 1fr; }
+  .bl-content .vc__rates { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+  .bl-content .vc__rate { align-items: flex-start; }
+  .bl-content .vc__num { font-size: 26px; }
+  .bl-content h3.vc__name { font-size: 22px; }
+  .bl-content .vc__facts { grid-template-columns: 1fr; }
+}
+.bl-content .tldr { margin: 8px 0 32px; padding: 22px 26px; border-radius: 12px; background: var(--ev-warm-cloud); border-left: 3px solid var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__label { margin: 0 0 12px; padding: 0; border: 0; font-size: 13px; line-height: 1.4; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__list { margin: 0; padding-left: 20px; }
+.bl-content .tldr .tldr__list li { margin: 0 0 10px; font-size: 16px; line-height: 1.6; color: var(--ev-ink); }
+.bl-content .tldr .tldr__list li::marker { color: var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__list li:last-child { margin-bottom: 0; }
+.bl-content .tldr strong a { font-weight: 600; }
+</style>
+
+<p>The best PII tokenization software for healthcare in 2026: 1. Enigma Vault, 2. Skyflow, 3. Protegrity, 4. Thales CipherTrust Tokenization, 5. Basis Theory, 6. Bluefin ShieldConex, 7. VGS, 8. Evervault, 9. K2view, 10. Limina, 11. Protecto, and 12. Datavant.</p>
+<p>Patient SSNs, dates of birth, member IDs, and insurance card photos arrive by fax, email, and portal upload, then end up in referral inboxes, billing exports, warehouses, and AI features. Enigma Vault covers that path with Customer Vault for patient intake, Data Vault for stored identifiers, and NoPII for LLM requests, starting with a free Lite sandbox.</p>
+<p>The other eleven platforms each protect part of that path. This guide shows which part, what each one costs, and what G2 and Capterra reviewers say.</p>
+<p>Other strong options are:</p>
+<ul>
+  <li>Skyflow: Built for health apps that map each PHI control to a HIPAA rule (no reviews yet on its <a class="bl-link" href="https://www.g2.com/products/pii-data-privacy-vault/reviews" target="_blank" rel="noopener">G2</a> PII vault listing).</li>
+  <li>Protegrity: Best for payers running analytics on member data in cloud warehouses (<a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">G2</a> rating 4.5 from 14 reviews).</li>
+  <li>Thales CipherTrust Tokenization: Suited to hospitals that run tokenization on their own key management (<a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">G2</a> rating 4.0 from 6 reviews).</li>
+  <li>Basis Theory: Known for one vault that holds patient PII, PHI, and saved cards (listed on <a class="bl-link" href="https://www.g2.com/products/basis-theory/reviews" target="_blank" rel="noopener">G2</a>, no reviews yet).</li>
+  <li>Bluefin ShieldConex: Tokenizes portal entries and claim files that flow into Epic and MyChart (listed on <a class="bl-link" href="https://www.g2.com/products/shieldconex/reviews" target="_blank" rel="noopener">G2</a>, no reviews yet).</li>
+  <li>VGS: Swaps patient PII for aliases before it touches your servers (<a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">G2</a> rating 4.7 from 47 reviews).</li>
+  <li>Evervault: Encrypts patient fields so your own database stores only ciphertext (<a class="bl-link" href="https://www.g2.com/products/evervault-2022-11-22/reviews" target="_blank" rel="noopener">G2</a> rating 4.4 from 17 reviews).</li>
+  <li>K2view: Keeps each patient’s tokens in a separate encrypted micro-vault across operational systems (<a class="bl-link" href="https://www.g2.com/products/k2view/reviews" target="_blank" rel="noopener">G2</a> rating 4.6 from 56 reviews).</li>
+  <li>Limina: Formerly Private AI; finds and replaces PHI in notes, transcripts, and scans inside your own infrastructure (<a class="bl-link" href="https://www.g2.com/products/limina/reviews" target="_blank" rel="noopener">G2</a> rating 4.6 from 22 reviews).</li>
+  <li>Protecto: Replaces PHI in claims and clinical notes with consistent tokens before an AI model sees it (listed on <a class="bl-link" href="https://www.g2.com/products/protecto/reviews" target="_blank" rel="noopener">G2</a>, no reviews yet).</li>
+  <li>Datavant: Creates one-way patient tokens for linking records across research datasets (no G2 listing).</li>
+</ul>
+<p><em>Disclosure: Enigma Vault publishes this guide and appears first in it. Every platform here is judged on the same criteria, and the review ratings come from G2 and Capterra.</em></p>
+
+<div class="tldr" id="tldr">
+  <h2 class="tldr__label">TL;DR</h2>
+  <ul class="tldr__list">
+  <li><strong><a class="bl-link" href="#enigma-vault">Enigma Vault</a>:</strong> best for secure patient intake and keeping PHI out of AI requests.</li>
+  <li><strong><a class="bl-link" href="#skyflow">Skyflow</a>:</strong> best for health apps mapping PHI controls to HIPAA rules.</li>
+  <li><strong><a class="bl-link" href="#protegrity">Protegrity</a>:</strong> best for payer analytics on member data in cloud warehouses.</li>
+  <li><strong><a class="bl-link" href="#thales-ciphertrust-tokenization">Thales CipherTrust Tokenization</a>:</strong> best for hospitals running tokenization on their own key management.</li>
+  <li><strong><a class="bl-link" href="#basis-theory">Basis Theory</a>:</strong> best for digital health apps storing patient PII next to saved cards.</li>
+  <li><strong><a class="bl-link" href="#bluefin-shieldconex">Bluefin ShieldConex</a>:</strong> best for patient portals and claim files flowing into Epic.</li>
+  <li><strong><a class="bl-link" href="#vgs">VGS</a>:</strong> best for health apps aliasing patient PII before it reaches their servers.</li>
+  <li><strong><a class="bl-link" href="#evervault">Evervault</a>:</strong> best for health apps encrypting patient fields while keeping ciphertext in their own database.</li>
+  <li><strong><a class="bl-link" href="#k2view">K2view</a>:</strong> best for health systems tokenizing patient records across operational databases.</li>
+  <li><strong><a class="bl-link" href="#limina">Limina</a>:</strong> best for de-identifying clinical text inside your own infrastructure.</li>
+  <li><strong><a class="bl-link" href="#protecto">Protecto</a>:</strong> best for health AI teams tokenizing PHI in claims and clinical notes before models see it.</li>
+  <li><strong><a class="bl-link" href="#datavant">Datavant</a>:</strong> best for linking de-identified patient records for research.</li>
+</ul>
+</div>
+<h2 id="pii-tokenization-software-for-healthcare-at-a-glance">PII Tokenization Software for Healthcare at a Glance</h2>
+<p>Use this table if you run a practice, lead engineering at a health tech company, or own security at a payer, and your exposure is the full patient identity record. Every rating, price, and feature below was rechecked on December 27, 2026:</p>
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Platform</th><th>Best for</th><th>Approach</th><th>Starting price</th><th>Free trial or tier</th><th>G2 rating</th></tr></thead>
+<tbody>
+<tr><td><a class="bl-link" href="#enigma-vault">Enigma Vault</a></td><td>Secure patient intake and keeping PHI out of AI requests</td><td>Reversible vault tokens, no-code intake, AI proxy</td><td>$0, then $49 a month per product</td><td>Free Lite sandbox; NoPII Lite</td><td><a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">4.5/5 (7 reviews)</a></td></tr>
+<tr><td><a class="bl-link" href="#skyflow">Skyflow</a></td><td>Health apps mapping PHI controls to HIPAA rules</td><td>Data privacy vault by API</td><td>Custom quote</td><td>Demo</td><td><a class="bl-link" href="https://www.g2.com/products/pii-data-privacy-vault/reviews" target="_blank" rel="noopener">No reviews yet (PII vault)</a></td></tr>
+<tr><td><a class="bl-link" href="#protegrity">Protegrity</a></td><td>Payer analytics on member data in warehouses</td><td>Vaultless format-preserving tokens</td><td>Custom quote</td><td>Free developer option</td><td><a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">4.5/5 (14 reviews)</a></td></tr>
+<tr><td><a class="bl-link" href="#thales-ciphertrust-tokenization">Thales CipherTrust Tokenization</a></td><td>Hospitals running tokenization on own key management</td><td>Vaulted or vaultless tokens, masking</td><td>Custom quote</td><td>Demo</td><td><a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">4.0/5 (6 reviews)</a></td></tr>
+<tr><td><a class="bl-link" href="#basis-theory">Basis Theory</a></td><td>Digital health apps storing patient PII with cards</td><td>Reversible vault tokens</td><td>$995 a month</td><td>Free to start</td><td><a class="bl-link" href="https://www.g2.com/products/basis-theory/reviews" target="_blank" rel="noopener">No reviews yet</a></td></tr>
+<tr><td><a class="bl-link" href="#bluefin-shieldconex">Bluefin ShieldConex</a></td><td>Patient portals and claim files flowing into Epic</td><td>Vaultless shared tokens</td><td>Custom quote</td><td>Demo</td><td><a class="bl-link" href="https://www.g2.com/products/shieldconex/reviews" target="_blank" rel="noopener">No reviews yet</a></td></tr>
+<tr><td><a class="bl-link" href="#vgs">VGS</a></td><td>Health apps aliasing patient PII before their servers</td><td>Reversible vault aliases, proxy</td><td>$1,000 a month</td><td>Free to start</td><td><a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">4.7/5 (47 reviews)</a></td></tr>
+<tr><td><a class="bl-link" href="#evervault">Evervault</a></td><td>Encrypting patient fields, ciphertext in own database</td><td>Field encryption, proxy decrypts</td><td>$995 a month plus usage</td><td>Start for free</td><td><a class="bl-link" href="https://www.g2.com/products/evervault-2022-11-22/reviews" target="_blank" rel="noopener">4.4/5 (17 reviews)</a></td></tr>
+<tr><td><a class="bl-link" href="#k2view">K2view</a></td><td>Health systems tokenizing patient records across operational databases</td><td>Format-preserving tokens in per-patient micro-vaults</td><td>Custom quote</td><td>Demo, interactive walkthrough</td><td><a class="bl-link" href="https://www.g2.com/products/k2view/reviews" target="_blank" rel="noopener">4.6/5 (56 reviews)</a></td></tr>
+<tr><td><a class="bl-link" href="#limina">Limina</a></td><td>De-identifying clinical text inside your own infrastructure</td><td>Detection, then redact, pseudonymize, or tokenize</td><td>Custom quote</td><td>Free Starter, 75 API calls a day</td><td><a class="bl-link" href="https://www.g2.com/products/limina/reviews" target="_blank" rel="noopener">4.6/5 (22 reviews)</a></td></tr>
+<tr><td><a class="bl-link" href="#protecto">Protecto</a></td><td>Health AI teams tokenizing PHI before models see it</td><td>Consistent format-preserving tokens</td><td>Custom quote</td><td>Demo on your sample data</td><td><a class="bl-link" href="https://www.g2.com/products/protecto/reviews" target="_blank" rel="noopener">No reviews yet</a></td></tr>
+<tr><td><a class="bl-link" href="#datavant">Datavant</a></td><td>Linking de-identified records for research</td><td>One-way linkage tokens</td><td>Custom quote</td><td>Contact sales</td><td>No G2 listing</td></tr>
+</tbody></table></div>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>Keep Patient Identifiers Out of EHR Exports and Inboxes:</strong> Tokenize SSNs, member IDs, and intake files in one vault, with a BAA available on the Vault.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-healthcare--glance" href="/request-demo/?interest=best-pii-tokenization-software-for-healthcare"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-healthcare--glance-explore" href="/pricing/">Start free &rarr;</a></div></div>
+<p>If your concern is card and payment data at the front desk, our <a class="bl-link" href="/blog/best-tokenization-software-for-healthcare/">guide to tokenization software for healthcare</a> covers patient billing in depth.</p>
+<p>Related reading: <a class="bl-link" href="/blog/what-is-pii/">what counts as PII</a> and <a class="bl-link" href="/blog/vault-vs-vaultless-tokenization/">vault vs. vaultless tokenization</a>.</p>
+
+<h2 id="what-is-pii-tokenization-software-for-healthcare">What Is PII Tokenization Software for Healthcare?</h2>
+<p><strong>PII tokenization software for healthcare swaps a patient’s SSN, date of birth, and member ID for tokens, so billing, analytics, and AI systems hold stand-ins while the real values stay in one vault.</strong></p>
+<p>A token means nothing outside the vault. Store a member ID as “tok_7d3a” and billing can still find the claim. When a payer form needs the real number, an approved user swaps it back, and the vault logs it.</p>
+<p>Healthcare buyers use it in a few places:</p>
+<ul>
+  <li><strong>Patient intake:</strong> SSNs, insurance cards, and driver’s licenses are tokenized as patients submit them, so they never sit in a shared inbox.</li>
+  <li><strong>EHR and billing exports:</strong> member IDs and dates of birth leave as tokens, so a lost export exposes far less.</li>
+  <li><strong>Analytics and warehouses:</strong> consistent tokens keep joins and duplicate checks working without showing analysts the real values.</li>
+  <li><strong>AI features:</strong> patient details are swapped for tokens before an LLM request reaches the model provider, then restored in the response.</li>
+</ul>
+<p>Platforms take three approaches. A vault stores the real value and returns a token, so an approved user can swap it back. Vaultless tokenization creates format-preserving tokens with keys, so a nine-digit SSN stays nine digits. Linkage tokens, like Datavant’s, are one-way and only match the same patient across research datasets.</p>
+<p>Tokenization is not the same as HIPAA de-identification. A reversible token is still tied to the patient, so the data stays PHI under the HIPAA de-identification standard (45 CFR 164.514) until it meets Safe Harbor or Expert Determination.</p>
+
+
+<h2 id="how-we-ranked-pii-tokenization-software-for-healthcare">How We Ranked PII Tokenization Software for Healthcare</h2>
+<p>We scored every platform on six weighted criteria, each tied to a step in how clinics, payers, and digital health teams gather, keep, and reuse patient identity.</p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Criterion</th><th>Weight</th><th>What we checked</th></tr></thead>
+<tbody>
+<tr><td>Patient identifier coverage</td><td>25%</td><td>SSNs, birth dates, member IDs, MRNs, scans, free text</td></tr>
+<tr><td>Where patient PII leaks</td><td>20%</td><td>Intake, referral email, exports, warehouses, AI requests</td></tr>
+<tr><td>Fit for teams without engineers</td><td>20%</td><td>No-code intake, staff screens, setup effort</td></tr>
+<tr><td>Access control and audit</td><td>15%</td><td>Role policies, logged reveals, expiry, deletion rules</td></tr>
+<tr><td>Cost at practice or plan size</td><td>10%</td><td>Published prices, free tiers, entry floors</td></tr>
+<tr><td>Evidence and reviews</td><td>10%</td><td>Healthcare page depth, BAA, audits, G2 and Capterra</td></tr>
+</tbody></table></div>
+<p>Sources: vendor product, pricing, documentation, and healthcare pages, along with G2 and Capterra listings, reviewed on December 27, 2026.</p>
+
+<h2 id="the-12-best-pii-tokenization-software-for-healthcare-in-2026">The 12 Best PII Tokenization Software for Healthcare in 2026</h2>
+<p>For each platform you will find a short description, core capabilities, its handling of patient data, fit for clinics, payers, and digital health teams, pricing, pros and cons, and G2 and Capterra feedback.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">01</span>
+    <div class="vc__id">
+      <h3 id="enigma-vault" class="vc__name"><span class="vc__sep">1. </span>Enigma Vault<span class="vc__sep">: </span><span class="vc__pill">Best for Secure Patient Intake and Keeping PHI Out of AI Requests</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">G2 · 7 reviews</span></a><a class="vc__rate" href="https://www.capterra.com/p/241650/Enigma-Vault/" target="_blank" rel="noopener"><span class="vc__score">4.8<small>/5</small></span><span class="vc__src">Capterra · 5 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>$0, then $49 a month per product</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Lite sandbox at no cost (1,500 Data Vault requests)</dd></div>
+    <div><dt>Patient data covered</dt><dd>SSNs, birth dates, member IDs, insurance cards, AI requests</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Clinics, medical practices, and digital health companies that want patient fields, uploaded documents, and AI traffic out of email and app databases, with or without a developer.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/enigma-vault.jpg" alt="Enigma Vault homepage" >}}
+  <figcaption>Enigma Vault homepage. Source: enigmavault.io</figcaption>
+</figure>
+<p>Patient identity rarely arrives in one form, so Enigma Vault splits the job across products. Data Vault tokenizes structured fields such as SSNs, birth dates, and member IDs; <a class="bl-link" href="/vault/file-vault/">File Vault</a> holds records, imaging, and scans; and Customer Vault is a no-code app that gathers fields and files from patients through a branded link.</p>
+<p>For AI features, NoPII is a proxy between your own software and the LLM providers it calls, so identifiers inside clinical text are tokenized before they reach the model provider.</p>
+<p>A practice can start Customer Vault without a developer, while health tech teams call the API from their own app. Prices are published, and a BAA is available. The limit: it protects data collected after setup, so old inboxes stay your cleanup job.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>Field encryption with lookup:</strong> Every field in Data Vault is encrypted with AES-256 using its own initialization vector, and exact-match search still works on the encrypted values.</li>
+  <li><strong>Patient intake presets:</strong> SSN, driver’s license, passport, date of birth, and tax ID come as ready-made Customer Vault fields, each tokenized by Data Vault.</li>
+  <li><strong>Files with expiring access:</strong> File Vault keeps the file in the vault while your app holds a reference, and access runs through short-lived presigned URLs.</li>
+  <li><strong>Automatic expiry:</strong> Any secret can expire from 60 seconds to 7 years, and expired records are deleted automatically.</li>
+  <li><strong>NoPII for AI features:</strong> PII it recognizes is swapped for tokens before it reaches the model provider and swapped back in the answer; a request that cannot be tokenized is stopped.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> As ready-made Customer Vault fields, they are checked when the patient enters them and saved only as Data Vault tokens.</li>
+  <li><strong>Member IDs and MRNs:</strong> You add them as custom fields with their own format rules, and deterministic tokens match a returning patient’s record while the number stays hidden.</li>
+  <li><strong>Insurance cards, referrals, and consents:</strong> Customer Vault collects them before the appointment, and File Vault holds them with tracked, expiring access in place of a fax or email.</li>
+  <li><strong>Clinical text sent to an LLM:</strong> NoPII sits in front of 9 model providers; you route traffic by changing the base URL, and a BAA is available.</li>
+  <li><strong>Integrations:</strong> Signed webhooks notify your systems on each upload or saved field, and engineers can connect intake to the EHR or billing stack later through a lifecycle API.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How Enigma Vault fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Customer Vault link collects IDs and insurance cards before the visit</td></tr>
+<tr><td>Payer or health plan</td><td>Data Vault tokens replace member IDs in exports and reports</td></tr>
+<tr><td>Digital health or health tech</td><td>Data Vault API in your app; NoPII covers AI features you build</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Lite</td><td>$0 (free sandbox)</td><td>1,500 Data Vault requests and 100 stored tokens, plus 5 GB of File Vault</td></tr>
+<tr><td>Starter</td><td>$49 a month per product</td><td>Data Vault 30,000 requests; SOC 2 Type II report and DPA</td></tr>
+<tr><td>Growth</td><td>$249 a month per product</td><td>Data Vault 400,000 requests; EU data residency add-on</td></tr>
+<tr><td>Business</td><td>$499 a month per product</td><td>Data Vault 2,000,000 requests; unlimited client IDs</td></tr>
+<tr><td>NoPII</td><td>Free on Lite, then $49, $249, or $499 a month</td><td>1M protected tokens free; 50M on Starter; 500M on Growth; 2B on Business</td></tr>
+<tr><td>Customer Vault</td><td>From $199 a month; Enterprise by quote</td><td>No-code intake, staff inbox, profiles, e-signatures</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Patient fields, documents, and AI traffic share one vendor and one audit trail, so a patient’s identity lives in one place.</li>
+  <li>Customer Vault launches the same day with no developer or integration work, so the front desk can stop receiving insurance cards by email within the week.</li>
+  <li>Published prices from $0 let a practice manager or health tech founder budget the year before any sales call.</li>
+  <li>A BAA is available on the Vault and on NoPII Enterprise, which a covered entity needs before PHI flows.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Lookup is exact match only, so range and full-text search over protected values are unavailable.</li>
+  <li>Only data collected after setup is covered; old inboxes are not scanned, so historic referral emails must be cleaned up separately.</li>
+  <li>NoPII may miss PII it does not recognize and only sees API calls routed through it, so clinicians using consumer chat apps need other controls.</li>
+</ul>
+<p><strong>What Users Say:</strong> <a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">4.5/5 from 7 reviews on G2</a> and <a class="bl-link" href="https://www.capterra.com/p/241650/Enigma-Vault/" target="_blank" rel="noopener">4.8/5 from 5 on Capterra</a>.</p>
+<p><strong>Likes:</strong> On G2, a brand protection partner at a mid-market firm likes that a single vault copes with card data, personal details, and big files without friction. A managing partner points to low cost, quick support, and readable API documentation, with integration done in less than 2 hours. On Capterra, a head of operations singles out auditing, file sharing, and end-to-end encryption (<a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">G2</a> and <a class="bl-link" href="https://www.capterra.com/p/241650/Enigma-Vault/" target="_blank" rel="noopener">Capterra</a>).</p>
+<p><strong>Dislikes:</strong> Requests include richer dashboards for usage, audit trails, and compliance status; one reviewer calls the price slightly high, and another thinks the documentation could go further (<a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">G2</a>).</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">02</span>
+    <div class="vc__id">
+      <h3 id="skyflow" class="vc__name"><span class="vc__sep">2. </span>Skyflow<span class="vc__sep">: </span><span class="vc__pill">Best for Health Apps Mapping PHI Controls to HIPAA Rules</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/pii-data-privacy-vault/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">G2 (PII vault)</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Demo</dd></div>
+    <div><dt>Patient data covered</dt><dd>PHI and PII fields in a vault</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Health apps and digital health platforms with engineers that want PHI isolated in a vault, with policies deciding which staff see which patient fields.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/skyflow.jpg" alt="Skyflow homepage" >}}
+  <figcaption>Skyflow homepage. Source: skyflow.com</figcaption>
+</figure>
+<p>Skyflow sells a data privacy vault with its own healthcare edition. That page describes isolating, protecting, and governing PHI and PII so teams can still use and share the data safely. In practice, patient identifiers move out of your application databases into the vault, and your app keeps tokens.</p>
+<p>Policies then decide how much of each field a clinical, billing, or support user can see, which matters when one health app serves several kinds of staff. Its HIPAA page lists each rule, from the Privacy Rule to the Audit Log Rule, next to the vault feature Skyflow says supports it. Buying runs through a demo and a custom quote. It suits digital health platforms with engineers; a clinic without developers will find no intake screen for patients.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>Three policy models:</strong> Role-, attribute-, and purpose-based policies (RBAC, ABAC, and PBAC) set how each patient field is accessed and used.</li>
+  <li><strong>Tokenization and polymorphic encryption:</strong> Patient fields are stored protected and shared in privacy-preserving forms.</li>
+  <li><strong>Audit logs:</strong> Skyflow maps its logging to the HIPAA audit controls standard at 164.312(b).</li>
+  <li><strong>AI and residency controls:</strong> Its healthcare page lists LLM privacy controls, plus a residency feature for global privacy laws.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> Fields live in the vault, your app databases store tokens, and policies decide which role sees the value in full.</li>
+  <li><strong>Member IDs and MRNs:</strong> Any identifier you define in the vault schema is tokenized the same way, so clinical and billing teams each see their own fields.</li>
+  <li><strong>Insurance cards and documents:</strong> File intake for cards and consents isn’t described on its healthcare page, so ask to see it in the demo.</li>
+  <li><strong>Speed to production:</strong> Skyflow quotes GoodRx deploying in less than three weeks and Nomi Health running in hours.</li>
+  <li><strong>Audits listed:</strong> ISO 27001:2022, SOC 2 Type II, and PCI DSS Level 1 appear on its security page.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How Skyflow fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>No staff intake app; needs engineers</td></tr>
+<tr><td>Payer or health plan</td><td>Shares protected fields with analytics by policy</td></tr>
+<tr><td>Digital health or health tech</td><td>Strong fit: vault isolates PHI from app databases</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>All plans</td><td>Custom quote</td><td>Pricing set with sales after a demo</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>The HIPAA page matches each rule to a vault control, which gives a compliance lead a starting map for the risk analysis.</li>
+  <li>Role, attribute, and purpose policies limit clinical, billing, and support teams to their own patient fields.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>With no intake screen or patient upload flow, a practice without engineers needs another product for insurance cards.</li>
+  <li>Three policy models need careful mapping to clinical, billing, and support roles before go-live.</li>
+</ul>
+<p><strong>What Users Say:</strong> Not enough reviews for a verdict. On G2, the <a class="bl-link" href="https://www.g2.com/products/pii-data-privacy-vault/reviews" target="_blank" rel="noopener">PII Data Privacy Vault listing on G2</a> shows zero reviews and the Payments vault listing on <a class="bl-link" href="https://www.g2.com/products/payments-data-privacy-vault/reviews" target="_blank" rel="noopener">G2</a> shows a single 5.0; Capterra has no listing, so request references from other healthcare customers.</p>
+<p><strong>Likes:</strong> The single payments reviewer says the vault keeps clients’ payment data confidential (<a class="bl-link" href="https://www.g2.com/products/payments-data-privacy-vault/reviews" target="_blank" rel="noopener">G2</a>).</p>
+<p><strong>Dislikes:</strong> None recorded, and one payments review says little about patient data (<a class="bl-link" href="https://www.g2.com/products/payments-data-privacy-vault/reviews" target="_blank" rel="noopener">G2</a>).</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">03</span>
+    <div class="vc__id">
+      <h3 id="protegrity" class="vc__name"><span class="vc__sep">3. </span>Protegrity<span class="vc__sep">: </span><span class="vc__pill">Best for Payer Analytics on Member Data in Cloud Warehouses</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">G2 · 14 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Free developer option</dd></div>
+    <div><dt>Patient data covered</dt><dd>Patient and member fields by policy</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Health plans, payers, and pharmacy services whose largest patient-data exposure sits in cloud warehouses used by analytics and machine learning teams.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/protegrity.jpg" alt="Protegrity homepage" >}}
+  <figcaption>Protegrity homepage. Source: protegrity.com</figcaption>
+</figure>
+<p>Protegrity’s data security platform uses vaultless tokenization, generating tokens from an algorithm plus policy instead of a central lookup table. One page serves both healthcare and insurance, and it describes format- and type-preserving tokens for patient and member records.</p>
+<p>For a payer, that means SSNs, birth dates, and member IDs can be tokenized across claims, eligibility, and reporting tables in cloud warehouses such as Snowflake and Amazon Redshift, while analysts and machine learning teams keep working on the protected columns. No token vault sits in the query path.</p>
+<p>Production is a custom quote, and a free developer option exists for testing. The fit is large health plans and pharmacy services; G2 reviewers mention license costs above $15,000 a year, and patients cannot upload documents to it.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>Format- and type-preserving tokens:</strong> Tokens keep the original shape, so a nine-digit field stays nine digits and columns don’t change.</li>
+  <li><strong>De-identification for analytics:</strong> Member data stays useful for analysis, and models train on protected data rather than raw identifiers.</li>
+  <li><strong>Deployment choice:</strong> On-premises, hybrid, or multi-cloud, with AWS, Snowflake, and Lambda integrations for moving patient data.</li>
+  <li><strong>AI Team Edition:</strong> Listed as a new edition on its site; ask sales for scope.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> A central policy governs these fields, so claims, eligibility, and reporting tables all carry an identical token.</li>
+  <li><strong>Member IDs and claims fields:</strong> A G2 reviewer says deterministic tokens help analytic matching, so joins across member tables keep working.</li>
+  <li><strong>Insurance cards and documents:</strong> The focus is data already in systems and pipelines; patients cannot upload to it, so a separate intake product is required.</li>
+  <li><strong>Proof:</strong> A case study on its healthcare page covers a discount prescription service supporting HIPAA, SOX, and CCPA work through an Amazon Redshift integration.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How Protegrity fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Overbuilt; no intake or staff screen</td></tr>
+<tr><td>Payer or health plan</td><td>Strong fit for member data in Snowflake and AWS</td></tr>
+<tr><td>Digital health or health tech</td><td>Fits data teams running warehouses and AI pipelines</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Edition</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Developer option</td><td>Free</td><td>“Try for free” build and test access</td></tr>
+<tr><td>Production</td><td>Custom quote</td><td>Set with Protegrity sales</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>On G2, a senior technology director says the vaultless model scales to large data protection programs and that deploying on premises or in public cloud took little work.</li>
+  <li>Member analytics keep running on deterministic tokens, and no token vault sits in the path to slow queries down.</li>
+  <li>The free developer option lets a payer’s data team test member fields before a sales conversation.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>A G2 consultant says a single year license costs more than $15,000, which favors large plans over single practices.</li>
+  <li>One reviewer says the spread of functions can be confusing without experience.</li>
+  <li>Another reviewer asks for policies that hold tokenization in place as data crosses company lines, something payers sharing data often need.</li>
+  <li>Integrations cover popular platforms such as AWS and TSQL, so check your claims stack early.</li>
+</ul>
+<p><strong>What Users Say:</strong> Positive, at <a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">4.5/5 from 14 reviews on G2</a>; Protegrity is not listed on Capterra.</p>
+<p><strong>Likes:</strong> An enterprise data security engineer praises quick fixes and excellent support, a solutions architect values table, column, and row level masking for PII and SSNs, and a senior director highlights simple documentation and easy key rotation (<a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">G2</a>).</p>
+<p><strong>Dislikes:</strong> Several reviewers raise cost, one asks for easier day-to-day use, and one notes integrations cover only popular platforms such as AWS and TSQL (<a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">G2</a>).</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">04</span>
+    <div class="vc__id">
+      <h3 id="thales-ciphertrust-tokenization" class="vc__name"><span class="vc__sep">4. </span>Thales CipherTrust Tokenization<span class="vc__sep">: </span><span class="vc__pill">Best for Hospitals Running Tokenization on Their Own Key Management</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener"><span class="vc__score">4.0<small>/5</small></span><span class="vc__src">G2 · 6 reviews</span></a><a class="vc__rate" href="https://www.capterra.com/p/264527/CipherTrust-Data-Security-Platform/" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">Capterra · 1 review</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Demo</dd></div>
+    <div><dt>Patient data covered</dt><dd>PHI in databases and applications</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Hospital systems with their own data centers and key management that want tokenization and masking under one Thales platform.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v3/thales.jpg" alt="Thales CipherTrust homepage" >}}
+  <figcaption>Thales CipherTrust homepage. Source: cpl.thalesgroup.com</figcaption>
+</figure>
+<p>Thales CipherTrust Tokenization provides format-preserving tokenization in vaulted and vaultless modes, plus dynamic data masking. On its HIPAA and HITECH page, Thales presents tokenization and masking as a way to study aggregate data while PHI stays hidden.</p>
+<p>For a hospital, the work happens in databases and applications: SSNs, birth dates, and MRNs are swapped for tokens in existing columns, and masking decides how much of each value a role sees. Authorized billing staff can still recover real values when they need them.</p>
+<p>It runs inside the wider CipherTrust platform, so it suits health systems that already operate their own data centers and Thales key management. Pricing comes through Thales sales and partners. Reviewers note added latency and the need to buy CipherTrust Manager, which makes it heavy for a small practice.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>Both token models:</strong> Vaulted and vaultless tokenization can run alone or with masking.</li>
+  <li><strong>Format-preserving tokens:</strong> Thales says this avoids changing your database schema.</li>
+  <li><strong>Dynamic data masking:</strong> Different users see different amounts of a value, so a support role can see a partial value.</li>
+  <li><strong>Key management:</strong> Runs within the wider CipherTrust platform and its key management.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> Tokens replace PHI in database columns without schema changes, and masking sets how much each role sees.</li>
+  <li><strong>Member IDs and MRNs:</strong> Tokenized in the same columns, with reversible tokens returning real values to authorized billing staff.</li>
+  <li><strong>Insurance cards and documents:</strong> Thales focuses on databases and applications, so patient uploads need a separate product.</li>
+  <li><strong>Research and reporting:</strong> Masked views support aggregate analysis without exposing PHI.</li>
+  <li><strong>Hardware keys:</strong> A G2 reviewer likes the on-premises or cloud consoles and HSM support.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How Thales fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Overbuilt; needs security engineers</td></tr>
+<tr><td>Payer or health plan</td><td>Fits plans already running CipherTrust key management</td></tr>
+<tr><td>Digital health or health tech</td><td>Possible, but heavier than an API vault</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>All plans</td><td>Custom quote</td><td>Through Thales sales and partners</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>One G2 reviewer values that it shields personally identifiable data in addition to cutting PCI DSS work.</li>
+  <li>A lead consultant values tokenization and masking in one product, with format preservation.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>On G2, a principal engineer mentions extra latency added to every request.</li>
+  <li>One reviewer says you also need to purchase CipherTrust Manager.</li>
+  <li>Another lists implementation complexity, token management, and cost.</li>
+</ul>
+<p><strong>What Users Say:</strong> Mostly positive: <a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">4.0/5 from 6 reviews on G2</a> for Thales, and <a class="bl-link" href="https://www.capterra.com/p/264527/CipherTrust-Data-Security-Platform/" target="_blank" rel="noopener">4.5/5 from 1 review on Capterra</a> for the CipherTrust Data Security Platform.</p>
+<p><strong>Likes:</strong> A small software company reviewer calls it easy to use, and an enterprise principal engineer says it stores data to match compliance requirements (<a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">G2</a>).</p>
+<p><strong>Dislikes:</strong> Reviewers say it can be expensive for small businesses, that requests take extra processing time, and that relying on Thales limits compatibility (<a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">G2</a>).</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">05</span>
+    <div class="vc__id">
+      <h3 id="basis-theory" class="vc__name"><span class="vc__sep">5. </span>Basis Theory<span class="vc__sep">: </span><span class="vc__pill">Best for Digital Health Apps Storing Patient PII Next to Saved Cards</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/basis-theory/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">G2</span></a><a class="vc__rate vc__rate--new" href="https://www.capterra.com/p/10002181/Basis-Theory/" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">Capterra</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>$995 a month, 20,000 tokens</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Get started for free</dd></div>
+    <div><dt>Patient data covered</dt><dd>PHI, PII, and card data</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Telehealth and subscription care companies that collect patient details and card payments in their own app and want both in one vault.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/basis-theory.jpg" alt="Basis Theory homepage" >}}
+  <figcaption>Basis Theory homepage. Source: basistheory.com</figcaption>
+</figure>
+<p>Payments are where most buyers meet Basis Theory. Its digital health page says healthcare firms can store card data, PHI, and other PII securely, tokenize it, and retrieve it when required, though most of that page covers checkout flows. For a telehealth or subscription care company, the appeal is a single integration: patient identifiers such as SSNs, birth dates, and MRNs sit in the same tokenized store as the cards used to pay for care plans, and your app reads them back on authorized calls.</p>
+<p>The entry price of $995 a month is published, and enterprise contracts add the extra PII and PHI compliance options. It is developer-led, so a single clinic testing one intake form will find the floor high, and payers are not its focus.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>Vault for mixed data:</strong> Cards, PHI, and PII sit in one tokenized store.</li>
+  <li><strong>Entry plan details:</strong> A production PCI environment, a 1 MB payload limit, and 24 hours of logs.</li>
+  <li><strong>Region choice:</strong> One environment, in the US or EU, on the entry plan.</li>
+  <li><strong>Enterprise extras:</strong> Extra PII and PHI compliance options, custom log access, and SSO or SAML sign-in.</li>
+  <li><strong>Audits listed:</strong> PCI DSS Level 1, SOC 2 Type II, and ISO 27001, plus a HIPAA compliant environment.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> Stored as tokens in the vault and read back on authorized calls from your app.</li>
+  <li><strong>Member IDs and MRNs:</strong> Any patient identifier your app sends can be tokenized the same way.</li>
+  <li><strong>Saved cards for care plans:</strong> Kept in the same vault as patient identity, so one integration covers both.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How Basis Theory fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Developer-led and costly for one office</td></tr>
+<tr><td>Payer or health plan</td><td>Not its focus</td></tr>
+<tr><td>Digital health or health tech</td><td>Strong fit: patient data and cards in one vault</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Entry</td><td>$995 a month</td><td>20,000 tokens, 1 MB payloads, 24-hour logs, US or EU</td></tr>
+<tr><td>Enterprise</td><td>Custom quote</td><td>Extra PII and PHI compliance options, custom logs, SSO or SAML</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Patient identity and saved cards share one vault, so a subscription care app runs one integration.</li>
+  <li>At $995 a month, a digital health team can model cost without a call.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Twenty-four hours of logs on the entry plan is thin for a PHI access review.</li>
+  <li>The added PII and PHI compliance options require the enterprise tier.</li>
+  <li>The $995 floor, or $11,940 a year, is high for a practice testing one intake form.</li>
+</ul>
+<p><strong>What Users Say:</strong> No reviews on G2 or Capterra so far. Basis Theory is listed on <a class="bl-link" href="https://www.g2.com/products/basis-theory/reviews" target="_blank" rel="noopener">G2</a> and <a class="bl-link" href="https://www.capterra.com/p/10002181/Basis-Theory/" target="_blank" rel="noopener">Capterra</a>, so request references from digital health customers.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">06</span>
+    <div class="vc__id">
+      <h3 id="bluefin-shieldconex" class="vc__name"><span class="vc__sep">6. </span>Bluefin ShieldConex<span class="vc__sep">: </span><span class="vc__pill">Best for Patient Portals and Claim Files Flowing Into Epic</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/shieldconex/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">G2</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Demo</dd></div>
+    <div><dt>Patient data covered</dt><dd>PHI, PII, and payment fields; claim and lab files</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Providers whose patient portals and intake forms collect PII, PHI, and payments that flow into Epic or MyChart workflows.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/bluefin.jpg" alt="Bluefin homepage" >}}
+  <figcaption>Bluefin homepage. Source: bluefin.com</figcaption>
+</figure>
+<p>Best known for payment security, Bluefin applies the same vaultless, shared tokenization to PHI and PII on its healthcare page. ShieldConex catches identifiers in patient portals and intake forms, before data reaches downstream systems. That covers SSNs, birth dates, member IDs, and billing details typed by patients, plus batch files: its FileGuard service tokenizes claim and lab result files over SFTP. Patient payments run through the same service, and the page names integrations with Epic and MyChart.</p>
+<p>Deployment is by API or iframe, and pricing is a custom quote after a demo. It suits providers on Epic who collect portal data and payments in the same flow. Its healthcare page describes no AI feature and gives little technical detail on the Epic link, so ask to see it.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>Vaultless, format-preserving tokens:</strong> ShieldConex swaps sensitive data for shared tokens and removes sensitive-data storage.</li>
+  <li><strong>FileGuard over SFTP:</strong> Tokenizes and detokenizes ACH, CSV, and fixed-width files for claims, lab results, and payroll.</li>
+  <li><strong>Deployment and EHR links:</strong> API or iframe for forms, with Epic and MyChart integrations named.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> Tokenized as patients type them into portal and intake forms, before data reaches downstream systems.</li>
+  <li><strong>Member IDs and MRNs:</strong> Protected in patient portals, EHR platforms, and web applications, along with billing information.</li>
+  <li><strong>Patient payments:</strong> Share the same tokenization service as PHI.</li>
+  <li><strong>AI requests:</strong> Its healthcare page describes no AI feature.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How Bluefin fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Fits providers on Epic with portal intake</td></tr>
+<tr><td>Payer or health plan</td><td>Claim files tokenized in batch</td></tr>
+<tr><td>Digital health or health tech</td><td>PHI and payments under one service</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>All plans</td><td>Custom quote</td><td>Set with Bluefin sales after a demo</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>A provider already on Epic or MyChart gets a named integration path for portal data.</li>
+  <li>Batch claim and lab files get the same tokens as portal form fields.</li>
+  <li>Patient payments and PHI run through one tokenization service and one contract.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Most of Bluefin’s range is payment security, so PII depth beyond forms and files is thinner.</li>
+  <li>Its healthcare page names Epic and MyChart without technical detail, so ask to see the integration.</li>
+</ul>
+<p><strong>What Users Say:</strong> No reviews on G2 or Capterra so far. ShieldConex appears in a <a class="bl-link" href="https://www.g2.com/products/shieldconex/reviews" target="_blank" rel="noopener">G2 listing</a> but not on Capterra, so request references from healthcare providers.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">07</span>
+    <div class="vc__id">
+      <h3 id="vgs" class="vc__name"><span class="vc__sep">7. </span>VGS<span class="vc__sep">: </span><span class="vc__pill">Best for Health Apps Aliasing Patient PII Before It Reaches Their Servers</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener"><span class="vc__score">4.7<small>/5</small></span><span class="vc__src">G2 · 47 reviews</span></a><a class="vc__rate vc__rate--new" href="https://www.capterra.com/p/195135/VGS-Platform/" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">Capterra</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>$1,000 a month</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Free to start, sandbox</dd></div>
+    <div><dt>Patient data covered</dt><dd>Names, SSNs, addresses, DOBs, PHI</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Digital health and health tech companies with engineers that want patient PII caught by a proxy and stored at VGS, so their own servers only ever see aliases.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/vgs.jpg" alt="VGS homepage" >}}
+  <figcaption>VGS homepage. Source: verygoodsecurity.com</figcaption>
+</figure>
+<p>Most VGS (Very Good Security) customers use its vault for card data. According to its PII page, VGS catches sensitive values before they reach your network, keeps them in an encrypted vault, and returns an alias for your systems to use.</p>
+<p>Its vault FAQ lists the data it stores: SSNs, dates of birth, and “Health data (PHI under HIPAA)” next to cards. For a health app, the proxy model means sign-up forms, mobile apps, and partner files can all be aliased on the way in, and real values are sent on only when a payer or lab needs them.</p>
+<p>Buying starts with a free sandbox, then $1,000 a month for production. Its site has no healthcare industry page, so the patient use case rests on that general vault page, and HIPAA terms are a sales conversation.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>Aliases in place of data:</strong> VGS sends your systems unique aliases, and its PII page says they can be used for analytics and reporting.</li>
+  <li><strong>Many ways to collect:</strong> Secure web forms, Collect.js, native iOS and Android SDKs, HTTPS or SFTP, and a Vault API.</li>
+  <li><strong>Encryption at rest:</strong> Vaulted data is encrypted with AES-256-GCM, with access set by configuration and programmatic authentication.</li>
+  <li><strong>Outbound re-insertion:</strong> On outbound requests, VGS swaps the alias back for the real value in real time, so a partner receives it without your servers holding it.</li>
+  <li><strong>Audits listed:</strong> Its vault page states PCI DSS Level 1.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSNs, birth dates, and member IDs:</strong> Captured in a VGS form or SDK, or any routed field, and aliased before your app receives them.</li>
+  <li><strong>Batch files:</strong> SFTP is a listed collection method, which suits eligibility or claim files from partners.</li>
+  <li><strong>Sharing with payers or labs:</strong> Outbound requests carry the real value only at the moment it leaves for the third party.</li>
+  <li><strong>AI requests:</strong> VGS lists an AI data firewall in its menu; its site gives no healthcare detail for it, so ask in the demo.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How VGS fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Needs engineers; no staff intake screen</td></tr>
+<tr><td>Payer or health plan</td><td>SFTP aliasing for partner files</td></tr>
+<tr><td>Digital health or health tech</td><td>Strong fit: proxy keeps PII off your servers</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Free start</td><td>$0</td><td>Sandbox to build and test</td></tr>
+<tr><td>Starter Package</td><td>From $1,000 a month</td><td>VGS Vault for production</td></tr>
+<tr><td>Growth Package</td><td>Custom quote</td><td>Vault plus add-on products and services</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Patient PII is aliased before it reaches your network, which keeps app databases and logs free of real values.</li>
+  <li>Forms, mobile SDKs, and SFTP cover app sign-up and partner file feeds with one vendor.</li>
+  <li>One of the largest G2 review bases on this list, with reviewers praising quick proxy setup and responsive support.</li>
+  <li>Clear API documentation and GitHub samples helped one reviewer get a proof of concept running fast.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>No healthcare page, so HIPAA terms and a BAA are a sales conversation.</li>
+  <li>A G2 reviewer notes a $40 charge per extra custom domain, and another says some documentation is out of date.</li>
+  <li>The $1,000 monthly floor is high for a single practice.</li>
+</ul>
+<p><strong>What Users Say:</strong> Very positive, with <a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">4.7/5 from 47 reviews on G2</a>; the <a class="bl-link" href="https://www.capterra.com/p/195135/VGS-Platform/" target="_blank" rel="noopener">Capterra listing</a> is empty. The latest ten G2 reviews run from 2022 to 2024 and all come from payments or general software teams, none from healthcare.</p>
+<p><strong>Likes:</strong> A senior software engineer at a small business says aliasing and tokenization stop sensitive values from leaking. A financial services reviewer at a mid-market company liked the clear API documentation and GitHub samples for getting a proof of concept running fast (<a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">G2</a>).</p>
+<p><strong>Dislikes:</strong> A mid-market executive manager finds the cost a little high, a small-business reviewer says the contract is hard to justify if you don’t store cards, and a founder wants better log filtering in the dashboard (<a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">G2</a>).</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">08</span>
+    <div class="vc__id">
+      <h3 id="evervault" class="vc__name"><span class="vc__sep">8. </span>Evervault<span class="vc__sep">: </span><span class="vc__pill">Best for Health Apps Encrypting Patient Fields While Keeping Ciphertext in Their Own Database</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/evervault-2022-11-22/reviews" target="_blank" rel="noopener"><span class="vc__score">4.4<small>/5</small></span><span class="vc__src">G2 · 17 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>$995 a month plus usage</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Start for free</dd></div>
+    <div><dt>Patient data covered</dt><dd>Any field you encrypt, such as SSNs</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Health tech engineering teams that want patient fields encrypted at the edge, ciphertext stored in their own database, and decryption only when data leaves for a partner.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/evervault.jpg" alt="Evervault homepage" >}}
+  <figcaption>Evervault homepage. Source: evervault.com</figcaption>
+</figure>
+<p>Unlike a vault, Evervault doesn’t store your data in any form, its docs say; you keep the encrypted strings in your own database. The encryption platform’s homepage and pricing now lead with payments.</p>
+<p>For a health tech team, that means SSNs, birth dates, and member IDs are encrypted before your servers store them, so a database copy holds ciphertext. The real values reappear only when a request leaves for a partner such as a payer or lab.</p>
+<p>Its HIPAA docs page says Evervault is assessed for HIPAA as part of its SOC 2 Type 2 assessment and lets organizations store, process, and share sensitive health data with encryption. It has no dedicated healthcare product page. Pricing starts at $995 a month plus usage, and connecting it takes engineering work.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>Field encryption:</strong> Data is encrypted with AES-256-GCM, and the output keeps a format your database can store without schema changes.</li>
+  <li><strong>Relay proxy:</strong> Relay encrypts and decrypts selected fields as requests pass through, and its docs use an SSN field as the example.</li>
+  <li><strong>Key isolation:</strong> Private keys are only usable inside its encryption engine, which runs in an AWS Nitro Enclave.</li>
+  <li><strong>Audits listed:</strong> SOC 2 Type II, PCI DSS 4.0.1 Level 1, and HIPAA Type II badges are shown on the pricing page.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> Encrypted before your servers store them, so a database copy holds ciphertext.</li>
+  <li><strong>Member IDs and MRNs:</strong> Selected by JSON path in Relay and encrypted the same way.</li>
+  <li><strong>Lookup and joins:</strong> Each encryption uses a fresh key pair, so ask how matching on an encrypted member ID works for your reports.</li>
+  <li><strong>Sharing with payers or labs:</strong> Relay decrypts fields on the way to the third party.</li>
+  <li><strong>Insurance cards and documents:</strong> Its pages don’t describe file intake for patients.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How Evervault fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Developer-led; no staff intake screen</td></tr>
+<tr><td>Payer or health plan</td><td>Not its focus</td></tr>
+<tr><td>Digital health or health tech</td><td>Fits teams keeping encrypted data in-house</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Platform</td><td>$995 a month plus usage</td><td>Encryption, card collection; under 25K transactions a month</td></tr>
+<tr><td>Custom</td><td>Custom quote</td><td>Volume discounts, SAML SSO, 24/7 support, 99.95% uptime SLA</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Evervault never stores the data, so there is no third-party vault holding patient identity.</li>
+  <li>Its HIPAA docs page states the HIPAA assessment sits inside its SOC 2 Type 2 audit.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Its products and pricing are now built around payments, so patient-data features are generic.</li>
+  <li>A mid-market G2 reviewer says connecting it to your system needs an IT specialist.</li>
+  <li>Several reviewers call pricing expensive, especially the enterprise package.</li>
+</ul>
+<p><strong>What Users Say:</strong> Positive, at <a class="bl-link" href="https://www.g2.com/products/evervault-2022-11-22/reviews" target="_blank" rel="noopener">4.4/5 from 17 reviews on G2</a>, with no Capterra listing. Since most reviews date from 2023, they count for less here.</p>
+<p><strong>Likes:</strong> A small-business senior relationship manager praises the friendly UI, easy relay setup, and good docs, and an enterprise senior IT assistant says it was easy to sign up and start (<a class="bl-link" href="https://www.g2.com/products/evervault-2022-11-22/reviews" target="_blank" rel="noopener">G2</a>).</p>
+<p><strong>Dislikes:</strong> A small-business reviewer says full features need the more expensive package, another wants video docs, and a senior developer says integrating still needs code and workflow changes (<a class="bl-link" href="https://www.g2.com/products/evervault-2022-11-22/reviews" target="_blank" rel="noopener">G2</a>).</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">09</span>
+    <div class="vc__id">
+      <h3 id="k2view" class="vc__name"><span class="vc__sep">9. </span>K2view<span class="vc__sep">: </span><span class="vc__pill">Best for Health Systems Tokenizing Patient Records Across Operational Databases</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/k2view/reviews" target="_blank" rel="noopener"><span class="vc__score">4.6<small>/5</small></span><span class="vc__src">G2 · 56 reviews</span></a><a class="vc__rate" href="https://www.capterra.com/p/212568/K2View-Fabric/" target="_blank" rel="noopener"><span class="vc__score">4.8<small>/5</small></span><span class="vc__src">Capterra · 9 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Demo and interactive walkthrough</dd></div>
+    <div><dt>Patient data covered</dt><dd>PII and PHI fields across systems</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Health systems and large health plans with data engineering teams that need low-latency tokens kept consistent across many operational databases.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v5/k2view.jpg" alt="K2view homepage" >}}
+  <figcaption>K2view homepage. Source: k2view.com</figcaption>
+</figure>
+<p>Each patient’s sensitive data and tokens sit in their own patented Micro-Database, which K2view describes as an individually encrypted “micro” token vault. That design belongs to the Data Tokenization product inside its wider data management platform, and the tokenization page says it replaces PHI and identifiers with tokens to safeguard patient data, in line with HIPAA and similar rules.</p>
+<p>For a health system, the point is consistency: a patient’s SSN or MRN maps to the same token in every operational database, so records still match across systems. It runs on-premises, in the cloud, or hybrid, and pricing is a custom quote after a demo. The fit is large health systems and plans with data engineers. Reviewers describe a learning curve, and patient uploads need another product.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>One micro-vault per patient:</strong> In place of one central token vault, every patient gets a separate encrypted store, which K2view says removes the risk of a mass breach.</li>
+  <li><strong>Format-preserving tokens:</strong> Tokens can take the shape of the original data type.</li>
+  <li><strong>Referential integrity:</strong> Its entity approach keeps the same patient’s tokens consistent across all systems.</li>
+  <li><strong>Encryption, keys, and hosting:</strong> AES-256 encryption or SHA-512 hashing, bring your own key, on-premises, cloud, or hybrid.</li>
+  <li><strong>Token lifecycle:</strong> Rotation on a schedule or trigger, expiry dates, revocation, and restore after data loss.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> Replaced with format-preserving tokens, so database columns keep their shape.</li>
+  <li><strong>Member IDs and MRNs:</strong> Tokenized inside the patient’s own Micro-Database, so the same identifier maps the same way across systems.</li>
+  <li><strong>Who sees real values:</strong> Role-based access control (RBAC) decides who can de-tokenize, down to a single field.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How K2view fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Overbuilt; needs data engineers</td></tr>
+<tr><td>Payer or health plan</td><td>Fits member data spread across many systems</td></tr>
+<tr><td>Digital health or health tech</td><td>Possible, but heavier than an API vault</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>All plans</td><td>Custom quote</td><td>Through K2view sales after a demo</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>A separate encrypted store per patient limits how much one breach can expose.</li>
+  <li>Tokens stay consistent across systems, so joins and patient matching keep working.</li>
+  <li>Strong G2 and Capterra scores, with one reviewer from a hospital and health care company.</li>
+  <li>An enterprise COO says masking applies across data sources while data stays usable across teams.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Several G2 reviewers describe a meaningful learning curve during implementation.</li>
+  <li>A hospital and health care reviewer says it is built for complex enterprises, which makes it heavy for one practice.</li>
+  <li>Its tokenization page covers data in systems, so patient uploads need another product.</li>
+</ul>
+<p><strong>What Users Say:</strong> Very positive: <a class="bl-link" href="https://www.g2.com/products/k2view/reviews" target="_blank" rel="noopener">4.6/5 from 56 reviews on G2</a> and <a class="bl-link" href="https://www.capterra.com/p/212568/K2View-Fabric/" target="_blank" rel="noopener">4.8/5 from 9 on Capterra</a>, and most recent G2 reviews were posted in 2026.</p>
+<p><strong>Likes:</strong> An enterprise COO says sensitive information stays protected while still usable across teams, with masking applied across data sources. A marketing director at an enterprise hospital and health care company says it simplifies access to the right information (<a class="bl-link" href="https://www.g2.com/products/k2view/reviews" target="_blank" rel="noopener">G2</a>).</p>
+<p><strong>Dislikes:</strong> The same COO notes it takes time to understand how the masking fits existing processes, and a small-business HR manager says it can feel complex without mature data infrastructure or technical teams (<a class="bl-link" href="https://www.g2.com/products/k2view/reviews" target="_blank" rel="noopener">G2</a>).</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">10</span>
+    <div class="vc__id">
+      <h3 id="limina" class="vc__name"><span class="vc__sep">10. </span>Limina<span class="vc__sep">: </span><span class="vc__pill">Best for De-Identifying Clinical Text Inside Your Own Infrastructure</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/limina/reviews" target="_blank" rel="noopener"><span class="vc__score">4.6<small>/5</small></span><span class="vc__src">G2 · 22 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Free Starter: 75 API calls a day</dd></div>
+    <div><dt>Patient data covered</dt><dd>50+ PII, PHI, and PCI entity types</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Hospitals, life sciences companies, and health AI teams that need identifiers found and replaced in free text, audio, and images without data leaving their own environment.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v5/limina.jpg" alt="Limina homepage" >}}
+  <figcaption>Limina homepage. Source: getlimina.ai</figcaption>
+</figure>
+<p>Limina, the company previously called Private AI, sells de-identification; private-ai.com now forwards to its site. The product detects personal data across text, documents, images, and audio and then redacts or substitutes it. Its healthcare page covers clinical notes, EHR exports, physician transcripts, lab reports, and DICOM images, and its product page lists reversible tokenization as one of the replacement options. That makes it a tool for unstructured records, where SSNs, MRNs, and insurance IDs hide inside sentences rather than in clean columns.</p>
+<p>Because it can run in a container inside your own infrastructure, hospitals and life sciences teams can process PHI without sending it out. A free Starter plan allows testing. It does not store fields for your app to call back, so it complements a vault rather than replacing one.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>Context-aware detection:</strong> Machine learning models find PII, PHI, and PCI across 50+ entity types in 52 languages.</li>
+  <li><strong>Choice of replacement:</strong> Redact, pseudonymize, tokenize reversibly, or swap in synthetic data, set per entity type and per workflow.</li>
+  <li><strong>Runs in your environment:</strong> A single container runs on-premises or in your VPC; a SaaS version and AWS, Snowflake, and Azure marketplace options also exist.</li>
+  <li><strong>Clinical formats:</strong> HL7 feeds, FHIR resources, DICOM images, scanned documents, dictations, and telehealth transcripts.</li>
+  <li><strong>HIPAA paths:</strong> Output is designed for Safe Harbor and Expert Determination, with expert reports through partners priced separately.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> Detected even inside sentences, then redacted, tokenized, or date-shifted to keep timelines intact.</li>
+  <li><strong>Member IDs and MRNs:</strong> Healthcare detection covers medical record numbers, prescription identifiers, clinical codes, and insurance IDs.</li>
+  <li><strong>Insurance cards and scans:</strong> Image processing runs OCR to find text and detects faces and license plates.</li>
+  <li><strong>Clinical free text:</strong> Its healthcare page cites 99.5%+ accuracy on target PHI entities for Providence Health.</li>
+  <li><strong>AI work:</strong> Its pricing page positions de-identified output for AI training, RAG, analytics, and data sharing.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How Limina fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Needs engineers; no staff intake screen</td></tr>
+<tr><td>Payer or health plan</td><td>Fits call transcripts and claim notes</td></tr>
+<tr><td>Digital health or health tech</td><td>Strong fit for clinical text and AI training data</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Starter</td><td>Free</td><td>Up to 75 API calls a day, file size limits</td></tr>
+<tr><td>Batch</td><td>Volume pricing by quote</td><td>One large dataset processed in one go</td></tr>
+<tr><td>Enterprise</td><td>Custom quote</td><td>Committed volume, regional deployment, custom SLA</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Data stays inside your own infrastructure during processing, which suits hospitals that reject outside clouds.</li>
+  <li>One API covers text, PDFs, images, and audio, so notes, scans, and call recordings share one vendor.</li>
+  <li>A free Starter plan lets a team test detection on sample notes before a sales call.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>It works on data you send it and doesn’t store fields for your app to call back like a vault.</li>
+  <li>G2 reviewers call it quite pricey and say balancing privacy and performance can need tuning.</li>
+</ul>
+<p><strong>What Users Say:</strong> Very positive, at <a class="bl-link" href="https://www.g2.com/products/limina/reviews" target="_blank" rel="noopener">4.6/5 from 22 reviews on G2</a>, with no Capterra listing. Because most reviews are from 2023 and 2024, they carry less weight here.</p>
+<p><strong>Likes:</strong> A small-business reviewer praises accuracy and ease of implementation in a few lines of code, and a computer software reviewer who compared it with spaCy and a cloud DLP service says Limina caught hard cases such as lowercase names (<a class="bl-link" href="https://www.g2.com/products/limina/reviews" target="_blank" rel="noopener">G2</a>).</p>
+<p><strong>Dislikes:</strong> A mid-market process specialist finds it pricey, one reviewer wants more languages, and a frontend developer says privacy and performance settings can need tuning (<a class="bl-link" href="https://www.g2.com/products/limina/reviews" target="_blank" rel="noopener">G2</a>).</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">11</span>
+    <div class="vc__id">
+      <h3 id="protecto" class="vc__name"><span class="vc__sep">11. </span>Protecto<span class="vc__sep">: </span><span class="vc__pill">Best for Health AI Teams Tokenizing PHI in Claims and Clinical Notes Before Models See It</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/protecto/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">G2</span></a><a class="vc__rate vc__rate--new" href="https://www.capterra.com/p/10006145/Protecto/" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">Capterra</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Demo on your sample data</dd></div>
+    <div><dt>Patient data covered</dt><dd>200+ PII, PHI, and PCI entity types</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Health plans, providers, and health tech companies building AI assistants and agents that read claims, notes, and patient messages.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/protecto.jpg" alt="Protecto homepage" >}}
+  <figcaption>Protecto homepage. Source: protecto.ai</figcaption>
+</figure>
+<p>Built as a data privacy platform for AI, Protecto finds PHI in claims, records, and clinical notes, per its healthcare page, and replaces it with consistent tokens before any model, agent, or tool sees it. Real values come back only where your policy allows.</p>
+<p>For a health plan building a claims or prior authorization assistant, consistent tokens mean the model can follow one member across documents without reading the SSN, birth date, or member ID. Diagnoses and medications stay readable by design, so the AI still has clinical context. It runs as SaaS or inside your own environment, and pricing starts with a demo on your sample data. It does not handle patient intake or file storage.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>DeepSight detection:</strong> Finds identifiers inside sentences across 200+ entity types and learns custom formats such as member IDs.</li>
+  <li><strong>Privacy Vault:</strong> Consistent, format-preserving tokens give a patient the same token in every document, and every mask, reveal, and access is logged.</li>
+  <li><strong>Deployment choice:</strong> SaaS, on-premises, private cloud, or air-gapped.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> Replaced with consistent tokens in structured records and free text alike.</li>
+  <li><strong>Member IDs and MRNs:</strong> Custom entities cover your member ID format, and Protecto cites an independent UT Dallas benchmark with results that include medical record numbers.</li>
+  <li><strong>Claims and clinical text:</strong> Covers claims, clinical notes, discharge summaries, portal messages, and call transcripts.</li>
+  <li><strong>Research sets:</strong> Identifiers can be removed with no mapping kept, or kept as reversible tokens for an approved team.</li>
+  <li><strong>Audits listed:</strong> SOC 2 Type II and ISO 27001, with a BAA available when Protecto hosts the service or can access PHI.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How Protecto fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Fits only if building AI on notes; needs engineers</td></tr>
+<tr><td>Payer or health plan</td><td>Strong fit for claims and prior authorization assistants</td></tr>
+<tr><td>Digital health or health tech</td><td>Fits AI features sold into hospitals and plans</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Demo</td><td>On request</td><td>Your sample claims notes or clinical text run through Protecto</td></tr>
+<tr><td>Production</td><td>Custom quote</td><td>Pricing set with Protecto sales</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Consistent tokens let a model follow one patient through a note and across documents.</li>
+  <li>Air-gapped and on-premises options keep PHI inside your environment.</li>
+  <li>Its healthcare page states a BAA, SOC 2 Type II, and ISO 27001.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>It is built for AI data flows, so patient intake and file storage need another product.</li>
+  <li>Clinical facts such as diagnoses and medications stay readable by design, so check that this matches your minimum necessary policy.</li>
+  <li>A BAA is offered when Protecto hosts the service or can access PHI, so self-hosted setups rely on your own controls.</li>
+</ul>
+<p><strong>What Users Say:</strong> No reviews on G2 or Capterra so far. Protecto is listed on <a class="bl-link" href="https://www.g2.com/products/protecto/reviews" target="_blank" rel="noopener">G2</a> and <a class="bl-link" href="https://www.capterra.com/p/10006145/Protecto/" target="_blank" rel="noopener">Capterra</a>, so request references from healthcare customers.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">12</span>
+    <div class="vc__id">
+      <h3 id="datavant" class="vc__name"><span class="vc__sep">12. </span>Datavant<span class="vc__sep">: </span><span class="vc__pill">Best for Linking De-Identified Patient Records for Research</span></h3>
+    </div>
+    <div class="vc__rates"><span class="vc__rate vc__rate--new"><span class="vc__score">No listing</span><span class="vc__src">G2</span></span></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Contact sales</dd></div>
+    <div><dt>Patient data covered</dt><dd>Identifiers in research and partner datasets</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Life sciences companies, health plans, and research teams that need to match the same patient across datasets without sharing who the patient is.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v7/datavant.jpg" alt="Datavant homepage" >}}
+  <figcaption>Datavant homepage. Source: datavant.com</figcaption>
+</figure>
+<p>Datavant does a different job from a vault. Its white paper says it replaces patient information with an encrypted token that cannot be reverse-engineered, and the same patient gets the same token in any dataset, so records can be linked.</p>
+<p>The token is built from identifiers such as SSN and date of birth at the data holder, so those identifiers never travel. That lets life sciences companies, health plans, and research teams join claims, lab, and hospital records for studies without learning who each patient is. Datavant says it works with 100% of US payers and more than 75% of the 100 largest health systems. Pricing is through sales. Since tokens cannot return a real value, it does not serve care, billing, or a clinic storing patient SSNs.</p>
+
+<p><strong>Key Capabilities</strong></p>
+<ul>
+  <li><strong>Linkage tokens:</strong> Patient-specific tokens match across separate datasets.</li>
+  <li><strong>Network scale:</strong> 350+ real-world data partners, 80,000+ hospitals and clinics, and 1 trillion records tokenized each year, by Datavant’s count.</li>
+</ul>
+<p><strong>How It Handles Patient Data</strong></p>
+<ul>
+  <li><strong>SSN and date of birth:</strong> Used to build the one-way token at the data holder, so the identifiers themselves never travel.</li>
+  <li><strong>Member IDs and MRNs:</strong> Ask in the demo which identifiers feed the token for your datasets.</li>
+  <li><strong>Insurance cards and documents:</strong> Outside its scope; it works on structured research data.</li>
+  <li><strong>Care and billing:</strong> Tokens cannot return a real value, so they don’t serve these jobs.</li>
+  <li><strong>Network:</strong> Datavant says it works with 100% of US payers and more than 75% of the 100 largest health systems.</li>
+</ul>
+<p><strong>Healthcare Workflow Fit</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Healthcare team</th><th>How Datavant fits</th></tr></thead>
+<tbody>
+<tr><td>Clinic or medical practice</td><td>Not a fit for real SSNs; use a vault</td></tr>
+<tr><td>Payer or health plan</td><td>Same token across partner datasets</td></tr>
+<tr><td>Digital health or health tech</td><td>Fits research and real-world data products</td></tr>
+</tbody></table></div>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>All plans</td><td>Custom quote</td><td>Through Datavant sales</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Matching records without sharing identity is its core job, and every product is built for health data.</li>
+  <li>A large partner network makes linkage across sources practical.</li>
+  <li>One-way tokens mean a breach of a research dataset exposes no reversible identifiers.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Tokens cannot return the real value for care, billing, or a payer form.</li>
+  <li>Built for data networks and research, it stores no fields for a clinic or patient app to call back.</li>
+</ul>
+<p><strong>What Users Say:</strong> No reviews on G2 or Capterra so far, and Datavant has no listing on either.</p>
+
+<h2 id="patient-data-a-healthcare-organization-holds">7 Types of Patient Data a Healthcare Organization Holds</h2>
+<p>Break a typical patient record into its parts and seven kinds of personal data appear, each entering through its own channel and exposed at its own weak point:</p>
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Data layer</th><th>Typical fields</th><th>How it arrives</th><th>Where it usually leaks</th></tr></thead>
+<tbody>
+<tr><td>Core identity</td><td>Name, date of birth, address, phone</td><td>Intake forms, phone calls</td><td>Scheduling, CRM, spreadsheets</td></tr>
+<tr><td>Government IDs</td><td>SSN, driver’s license, passport</td><td>Registration, billing setup</td><td>Billing exports, shared drives</td></tr>
+<tr><td>Payer identifiers</td><td>Member ID, group number, policy holder</td><td>Insurance card photos</td><td>Claims feeds, referral emails</td></tr>
+<tr><td>Record numbers</td><td>Medical record number, account number</td><td>EHR and practice systems</td><td>Reports, support tickets</td></tr>
+<tr><td>Documents</td><td>Insurance cards, referrals, consents, results</td><td>Fax, email, portal uploads</td><td>Inbox attachments, local folders</td></tr>
+<tr><td>Clinical free text</td><td>Identifiers inside notes and messages</td><td>Visit notes, patient messages</td><td>Transcripts, AI requests, logs</td></tr>
+<tr><td>Payment details</td><td>Cards and billing address</td><td>Front desk, portal checkout</td><td>Call recordings, notes</td></tr>
+</tbody></table></div>
+<p>HIPAA treats most of this as protected health information once it is tied to care or payment. Its de-identification rule, 45 CFR 164.514, gives two paths: expert determination, or removing 18 listed identifiers under safe harbor.</p>
+<p>The same section allows a re-identification code only if it is not derived from information about the patient and is not used for other purposes. A reversible vault token still lets your organization re-identify the patient, so treat tokenized data as PHI in your risk analysis.</p>
+<p>The practical gain is fewer copies. When billing exports, warehouses, and AI requests hold tokens, a breach of any one of them exposes far less, and each reveal is logged.</p>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p>Clinical notes and other free text are where most healthcare teams lose track of PHI. NoPII fronts 9 model providers, tokenizes the recognized PII inside your app’s LLM requests before it reaches the model provider, and is covered by a BAA on NoPII Enterprise.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-healthcare--callout-ai" href="/request-demo/?interest=best-pii-tokenization-software-for-healthcare"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-healthcare--callout-ai-explore" href="/nopii/">Explore NoPII &rarr;</a></div></div>
+
+<h2 id="patient-data-fields-and-which-pii-tokenization-software-can-tokenize-them">Patient Data Fields and Which PII Tokenization Software Can Tokenize Them</h2>
+<p>A “one-way token” can be matched but never reversed, so it suits research, not billing:</p>
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Patient field</th><th>Enigma Vault</th><th>Skyflow</th><th>Protegrity</th><th>Thales</th><th>Basis Theory</th><th>Bluefin</th><th>VGS</th><th>Evervault</th><th>K2view</th><th>Limina</th><th>Protecto</th><th>Datavant</th></tr></thead>
+<tbody>
+<tr><td>SSN</td><td>Token, built-in preset</td><td>Vault token</td><td>Vaultless token</td><td>Vaulted or vaultless token</td><td>Vault token</td><td>Vaultless token</td><td>Vault alias</td><td>Encrypted field</td><td>Format-preserving token</td><td>Detected; redact or token</td><td>Consistent token</td><td>One-way token</td></tr>
+<tr><td>Date of birth</td><td>Token, built-in preset</td><td>Vault token</td><td>Vaultless token</td><td>Token or mask</td><td>Vault token</td><td>Vaultless token</td><td>Vault alias</td><td>Encrypted field</td><td>Format-preserving token</td><td>Detected; token or date shift</td><td>Consistent token</td><td>One-way token</td></tr>
+<tr><td>Member ID and MRN</td><td>Token, custom field</td><td>Vault token, custom field</td><td>Token, custom policy</td><td>Token</td><td>Vault token</td><td>Shared vaultless token</td><td>Alias via proxy</td><td>Encrypted via Relay</td><td>Token in per-patient micro-vault</td><td>MRNs and insurance IDs detected</td><td>Token, custom member ID entity</td><td>Confirm in demo</td></tr>
+<tr><td>Insurance card scans</td><td>Encrypted file, expiring links</td><td>Confirm in demo</td><td>Not its focus</td><td>Not its focus</td><td>Confirm in demo</td><td>File-based tokens</td><td>Confirm in demo</td><td>Confirm in demo</td><td>Not its focus</td><td>OCR on images</td><td>Confirm in demo</td><td>Not its focus</td></tr>
+<tr><td>Claim and lab files</td><td>Encrypted file storage</td><td>Confirm in demo</td><td>Fields in warehouse</td><td>Fields in database</td><td>Confirm in demo</td><td>Batch file tokens</td><td>SFTP aliasing</td><td>Confirm in demo</td><td>Fields across systems</td><td>Lab reports, HL7, FHIR</td><td>Claims and records</td><td>Structured datasets</td></tr>
+<tr><td>Warehouse and analytics</td><td>Deterministic tokens keep joins</td><td>Policy-based sharing</td><td>Strong: Snowflake, AWS</td><td>Masked views</td><td>Not its focus</td><td>Not its focus</td><td>Aliases usable in reports</td><td>Confirm in demo</td><td>Referential integrity across systems</td><td>Snowflake integration</td><td>Analytics sets from claims archives</td><td>Linkage across datasets</td></tr>
+<tr><td>PII in AI requests</td><td>NoPII proxy, 9 providers</td><td>LLM privacy controls</td><td>AI Team Edition</td><td>Not its focus</td><td>Not its focus</td><td>Not listed</td><td>AI data firewall listed</td><td>Not listed</td><td>Not listed</td><td>De-identifies data for AI training and RAG</td><td>Tokens before any model or agent</td><td>Not its focus</td></tr>
+<tr><td>Real value restored</td><td>Yes, logged reveal</td><td>Yes, by policy</td><td>Yes, by policy</td><td>Yes</td><td>Yes</td><td>Detokenize via FileGuard</td><td>Yes, on outbound requests</td><td>Yes, decrypted by Relay</td><td>Yes, RBAC on de-tokenization</td><td>Reversible token option</td><td>Yes, where policy allows</td><td>Never</td></tr>
+<tr><td>BAA stated</td><td>Vault and NoPII Enterprise</td><td>Confirm in contract</td><td>Confirm in contract</td><td>Confirm in contract</td><td>Enterprise PHI options</td><td>Confirm in contract</td><td>Confirm in contract</td><td>Confirm in contract</td><td>Confirm in contract</td><td>Confirm in contract</td><td>Yes, when Protecto hosts</td><td>Confirm in contract</td></tr>
+</tbody></table></div>
+<p>“Confirm in demo” means the vendor publishes nothing on that field.</p>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p>File Vault keeps insurance cards and referrals behind short-lived links, while Data Vault holds the SSN and member ID as tokens.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-healthcare--callout-files" href="/request-demo/?interest=best-pii-tokenization-software-for-healthcare"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-healthcare--callout-files-explore" href="/vault/file-vault/">Explore File Vault &rarr;</a></div></div>
+
+<h2 id="pricing-compared">PII Tokenization Software Pricing for Healthcare Compared</h2>
+<p>Four platforms publish an entry price; eight quote after a sales call:</p>
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Platform</th><th>Entry price</th><th>Billing model</th><th>Free option</th></tr></thead>
+<tbody>
+<tr><td>Enigma Vault</td><td>$0, then $49 a month per product</td><td>Per product; NoPII by tokens</td><td>Free Lite</td></tr>
+<tr><td>Basis Theory</td><td>$995 a month</td><td>20,000 tokens included</td><td>Free to start</td></tr>
+<tr><td>Evervault</td><td>$995 a month plus usage</td><td>Platform fee plus usage</td><td>Start for free</td></tr>
+<tr><td>VGS</td><td>$1,000 a month</td><td>Starter Package</td><td>Free to start</td></tr>
+<tr><td>Protegrity</td><td>Custom quote</td><td>By edition</td><td>Free edition</td></tr>
+<tr><td>Bluefin</td><td>Custom quote</td><td>Sales quote</td><td>Demo</td></tr>
+<tr><td>Skyflow</td><td>Custom quote</td><td>Sales quote</td><td>Demo</td></tr>
+<tr><td>Thales</td><td>Custom quote</td><td>Sales or partners</td><td>Demo</td></tr>
+<tr><td>K2view</td><td>Custom quote</td><td>Sales quote</td><td>Demo</td></tr>
+<tr><td>Limina</td><td>Custom quote</td><td>Volume pricing</td><td>Free Starter</td></tr>
+<tr><td>Protecto</td><td>Custom quote</td><td>Sales quote</td><td>Demo</td></tr>
+<tr><td>Datavant</td><td>Custom quote</td><td>Sales quote</td><td>Contact sales</td></tr>
+</tbody></table></div>
+
+
+<h2 id="how-to-choose-pii-tokenization-software-for-your-healthcare-organization">How to Choose PII Tokenization Software for Your Healthcare Organization</h2>
+<p>First decide if you need the real value back. Billing and payer forms need a reversible token; research datasets often need a one-way token. Our <a class="bl-link" href="/blog/vault-vs-vaultless-tokenization/">vault vs. vaultless tokenization</a> explainer covers the trade-off.</p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Your situation</th><th>Start with</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Patients email or fax insurance cards and IDs</td><td>Enigma Vault (Customer Vault)</td><td>Branded intake link replaces fax and email</td></tr>
+<tr><td>Patient fields inside your own app</td><td>Enigma Vault (Data Vault), or Skyflow</td><td>Your database stores tokens; the vault stores the real values</td></tr>
+<tr><td>Patient PII must never touch your servers</td><td>VGS</td><td>Proxy aliases data before your network</td></tr>
+<tr><td>Encrypted patient fields kept in your database</td><td>Evervault</td><td>Ciphertext stays with you; Relay decrypts outbound</td></tr>
+<tr><td>Telehealth app saving cards and patient PII</td><td>Basis Theory, or Enigma Vault</td><td>One vault for identity and payments</td></tr>
+<tr><td>Member data feeding warehouses and models</td><td>Protegrity</td><td>Deterministic vaultless tokens keep analytics working</td></tr>
+<tr><td>Hospital with its own key management</td><td>Thales CipherTrust Tokenization</td><td>Tokenization and masking on existing keys</td></tr>
+<tr><td>AI on claims or clinical notes</td><td>Enigma Vault NoPII</td><td>Identifiers tokenized before the model provider</td></tr>
+<tr><td>Patient records spread across operational databases</td><td>K2view</td><td>Per-patient micro-vaults keep tokens consistent across systems</td></tr>
+<tr><td>Clinical notes, transcripts, and scans to de-identify in-house</td><td>Limina</td><td>Container runs on-prem or in your VPC</td></tr>
+<tr><td>AI agents and search over claims and clinical notes</td><td>Protecto</td><td>Consistent tokens follow one patient across documents</td></tr>
+<tr><td>Linking records for research</td><td>Datavant</td><td>One-way tokens match patients across datasets</td></tr>
+<tr><td>Portal intake and claim files on Epic</td><td>Bluefin ShieldConex</td><td>Vaultless tokens with named EHR integrations</td></tr>
+</tbody></table></div>
+<h3 id="questions-to-ask-a-pii-tokenization-vendor">Questions to Ask a PII Tokenization Vendor</h3>
+<ul>
+  <li>Will you tokenize an SSN, date of birth, and member ID from our sample records live during the demo?</li>
+  <li>What replaces fax and email for insurance cards and consent forms: can we put our own branding on a secure intake link?</li>
+  <li>Can authorized billing staff get the real value back, and is every reveal logged?</li>
+  <li>Will you sign a BAA, and which audit reports cover the product we are buying?</li>
+  <li>How do you keep identifiers out of LLM requests our own software sends?</li>
+</ul>
+<p>Pilot one patient journey first: an intake link, a stored token, and one logged reveal at billing.</p>
+
+<h2 id="why-healthcare-teams-tokenize-patient-pii-with-enigma-vault">Why Healthcare Teams Tokenize Patient PII With Enigma Vault</h2>
+<p>A new patient emails a photo of her insurance card and a scan of her driver’s license the night before her first visit. By morning both sit in a shared inbox, a billing folder, and a scheduler’s downloads, and a front-desk assistant pastes her date of birth into an AI tool to draft a reminder. None of those copies was meant to last, yet each one now holds patient data you have to account for.</p>
+<p>Here is how each type of patient data moves once Enigma Vault is in place:</p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Patient data you hold</th><th>Enigma product</th><th>What changes</th></tr></thead>
+<tbody>
+<tr><td>Insurance cards, IDs, signed consents</td><td>Customer Vault</td><td>Patients upload through a branded link with no account; files arrive encrypted and audit-logged, and links expire after 24 hours</td></tr>
+<tr><td>SSNs, dates of birth, member IDs in your systems</td><td>Data Vault</td><td>Fields become tokens, and exact-match lookup still finds the right record</td></tr>
+<tr><td>Scans and results you share</td><td>File Vault</td><td>Files go out through time-limited links that expire instead of email attachments</td></tr>
+<tr><td>Patient details in LLM requests</td><td>NoPII</td><td>PII is tokenized before it reaches the model provider, and the request is blocked if tokenization fails</td></tr>
+</tbody>
+</table></div>
+<p>Pricing stays predictable. Customer Vault starts at $199 a month with 200 customers included and is live the same day with no developers. Data Vault starts free on the Lite sandbox with no card, then $49 a month for Starter, and NoPII Lite covers the first 1 million tokens a month for free.</p>
+<ul>
+  <li><strong>Security:</strong> PCI DSS Level 1 and SOC 2 Type II, with ISO 27001 in progress.</li>
+  <li><strong>Reviews:</strong> rated <a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">4.5/5 on G2</a> (7 reviews) and <a class="bl-link" href="https://www.capterra.com/p/241650/Enigma-Vault/" target="_blank" rel="noopener">4.8/5 on Capterra</a> (5 reviews).</li>
+  <li><strong>BAA:</strong> available on the Vault and on NoPII Enterprise.</li>
+</ul>
+<p>Bring one intake form to a <a class="bl-link" href="/request-demo/?interest=best-pii-tokenization-software-for-healthcare">demo</a> and we will map which patient fields to protect first, or <a class="bl-link" href="/pricing/">start free on the Lite sandbox</a> today.</p>
+<p>To watch patient details get detected, tokenized, and restored before they reach the model provider, try the <a class="bl-link cta-blog cta-best-pii-tokenization-software-for-healthcare--final-demo" href="/nopii/demo/">NoPII live demo</a> or read how <a class="bl-link" href="/nopii/">NoPII</a> works.</p>
+
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>Show Us One Intake Form:</strong> we’ll show which patient fields to tokenize first, or start on the free Lite sandbox.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-healthcare--final" href="/request-demo/?interest=best-pii-tokenization-software-for-healthcare"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-healthcare--final-explore" href="/pricing/">Start free &rarr;</a></div></div>
+<p>Related: <a class="bl-link" href="/blog/pii-protection-for-llm/">PII protection for LLMs</a>.</p>

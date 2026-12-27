@@ -1,0 +1,587 @@
+---
+title: "Best PII Tokenization Software for Insurance in 2026: Top 8 Ranked"
+titleEmphasis: "Top 8 Ranked"
+slug: "best-pii-tokenization-software-for-insurance"
+layout: "pii-style"
+metaTitle: "Best PII Tokenization Software for Insurance in 2026: Top 8 Ranked"
+description: "The top 8 PII tokenization platforms for carriers, agencies, MGAs, and insurtechs, ranked on policyholder SSNs, IDs, claims files, LLM requests, token models, and pricing."
+subtitle: "Which platform tokenizes policyholder SSNs, license numbers, and claims files from the first quote to the final claim."
+date: 2026-12-24T00:05:00
+draft: false
+category: "Vault"
+author: "abhilash-kumar"
+readTime: 22
+heroImage: "/assets/blog/img-02.png"
+heroAlt: "Policyholder names, SSNs, and license numbers replaced by tokens before they reach insurance systems"
+excerpt: "The top 8 PII tokenization platforms for insurance, ranked on identity-data coverage, token model, deployment, pricing, and reviews."
+tags: ["tokenization", "insurance", "pii", "policyholder-data", "data-vault", "nopii"]
+ogImage: "/assets/og/vault-data.jpg"
+ogImageAlt: "Best PII Tokenization Software for Insurance in 2026: Top 8 Ranked | Enigma Vault"
+ogType: article
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css", "pages/vs-tri-table.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What Is the Best PII Tokenization Software for Insurance in 2026?"
+    a: "It depends on where policyholder data enters and travels. Enigma Vault is best for agencies and claims teams tokenizing policyholder SSNs and claims files; Protegrity suits vaultless tokens across payer and insurer analytics; Thales CipherTrust suits self-managed tokenization with dynamic masking; Bluefin ShieldConex suits tokenizing SSNs and bank details at first contact; VGS suits insurance marketplaces passing PII to carriers; Skyflow suits isolating SSNs and other PII in a governed privacy vault; Basis Theory suits in-house insurtech engineering teams; and K2view suits operational policyholder systems that need isolated data storage."
+  - q: "What Policyholder Data Should an Insurer Tokenize First?"
+    a: "Start with the values that enable identity theft or account access: Social Security numbers, driver’s license and passport numbers, dates of birth, tax IDs, and bank account numbers. Then look at the places they pile up, such as agency intake forms, claims files, and text sent to AI models."
+  - q: "Does Tokenization Make an Insurer Compliant With GLBA or NAIC Model Law #668?"
+    a: "No software makes an insurer compliant on its own. GLBA asks financial institutions to protect the security and confidentiality of customer records, and NAIC Model Law #668 asks licensees to run an information security program. Tokenization can be one control inside that program; your compliance team and examiners judge the whole program."
+  - q: "What Is the Difference Between Vaulted and Vaultless Tokenization for Insurance Data?"
+    a: "With a vaulted token, the token itself is random and the real SSN or license number is stored encrypted in a vault, which is the only place it can be exchanged back. A vaultless token is derived from the value using a secret key; that works well for huge analytics tables, but protecting the key becomes the core task. Thales CipherTrust supports both models; Protegrity and Bluefin ShieldConex are vaultless; Enigma Vault, VGS, Skyflow, Basis Theory, and K2view are vaulted."
+  - q: "How Much Does PII Tokenization Software for Insurance Cost?"
+    a: "Enigma Vault starts at $0 (Lite) and $49 a month per vault product, with Customer Vault from $199 a month and NoPII free for the first 1M protected tokens a month. Basis Theory starts at $995 a month and VGS from $1,000 a month. Protegrity, Thales CipherTrust, Bluefin ShieldConex, Skyflow, and K2view are priced by custom quote."
+  - q: "Can Insurers Tokenize Claims Data Before It Reaches an AI Model?"
+    a: "Yes. A proxy placed between your application and the model provider can detect PII in an LLM request, swap it for tokens, and restore real values in the response. Enigma Vault NoPII does this for claims, underwriting, and service AI; test detection on your own claims files, because a value the detector misses can pass through."
+---
+<style>
+/* Wide tables: tighter cell padding so they fit the article column. */
+.bl-content .bl-table--wide td, .bl-content .bl-table--wide th { padding-left: 8px; padding-right: 8px; }
+.bl-content blockquote.bl-quote-cta{margin:24px 0;padding:14px 20px;border-left:3px solid var(--ev-mineral-blue);background:var(--ev-warm-cloud);border-radius:0 10px 10px 0}.bl-content blockquote.bl-quote-cta p{margin:0;font-size:16px}
+.bl-content figure.bl-shot{margin:20px 0 24px;padding:10px;border:1px solid var(--ev-cool-stone);border-radius:10px;background:var(--ev-warm-cloud)}.bl-content figure.bl-shot img{display:block;width:100%;height:auto;border-radius:6px}.bl-content figure.bl-shot figcaption{margin-top:8px;text-align:center;font-size:13px;color:var(--ev-slate)}
+/* Vendor header card: rank, name, best-for pill, review scores, key facts. */
+.bl-content .vc { margin: 40px 0 20px; }
+.bl-content .vc__head { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; margin-bottom: 14px; }
+.bl-content .vc__num { font-size: 34px; font-weight: 600; line-height: 1; color: var(--ev-mineral-blue); font-variant-numeric: tabular-nums; }
+.bl-content h3.vc__name { margin: 0; padding: 0; font-size: 26px; line-height: 1.25; font-weight: 600; color: var(--ev-ink); }
+.bl-content .vc__sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.bl-content .vc__pill { display: table; margin-top: 10px; padding: 6px 12px; border-radius: 6px; background: var(--ev-mineral-blue); color: #fff; font-size: 12px; line-height: 1.4; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.bl-content .vc__rates { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.bl-content .vc__rate { display: flex; flex-direction: column; align-items: flex-end; padding: 8px 14px; border: 1px solid var(--ev-cool-stone); border-radius: 10px; background: #fff; text-decoration: none !important; min-width: 128px; }
+.bl-content a.vc__rate:hover { border-color: var(--ev-mineral-blue); }
+.bl-content .vc__score { font-size: 20px; font-weight: 700; color: var(--ev-ink); line-height: 1.2; }
+.bl-content .vc__score small { font-size: 13px; font-weight: 500; color: var(--ev-slate); }
+.bl-content .vc__src { font-size: 12px; color: var(--ev-slate); line-height: 1.3; }
+.bl-content .vc__rate--new .vc__score { font-size: 15px; }
+.bl-content .vc__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; margin: 0; padding: 18px 22px; border-radius: 12px; background: var(--ev-warm-cloud); }
+.bl-content .vc__facts div { margin: 0; }
+.bl-content .vc__facts .vc__best { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid var(--ev-cool-stone); }
+.bl-content .vc__facts dt { margin: 0 0 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ev-slate); }
+.bl-content .vc__facts dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ev-ink); }
+@media (max-width: 700px) {
+  .bl-content .vc__head { grid-template-columns: auto 1fr; }
+  .bl-content .vc__rates { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+  .bl-content .vc__rate { align-items: flex-start; }
+  .bl-content .vc__num { font-size: 26px; }
+  .bl-content h3.vc__name { font-size: 22px; }
+  .bl-content .vc__facts { grid-template-columns: 1fr; }
+}
+.bl-content .bl-tagline { margin: 6px 0 4px; color: var(--ev-slate); }
+.bl-content .bl-ratingline { margin: 0 0 14px; font-size: 15px; }
+.bl-content .bl-compact { margin: 28px 0; padding: 18px 22px; border: 1px solid var(--ev-cool-stone); border-radius: 12px; background: #fff; }
+.bl-content .bl-compact h3 { margin-top: 0; }
+/* TL;DR summary box, same treatment as the site's uc2-cta callout. */
+.bl-content .tldr { margin: 8px 0 32px; padding: 22px 26px; border-radius: 12px; background: var(--ev-warm-cloud); border-left: 3px solid var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__label { margin: 0 0 12px; padding: 0; border: 0; font-size: 13px; line-height: 1.4; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__list { margin: 0; padding-left: 20px; }
+.bl-content .tldr .tldr__list li { margin: 0 0 10px; font-size: 16px; line-height: 1.6; color: var(--ev-ink); }
+.bl-content .tldr .tldr__list li::marker { color: var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__list li:last-child { margin-bottom: 0; }
+.bl-content .tldr strong a { font-weight: 600; }
+.bl-content .tldr .tldr__tail { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--ev-cool-stone); font-size: 15px; }
+.bl-content .bl-inlinecta__s a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+</style>
+
+<p>The best PII tokenization software for insurance for 2026: 1. Enigma Vault, 2. Protegrity, 3. Thales CipherTrust Tokenization, 4. Bluefin ShieldConex, 5. Very Good Security (VGS), 6. Skyflow, 7. Basis Theory, and 8. K2view.</p>
+<p>Insurers collect Social Security numbers, driver’s license numbers, dates of birth, and bank details at application, then copy them into claims files, adjuster notes, and partner feeds. Enigma Vault covers that life cycle with Customer Vault for agency intake, Data Vault for policy records, File Vault for claims files, and NoPII for LLM requests, with a free Lite sandbox and plans from $49 a month.</p>
+<p>If premium cards and payment data are your main concern, see our <a class="bl-link" href="/blog/best-tokenization-software-for-insurance/">tokenization software for insurance comparison</a>.</p>
+<p><em>Disclosure: I work at Enigma Vault, which appears first in this list. Every platform here is judged on the same criteria, and the review ratings come from G2 and Capterra.</em></p>
+
+<div class="tldr" id="tldr">
+  <h2 class="tldr__label">TL;DR</h2>
+  <ul class="tldr__list">
+    <li><strong><a class="bl-link" href="#enigma-vault">Enigma Vault</a>:</strong> best for agencies and claims teams tokenizing policyholder SSNs and claims files.</li>
+    <li><strong><a class="bl-link" href="#protegrity">Protegrity</a>:</strong> best for vaultless tokens across payer and insurer analytics.</li>
+    <li><strong><a class="bl-link" href="#thales-ciphertrust">Thales CipherTrust Tokenization</a>:</strong> best for self-managed tokenization with dynamic masking.</li>
+    <li><strong><a class="bl-link" href="#bluefin-shieldconex">Bluefin ShieldConex</a>:</strong> best for tokenizing SSNs and bank details at first contact.</li>
+    <li><strong><a class="bl-link" href="#vgs">Very Good Security (VGS)</a>:</strong> best for insurance marketplaces passing PII to carriers.</li>
+    <li><strong><a class="bl-link" href="#skyflow">Skyflow</a>:</strong> best for isolating SSNs and other PII in a governed privacy vault.</li>
+    <li><strong><a class="bl-link" href="#basis-theory">Basis Theory</a>:</strong> best for in-house insurtech engineering teams.</li>
+    <li><strong><a class="bl-link" href="#k2view">K2view</a>:</strong> best for operational policyholder systems that need isolated data storage.</li>
+  </ul>
+</div>
+<h2 id="top-8-pii-tokenization-software-for-insurance-at-a-glance">Top 8 PII Tokenization Software for Insurance at a Glance</h2>
+<p>Here’s how all eight compare, with prices and features from each vendor’s own pages, checked on December 27, 2026:</p>
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Platform</th><th>Best for</th><th>Identity data it tokenizes</th><th>Token model</th><th>Deployment</th><th>Starting price</th><th>G2</th><th>Capterra</th></tr></thead>
+<tbody>
+<tr><td><a class="bl-link" href="#enigma-vault">Enigma Vault</a></td><td>Agencies and claims teams tokenizing policyholder SSNs and claims files</td><td>SSNs, IDs, birth dates, files, LLM requests</td><td>Vaulted, deterministic option</td><td>SaaS; NoPII also in your perimeter</td><td>$0, then $49 a month</td><td><a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">4.5 (7)</a></td><td><a class="bl-link" href="https://www.capterra.com/p/241650/Enigma-Vault/" target="_blank" rel="noopener">4.8 (5)</a></td></tr>
+<tr><td><a class="bl-link" href="#protegrity">Protegrity</a></td><td>Vaultless tokens across payer and insurer analytics</td><td>PII and PHI in structured data</td><td>Vaultless, format-preserving</td><td>On-premises, hybrid, multi-cloud</td><td>Custom quote</td><td><a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">4.5 (14)</a></td><td>Not listed</td></tr>
+<tr><td><a class="bl-link" href="#thales-ciphertrust">Thales CipherTrust</a></td><td>Self-managed tokenization with dynamic masking</td><td>Any structured field</td><td>Vaulted and vaultless</td><td>Self-managed, on-premises or cloud</td><td>Custom quote</td><td><a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">4.0 (6)</a></td><td><a class="bl-link" href="https://www.capterra.com/p/264527/CipherTrust-Data-Security-Platform/" target="_blank" rel="noopener">4.5 (1), platform</a></td></tr>
+<tr><td><a class="bl-link" href="#bluefin-shieldconex">Bluefin ShieldConex</a></td><td>Tokenizing SSNs and bank details at first contact</td><td>SSNs, bank accounts, PHI, batch files</td><td>Vaultless, format-preserving</td><td>SaaS</td><td>Custom quote</td><td><a class="bl-link" href="https://www.g2.com/products/shieldconex/reviews" target="_blank" rel="noopener">No reviews</a></td><td>Not listed</td></tr>
+<tr><td><a class="bl-link" href="#vgs">VGS</a></td><td>Insurance marketplaces passing PII to carriers</td><td>PII, bank data, cards in transit</td><td>Vaulted aliases via proxy</td><td>SaaS</td><td>From $1,000 a month</td><td><a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">4.7 (47)</a></td><td><a class="bl-link" href="https://www.capterra.com/p/195135/VGS-Platform/" target="_blank" rel="noopener">No reviews</a></td></tr>
+<tr><td><a class="bl-link" href="#skyflow">Skyflow</a></td><td>Isolating SSNs and other PII in a governed privacy vault</td><td>SSNs, PII, PHI, AI training data</td><td>Vaulted, polymorphic encryption</td><td>SaaS, regional vaults</td><td>Custom quote</td><td><a class="bl-link" href="https://www.g2.com/products/pii-data-privacy-vault/reviews" target="_blank" rel="noopener">No reviews</a></td><td>Not listed</td></tr>
+<tr><td><a class="bl-link" href="#basis-theory">Basis Theory</a></td><td>In-house insurtech engineering teams</td><td>Applicant PII, PHI, premium card payments</td><td>Vaulted, via API</td><td>SaaS, one US or EU environment</td><td>From $995 a month</td><td><a class="bl-link" href="https://www.g2.com/products/basis-theory/reviews" target="_blank" rel="noopener">No reviews</a></td><td><a class="bl-link" href="https://www.capterra.com/p/10002181/Basis-Theory/" target="_blank" rel="noopener">No reviews</a></td></tr>
+<tr><td><a class="bl-link" href="#k2view">K2view</a></td><td>Operational policyholder systems that need isolated data storage</td><td>PII, PHI, any structured field</td><td>Vaulted, one micro-vault per customer; format-preserving</td><td>On-premises, cloud, or hybrid</td><td>Custom quote</td><td><a class="bl-link" href="https://www.g2.com/products/k2view/reviews" target="_blank" rel="noopener">4.6 (56)</a></td><td><a class="bl-link" href="https://www.capterra.com/p/212568/K2View-Fabric/" target="_blank" rel="noopener">4.8 (9)</a></td></tr>
+</tbody></table></div>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>Take in SSNs, license scans, and claims files and keep none of them on your servers:</strong> Walk us through what agents and adjusters collect, and we’ll match each value to the right vault.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-insurance--glance" href="/request-demo/?interest=best-pii-tokenization-software-for-insurance"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-insurance--glance-explore" href="/pricing/">Start free &rarr;</a></div></div>
+
+<h2 id="what-is-pii-tokenization-software-for-insurance">What Is PII Tokenization Software for Insurance?</h2>
+<p><strong>PII tokenization software for insurance swaps a policyholder’s SSN, license number, or date of birth for a token, so policy, claims, and analytics systems hold tokens while the real values stay protected.</strong></p>
+<p>An application carries an SSN and a license number, and a claim adds medical records and bank details. Each copy lands in another system, from the agency platform to the AI model that summarizes claims.</p>
+<p>A stolen token is useless. When an underwriter needs the real value, an authorized, logged request exchanges the token for it.</p>
+
+<h2 id="vault-vs-vaultless-tokenization-for-policyholder-data">Vault vs. Vaultless Tokenization for Policyholder Data</h2>
+<p><strong>What separates the two is where the mapping between token and value is kept: a vault stores it in a protected database, and vaultless tokenization rebuilds it from a secret key each time.</strong></p>
+<ul>
+  <li><strong>Vault tokenization:</strong> The real SSN is stored encrypted in a vault and swapped for a random token. Enigma Vault, VGS, Skyflow, Basis Theory, and K2view work this way.</li>
+  <li><strong>Vaultless tokenization:</strong> A key turns the value into its token, so no token database grows over time. Protegrity and Bluefin ShieldConex take this approach.</li>
+  <li><strong>Both:</strong> Thales CipherTrust offers vaulted and vaultless tokens, so you can pick per field inside one product.</li>
+</ul>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Question</th><th>Vault</th><th>Vaultless</th></tr></thead>
+<tbody>
+<tr><td>Where the real value lives</td><td>Encrypted in the vault</td><td>Nowhere; the key recomputes it</td></tr>
+<tr><td>What you must guard most</td><td>The vault and who can detokenize</td><td>The key, since it reverses every token</td></tr>
+<tr><td>Fit for agency and claims intake</td><td>Strong: values leave your systems at capture</td><td>Good when tokens are made at first contact</td></tr>
+<tr><td>Fit for large analytics tables</td><td>Works, with lookup calls per value</td><td>Strong: tokens made close to the data</td></tr>
+<tr><td>Who usually runs it</td><td>A hosted service</td><td>Often your own team or cloud</td></tr>
+</tbody></table></div>
+<p>Pick a vault if you want a specialist to hold policyholder identifiers so they never sit in your own systems, starting with the first application form. Most agencies, MGAs, and insurtechs without a big security team want exactly that.</p>
+<p>Pick vaultless if actuaries or analysts need millions of warehouse rows tokenized and you have people to manage keys. Format-preserving tokens, for example a nine-digit token in an SSN column, are available under either model.</p>
+<p>Related reading: <a class="bl-link" href="/blog/vault-vs-vaultless-tokenization/">vault vs. vaultless tokenization</a>.</p>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p>Adjusters who look up policyholders by SSN can keep doing so: Data Vault runs exact-match searches on encrypted values, and your database stores tokens only. You can start on the free Lite sandbox.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-insurance--callout-records" href="/request-demo/?interest=best-pii-tokenization-software-for-insurance"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-insurance--callout-records-explore" href="/vault/data-vault/">Explore Data Vault &rarr;</a></div></div>
+
+<h2 id="how-we-ranked-pii-tokenization-software-for-insurance">How We Ranked PII Tokenization Software for Insurance</h2>
+<p>We included platforms that tokenize, pseudonymize, or vault policyholder identity data from application to final claim. We compared them on insurance evidence, identity-data coverage, token model and reversal, deployment and controls, pricing transparency, and compliance claims. Facts come from each vendor’s own product, pricing, documentation, and insurance pages, plus G2 and Capterra, checked on December 27, 2026.</p>
+
+<h3 id="excluded-and-why">Excluded and Why</h3>
+<ul>
+  <li><strong>Payment gateways and processors (Stripe, Adyen, Braintree, PayPal, Authorize.net):</strong> These tokenize premium payment cards inside their own processing, so we see them as partners a vault connects to.</li>
+  <li><strong>Bank tokenization services (Capital One Databolt):</strong> They tokenize inside a bank relationship rather than as independent software an insurer runs across its own systems.</li>
+  <li><strong>Data loss prevention products:</strong> They detect and block sensitive data, and they don’t issue reversible tokens your systems can store.</li>
+  <li><strong>De-identification and synthetic data products:</strong> They strip or replace identifiers for testing and analytics, with no reversible token to restore a policyholder’s real SSN when a claim needs it.</li>
+</ul>
+
+<h2 id="the-5-best-pii-tokenization-platforms-for-insurance-in-2026">The 5 Best PII Tokenization Platforms for Insurance in 2026</h2>
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">01</span>
+    <div class="vc__id">
+      <h3 id="enigma-vault" class="vc__name"><span class="vc__sep">1. </span>Enigma Vault<span class="vc__sep">: </span><span class="vc__pill">Best for Agencies and Claims Teams Tokenizing Policyholder SSNs and Claims Files</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">G2 · 7 reviews</span></a><a class="vc__rate" href="https://www.capterra.com/p/241650/Enigma-Vault/reviews/" target="_blank" rel="noopener"><span class="vc__score">4.8<small>/5</small></span><span class="vc__src">Capterra · 5 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>$0 (Lite), then $49 a month per vault product</dd></div><div><dt>Free tier or trial</dt><dd>Free Lite sandbox; NoPII free for 1M tokens a month</dd></div><div><dt>Token model</dt><dd>Vaulted; deterministic tokens for exact-match lookup</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Carriers, MGAs, agencies, and TPAs that collect policyholder identity data at intake, store it across lines of business, and send claims files to AI models.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/enigma-vault.jpg" alt="Enigma Vault homepage" >}}
+  <figcaption>Enigma Vault homepage. Source: enigmavault.io</figcaption>
+</figure>
+<p>We built Enigma Vault, so weigh this entry with that in mind. Its draw for insurers is coverage of every stage, starting at intake: Customer Vault gives agencies branded links with presets for SSNs, driver’s licenses, passports, birth dates, and tax IDs, needs no developers, and can go live the same day.</p>
+<p>Data Vault encrypts identity fields with AES-256 yet still runs exact-match searches, so records stay findable across lines of business. Deterministic tokens keep joins intact, and Growth and Business plans batch up to 5,000 values per request.</p>
+<p>Claims evidence goes into File Vault behind expiring, tracked links. NoPII tokenizes detected PII in each LLM request before it reaches the model provider and restores real values in the reply.</p>
+<p class="bl-tagline"><em>Intake, records, files, and LLM requests covered by one vendor, with published prices from $0.</em></p>
+<p><strong>What’s Great</strong></p>
+<ul>
+  <li>Intake presets for SSNs, licenses, passports, and tax IDs replace emailed applications without engineering work.</li>
+  <li>Staff can still find a policyholder by SSN while the database holds only tokens.</li>
+  <li>NoPII blocks the request if tokenization fails and logs each detection for examiners.</li>
+  <li>Free Lite gets the same AES-256, per-customer keys, and full audit logging as paid plans.</li>
+</ul>
+<p><strong>Watch-Outs</strong></p>
+<ul>
+  <li>ISO 27001 is still in progress, which matters if your vendor review wants a current certificate.</li>
+  <li>Customer Vault is billed separately from $199 a month, so intake plus records means two products.</li>
+</ul>
+<p>For each Data Vault call, the log keeps the client ID, IP address, path, and status. Enigma Vault is a PCI DSS Level 1 Service Provider with a SOC 2 Type II report, and claims that contain health records can be covered by a BAA on the Vault and on NoPII Enterprise.</p>
+<p>Analytics depth is the trade-off: tokenizing billions of warehouse rows with keys your own team runs is a job for a vaultless platform further down this list.</p>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td>Lite</td><td>$0 a month, free sandbox</td><td>Data Vault 1,500 requests (hard limit), File Vault 5 GB</td></tr>
+<tr><td>Starter</td><td>$49 a month per product</td><td>Data Vault 30,000 requests ($0.013 overage), 10,000 stored tokens; AOC, SOC 2 report, DPA</td></tr>
+<tr><td>Growth</td><td>$249 a month per product</td><td>Data Vault 400,000 requests, 100,000 stored tokens; batches of 5,000; EU residency add-on ($99)</td></tr>
+<tr><td>Business</td><td>$499 a month per product</td><td>Data Vault 2,000,000 requests, 1,000,000 stored tokens; raw usage export</td></tr>
+<tr><td>Customer Vault</td><td>$199, $499, or $999 a month</td><td>Starter, Growth, or Scale: branded intake links, profiles, staff inbox</td></tr>
+<tr><td>NoPII</td><td>$0, $49, $249, or $499 a month</td><td>Lite: 1M protected tokens a month; paid plans: 50M, 500M, or 2B</td></tr>
+</tbody></table></div>
+<p><strong>What Reviewers Say</strong></p>
+<ul>
+  <li><strong>Praise:</strong> A managing partner’s review is titled “Affordable, Fast Support, and Clear API Docs,” and he reports finishing the integration in less than two hours (<a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">G2</a>).</li>
+  <li><strong>Praise:</strong> A second reviewer likes keeping card data, personal details, and big files in one structured vault, with encrypted data that stays searchable (<a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">G2</a>).</li>
+  <li><strong>Faults:</strong> Some ask for fuller reporting dashboards, one calls the price slightly high, and one notes that custom CSS on the default form requires a higher package (<a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">G2</a>).</li>
+</ul>
+<blockquote class="bl-quote-cta"><p>Unsure which policyholder fields belong in a vault? Try the free Lite tier, or list what your agencies and adjusters gather and we’ll map it together. <a class="bl-link cta-blog cta-best-pii-tokenization-software-for-insurance--enigma" href="/request-demo/">Get in touch</a></p></blockquote>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">02</span>
+    <div class="vc__id">
+      <h3 id="protegrity" class="vc__name"><span class="vc__sep">2. </span>Protegrity<span class="vc__sep">: </span><span class="vc__pill">Best for Vaultless Tokens Across Payer and Insurer Analytics</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">G2 · 14 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div><div><dt>Free tier or trial</dt><dd>Free Developer Edition</dd></div><div><dt>Token model</dt><dd>Vaultless, format-preserving</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Large health payers and insurers protecting member and policyholder data across warehouses, cloud services, and on-premises systems.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/protegrity.jpg" alt="Protegrity homepage" >}}
+  <figcaption>Protegrity homepage. Source: protegrity.com</figcaption>
+</figure>
+<p>Payers and insurers with their own data platform teams get a dedicated page from Protegrity. Its vaultless tokens preserve format, so a tokenized birth date still reads as a date and fits its column. It runs on-premises, hybrid, or multi-cloud, and the insurance page names AWS, Snowflake, and Lambda, which suits warehouses actuaries already query.</p>
+<p class="bl-tagline"><em>Vaultless tokens built for large analytics teams in payers and insurers.</em></p>
+<p><strong>What’s Great</strong></p>
+<ul>
+  <li>Analysts keep running reports on tokenized columns without rewriting queries.</li>
+  <li>One reviewer says deterministic tokens help analytic matching and key rotation is easy (<a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">G2</a>).</li>
+</ul>
+<p><strong>Watch-Outs</strong></p>
+<ul>
+  <li>One reviewer writes, “Single year license exceeds $15,000,” so budget for an enterprise contract.</li>
+  <li>Integration options are limited to popular ones such as AWS and TSQL, per another reviewer.</li>
+  <li>A third says technical service “doesn’t help” and the spread of functions confuses newcomers.</li>
+  <li>Team and Enterprise editions start with a demo or a sales call.</li>
+</ul>
+<p>An engineer can try the APIs first on the free Developer Edition. Agencies and MGAs without a data platform team would be taking on more than they need.</p>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td>Developer Edition</td><td>Free</td><td>APIs for developers to try protection</td></tr>
+<tr><td>Team</td><td>Custom quote (demo first)</td><td>Team deployment</td></tr>
+<tr><td>Enterprise</td><td>Custom quote</td><td>Full platform across on-premises, hybrid, and cloud</td></tr>
+</tbody></table></div>
+<p><strong>What Reviewers Say</strong></p>
+<ul>
+  <li><strong>Praise:</strong> A senior director of technology reports that the vaultless model scales to large data protection workloads and went live on premises and in public cloud with little work (<a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">G2</a>).</li>
+  <li><strong>Praise:</strong> A solutions architect likes masking for PII and SSNs at table, column, and row level (<a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">G2</a>).</li>
+  <li><strong>Faults:</strong> Reviewers cite cost, limited integration options, and a lack of data quality features (<a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">G2</a>).</li>
+</ul>
+<p>Need searchable policyholder records without running key management yourself? <a class="bl-link" href="/vault/data-vault/">Compare Enigma Vault’s Data Vault</a>, which starts free.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">03</span>
+    <div class="vc__id">
+      <h3 id="thales-ciphertrust" class="vc__name"><span class="vc__sep">3. </span>Thales CipherTrust Tokenization<span class="vc__sep">: </span><span class="vc__pill">Best for Self-Managed Tokenization With Dynamic Masking</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener"><span class="vc__score">4.0<small>/5</small></span><span class="vc__src">G2 · 6 reviews</span></a><a class="vc__rate" href="https://www.capterra.com/p/264527/CipherTrust-Data-Security-Platform/reviews/" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">Capterra · 1 review (platform)</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div><div><dt>Free tier or trial</dt><dd>Contact sales</dd></div><div><dt>Token model</dt><dd>Vaulted and vaultless, format-preserving</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Carriers required to keep tokenization inside their own data centers or clouds that also want role-based masking for employees viewing policyholder records.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v3/thales.jpg" alt="Thales CipherTrust Tokenization page" >}}
+  <figcaption>Thales CipherTrust Tokenization. Source: cpl.thalesgroup.com</figcaption>
+</figure>
+<p>Partial visibility is where Thales CipherTrust Tokenization stands out for insurers. Part of the wider CipherTrust platform, it pairs tokenization with dynamic data masking, so a call-center agent sees a whole field or only part of it, depending on role.</p>
+<p>Tokens can be vaulted or vaultless. Format-preserving tokens avoid schema changes, and a REST interface spares deep code rewrites.</p>
+<p class="bl-tagline"><em>Tokenization and masking under one key manager, run on your own infrastructure.</em></p>
+<p><strong>What’s Great</strong></p>
+<ul>
+  <li>Choose per field: vaulted SSNs, vaultless claim IDs, in one product.</li>
+  <li>Staff who only confirm identity can see just the last four digits of an SSN.</li>
+  <li>A reviewer likes tokenization plus static and dynamic masking with format preservation (<a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">G2</a>).</li>
+</ul>
+<p><strong>Watch-Outs</strong></p>
+<ul>
+  <li>A partner reviewer notes you “need to purchase Ciphertrust manager” alongside tokenization.</li>
+  <li>Implementation complexity, token management, cost, and Thales dependency all appear in one review.</li>
+  <li>Masking and redaction can’t be reversed, so tokenize any field you must restore.</li>
+  <li>A principal engineer flags “additional processing time” per request; time it at claims volumes.</li>
+</ul>
+<p>The product assumes a team that already runs key management and its own servers, a load a small agency would carry alone.</p>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td>CipherTrust Tokenization</td><td>Custom quote</td><td>Vaulted and vaultless tokens, masking</td></tr>
+<tr><td>CipherTrust Manager</td><td>Custom quote</td><td>Key management the tokenization product relies on</td></tr>
+</tbody></table></div>
+<p><strong>What Reviewers Say</strong></p>
+<ul>
+  <li><strong>Praise:</strong> A reviewer notes it covers personally identifiable data in addition to card data and reduces the cost and work of PCI DSS (<a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">G2</a>).</li>
+  <li><strong>Praise:</strong> Another likes the choice of on-premises or cloud consoles and HSM support (<a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">G2</a>).</li>
+  <li><strong>Faults:</strong> One small-business reviewer writes that it “can be expensive for small businesses,” and others mention complexity and latency per request (<a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">G2</a>).</li>
+</ul>
+<p>Want policyholder fields tokenized without running servers? <a class="bl-link" href="/vault/data-vault/">See Enigma Vault’s Data Vault</a>, with plans from $0.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">04</span>
+    <div class="vc__id">
+      <h3 id="bluefin-shieldconex" class="vc__name"><span class="vc__sep">4. </span>Bluefin ShieldConex<span class="vc__sep">: </span><span class="vc__pill">Best for Tokenizing SSNs and Bank Details at First Contact</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/shieldconex/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">G2</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div><div><dt>Free tier or trial</dt><dd>Sandbox on request</dd></div><div><dt>Token model</dt><dd>Vaultless, format-preserving</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Insurers that collect SSNs, bank accounts, and health details through portals, phone lines, and batch files and want them tokenized on arrival.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/bluefin.jpg" alt="Bluefin ShieldConex page" >}}
+  <figcaption>Bluefin ShieldConex. Source: bluefin.com</figcaption>
+</figure>
+<p>SSNs, bank accounts, and cards tokenized at the first point of contact: that is the promise on Bluefin ShieldConex’s insurance page. Its vaultless, format-preserving tokens cover policyholder PII, PHI, and payment data across web portals, IVR phone payments, and claims, eligibility, ACH, and batch files. The page shows ISO 27001:2022 and SOC badges.</p>
+<p class="bl-tagline"><em>Vaultless tokens applied where policyholder data first arrives: portals, phone lines, and files.</em></p>
+<p><strong>What’s Great</strong></p>
+<ul>
+  <li>The insurance page names SSNs and bank accounts directly, with no payments-to-PII translation needed.</li>
+  <li>File-level protection covers claims, eligibility, and ACH files exchanged with partners.</li>
+  <li>Legacy policy systems can store format-preserving tokens without schema changes.</li>
+</ul>
+<p><strong>Watch-Outs</strong></p>
+<ul>
+  <li>Testing starts with a sandbox request, so same-afternoon self-serve trials aren’t possible.</li>
+  <li>Every reversal runs through Bluefin’s service, since the vaultless tokens depend on its keys.</li>
+</ul>
+<p>No public price is listed, and claims text sent to AI models falls outside what the insurance page describes.</p>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td>ShieldConex</td><td>Custom quote</td><td>Vaultless tokenization for PII, PHI, and payment data</td></tr>
+<tr><td>Sandbox</td><td>On request</td><td>Test environment before a contract</td></tr>
+</tbody></table></div>
+<p><strong>What Reviewers Say</strong></p>
+<p>ShieldConex has no reviews on G2 or Capterra yet.</p>
+<p>Want identity fields tokenized at intake without a sandbox request? <a class="bl-link" href="/vault/customer-vault/">See Enigma Vault’s Customer Vault</a>, which agencies set up the same day.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">05</span>
+    <div class="vc__id">
+      <h3 id="vgs" class="vc__name"><span class="vc__sep">5. </span>Very Good Security (VGS)<span class="vc__sep">: </span><span class="vc__pill">Best for Insurance Marketplaces Passing PII to Carriers</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener"><span class="vc__score">4.7<small>/5</small></span><span class="vc__src">G2 · 47 reviews</span></a><a class="vc__rate vc__rate--new" href="https://www.capterra.com/p/195135/VGS-Platform/reviews/" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">Capterra</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>From $1,000 a month (Starter Package)</dd></div><div><dt>Free tier or trial</dt><dd>Free to start</dd></div><div><dt>Token model</dt><dd>Vaulted aliases through a proxy</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Insurance marketplaces and agent platforms that gather applicant PII and pass it on to many carriers.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/vgs.jpg" alt="Very Good Security homepage" >}}
+  <figcaption>Very Good Security homepage. Source: verygoodsecurity.com</figcaption>
+</figure>
+<p>Insurance marketplaces quoting across carriers are the clearest fit for Very Good Security (VGS). Its headless browser and proxy fill carrier sites with applicant data while your systems hold only aliases.</p>
+<p>Per its PII use-case page, values are swapped for aliases before they reach your network, stored with AES-256-GCM, and re-inserted into outbound requests to partners. Collect.js and mobile SDKs handle capture; SFTP covers files.</p>
+<p class="bl-tagline"><em>A proxy that keeps applicant PII off your servers and re-inserts it on the way to carriers.</em></p>
+<p><strong>What’s Great</strong></p>
+<ul>
+  <li>Marketplace databases and logs never hold the real SSN.</li>
+  <li>Real values reach carriers on outbound requests without your code touching them.</li>
+  <li>A reviewer says aliasing keeps sensitive data unexposed and integration took little effort (<a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">G2</a>).</li>
+  <li>A listed Sardine integration helps marketplaces running identity and fraud checks on applicants.</li>
+</ul>
+<p><strong>Watch-Outs</strong></p>
+<ul>
+  <li>The insurance page is payment-centric, so confirm which features apply to identity data.</li>
+  <li>Two reviewers flag “$40 per extra CNAME” for custom domains.</li>
+  <li>One reviewer notes “some documentation is out of date.”</li>
+</ul>
+<p>Storing a few searchable identity fields doesn’t justify the starting price, which assumes proxy traffic at marketplace volume.</p>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td>Free start</td><td>$0</td><td>Account to build and test</td></tr>
+<tr><td>Starter Package</td><td>From $1,000 a month</td><td>Production proxy and vault</td></tr>
+<tr><td>Growth Package</td><td>Custom quote</td><td>Higher volumes and support</td></tr>
+</tbody></table></div>
+<p><strong>What Reviewers Say</strong></p>
+<ul>
+  <li><strong>Praise:</strong> Reviewers say it took little time to proxy a workflow through VGS and praise chat support (<a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">G2</a>).</li>
+  <li><strong>Praise:</strong> A financial services reviewer likes the documented API and GitHub examples for a quick proof of concept (<a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">G2</a>).</li>
+  <li><strong>Faults:</strong> Reviewers cite cost “a little bit on high side,” CNAME fees, and dated documentation (<a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">G2</a>).</li>
+</ul>
+<p>Need identity fields stored and searchable from $49 a month? <a class="bl-link" href="/pricing/">Compare Enigma Vault’s plans</a>, which start at $0.</p>
+
+<h2 id="three-more-options-for-insurance-teams-worth-a-look">Three More Options for Insurance Teams Worth a Look</h2>
+<p>These three tokenize policyholder identity data but show thinner insurance evidence, so they get a shorter entry.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">06</span>
+    <div class="vc__id">
+      <h3 id="skyflow" class="vc__name"><span class="vc__sep">6. </span>Skyflow<span class="vc__sep">: </span><span class="vc__pill">Best for Isolating SSNs and Other PII in a Governed Privacy Vault</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/pii-data-privacy-vault/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">G2 (PII vault)</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div><div><dt>Free tier or trial</dt><dd>Demo on request</dd></div><div><dt>Token model</dt><dd>Vaulted, with polymorphic encryption</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Insurtech and carrier engineering teams that want SSNs and other PII held in one vault, with field-level rules on who sees what.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/skyflow.jpg" alt="Skyflow homepage" >}}
+  <figcaption>Skyflow homepage. Source: skyflow.com</figcaption>
+</figure>
+<p>Skyflow is a data privacy vault. Its post on storing Social Security numbers describes a PII vault with a built-in SSN data type and a governance engine that controls who sees which rows and columns, and in what format. Its example lets some support agents see only the last four digits.</p>
+<p>On its PII vault page, Skyflow combines tokenization with what it calls polymorphic encryption, and its SSN post says keys rotate on their own, or you can supply your own or link AWS KMS. ISO 27001:2022, SOC 2 Type II, PCI DSS Level 1, and HIPAA eligibility are listed on the security page.</p>
+<p>Reviews: no G2 reviews exist yet for the PII Data Privacy Vault. A separate payments vault listing has a single 5.0 review.</p>
+<p>Skip it if you want a published price or named insurance customers.</p>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td>Custom plans</td><td>Custom quote</td><td>PII vault, governance engine, demo on request</td></tr>
+</tbody></table></div>
+
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">07</span>
+    <div class="vc__id">
+      <h3 id="basis-theory" class="vc__name"><span class="vc__sep">7. </span>Basis Theory<span class="vc__sep">: </span><span class="vc__pill">Best for In-House Insurtech Engineering Teams</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/basis-theory/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">G2</span></a><a class="vc__rate vc__rate--new" href="https://www.capterra.com/p/10002181/Basis-Theory/" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">Capterra</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>$995 a month</dd></div><div><dt>Free tier or trial</dt><dd>Get started free</dd></div><div><dt>Token model</dt><dd>Vaulted, through a developer API</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Insurtech engineering teams that build their own application, quote, and payment flows and want PII and premium cards kept in a vault.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/basis-theory.jpg" alt="Basis Theory homepage" >}}
+  <figcaption>Basis Theory homepage. Source: basistheory.com</figcaption>
+</figure>
+<p>Basis Theory is a token vault that developers call through an API. Its insurance proof comes from case studies. Modern Life, an insurance brokerage, tokenized customer PII collected during life insurance applications and was live in one month, with access rules set in its own Hasura layer.</p>
+<p>Two more insurance stories cover premium payments. Matic lets customers bind a policy with a card online, with quotes from 45 A-rated carriers. Marble Insurance integrated its card vault in less than 30 days.</p>
+<p>The $995 plan includes 20,000 tokens, a PCI environment with an Attestation of Compliance, 24 hours of logs, a 1MB payload limit, and one environment in the US or EU. Extra compliance options for PII and PHI, custom log access, and SSO sit on a higher plan.</p>
+<p>Reviews: Basis Theory has G2 and Capterra listings with no reviews yet. Every flow is built in code, so an agency without developers has no way in.</p>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td>Entry plan</td><td>$995 a month</td><td>20,000 tokens, PCI environment with AOC, 24-hour logs, one US or EU environment</td></tr><tr><td>Higher plan</td><td>Custom quote</td><td>PII and PHI compliance options, custom log access, SSO</td></tr>
+</tbody></table></div>
+
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">08</span>
+    <div class="vc__id">
+      <h3 id="k2view" class="vc__name"><span class="vc__sep">8. </span>K2view<span class="vc__sep">: </span><span class="vc__pill">Best for Operational Policyholder Systems That Need Isolated Data Storage</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/k2view/reviews" target="_blank" rel="noopener"><span class="vc__score">4.6<small>/5</small></span><span class="vc__src">G2 · 56 reviews</span></a><a class="vc__rate" href="https://www.capterra.com/p/212568/K2View-Fabric/reviews/" target="_blank" rel="noopener"><span class="vc__score">4.8<small>/5</small></span><span class="vc__src">Capterra · 9 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div><div><dt>Free tier or trial</dt><dd>Product tour; demo on request</dd></div><div><dt>Token model</dt><dd>Vaulted, one micro-vault per customer</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Large carriers that want each policyholder’s sensitive data and tokens stored apart, across many core systems.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v5/k2view.jpg" alt="K2view homepage" >}}
+  <figcaption>K2view homepage. Source: k2view.com</figcaption>
+</figure>
+<p>K2view stores each customer’s sensitive data and tokens in its own encrypted Micro-Database. Its tokenization page gives the example of 10 million customers getting 10 million micro-vaults in place of one large token vault, so a single breach can’t expose everyone. It names healthcare insurance among the industries it serves.</p>
+<p>Tokens can be format-preserving, rotated on a schedule, and given an expiry date. Access to detokenize runs through role-based controls, and the product deploys on-premises, in the cloud, or hybrid. Its security page lists ISO 27001:2022 and SOC 2 Type 2. A Fortune 500 insurer runs K2view for test data management.</p>
+<p>Reviews: K2view has 4.6 on G2 from 56 reviews. Reviewers like keeping sensitive data protected while teams can still use it, and several mention a real learning curve during onboarding.</p>
+<p>A small agency would be buying a broad data platform with no published price.</p>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td>Custom plans</td><td>Custom quote</td><td>Per-entity micro-vault tokenization, product tour and demo</td></tr>
+</tbody></table></div>
+
+
+<h2 id="which-pii-tokenization-platform-fits-your-insurance-use-case">Which PII Tokenization Platform Fits Your Insurance Use Case?</h2>
+<p>Begin with wherever policyholder data accumulates fastest right now, and then read the row for anything you expect to add in the next twelve months:</p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Use case</th><th>Start with</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Agency intake of applications and IDs</td><td>Enigma Vault Customer Vault</td><td>SSN, license, and birth-date presets; live same day</td></tr>
+<tr><td>Policyholder records across lines of business</td><td>Enigma Vault Data Vault</td><td>Exact-match lookup on encrypted values; prices from $0</td></tr>
+<tr><td>SSNs and bank details from portals and phone lines</td><td>Bluefin ShieldConex</td><td>Tokenizes at first contact, including IVR</td></tr>
+<tr><td>Claims, eligibility, and ACH files</td><td>Bluefin ShieldConex or Enigma Vault File Vault</td><td>File-level tokens, or files with expiring links</td></tr>
+<tr><td>Member and policyholder data in a warehouse</td><td>Protegrity</td><td>Vaultless, format-preserving tokens near the data</td></tr>
+<tr><td>Self-hosted core systems with role-based views</td><td>Thales CipherTrust Tokenization</td><td>Your own servers; dynamic masking by role</td></tr>
+<tr><td>Marketplace sending applicant data to carriers</td><td>VGS</td><td>Proxy re-inserts real values outbound</td></tr>
+<tr><td>Insurtech building custom application flows</td><td>Enigma Vault Data Vault or Skyflow</td><td>Developer vaults with field-level access rules</td></tr>
+<tr><td>Insurtech building quote and premium payment flows in code</td><td>Basis Theory</td><td>Developer API vault for applicant PII and premium cards</td></tr>
+<tr><td>Large carrier keeping each policyholder’s data apart</td><td>K2view</td><td>One encrypted micro-vault per customer</td></tr>
+<tr><td>Claims files sent to LLMs</td><td>Enigma Vault NoPII</td><td>Tokenized before the model provider; restored in responses</td></tr>
+<tr><td>Small agency on a budget</td><td>Enigma Vault Lite, then Starter</td><td>$0, then $49 a month per product</td></tr>
+</tbody></table></div>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p>One claims PDF can hold medical records, financial details, an identity document, and payment data. NoPII tokenizes PII in each LLM request before it reaches the model provider, restores real values in the response, and logs every detection for a market-conduct exam.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-insurance--callout-claims-ai" href="/request-demo/?interest=best-pii-tokenization-software-for-insurance"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-insurance--callout-claims-ai-explore" href="/nopii/">Explore NoPII &rarr;</a></div></div>
+
+<h2 id="how-each-vendor-describes-its-insurance-tokenization">How Each Vendor Describes Its Insurance Tokenization</h2>
+<p>A vendor’s own insurance page tells you which insurance buyer it is building for:</p>
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Vendor</th><th>How it positions itself for insurance</th><th>Proof it publishes</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Enigma Vault</td><td>One control point for claims, underwriting, and service AI, plus vaults for records</td><td>Published prices from $0; PCI DSS Level 1, SOC 2 Type II</td><td>Industries page</td></tr>
+<tr><td>Protegrity</td><td>Built for healthcare payers and insurance</td><td>AWS, Snowflake, Lambda integrations</td><td>protegrity.com payer page</td></tr>
+<tr><td>Thales CipherTrust Tokenization</td><td>Insurance data security: tokenization with dynamic masking</td><td>Vaulted and vaultless options; masking by role</td><td>cpl.thalesgroup.com insurance page</td></tr>
+<tr><td>Bluefin ShieldConex</td><td>Vaultless tokens for policyholder PII, PHI, and payments</td><td>ISO 27001:2022 and SOC badges</td><td>bluefin.com insurance page</td></tr>
+<tr><td>VGS</td><td>Travel sites and insurers, led by payments</td><td>Public pricing from $1,000 a month</td><td>verygoodsecurity.com</td></tr>
+<tr><td>Skyflow</td><td>Data privacy vault for PII, PHI, and AI data</td><td>ISO 27001:2022, SOC 2 Type II, PCI DSS Level 1</td><td>skyflow.com security page</td></tr>
+<tr><td>Basis Theory</td><td>Developer vault for insurtech PII and premium payments</td><td>Modern Life, Matic, and Marble case studies; PCI AOC on plan</td><td>basistheory.com case studies</td></tr>
+<tr><td>K2view</td><td>Entity-based tokens in per-customer micro-vaults</td><td>ISO 27001:2022, SOC 2 Type 2; Fortune 500 insurer story</td><td>k2view.com tokenization page</td></tr>
+</tbody></table></div>
+<p>Two patterns stand out. Three vendors (Protegrity, Thales, Bluefin) published full insurance pages. VGS shares a page between travel sites and insurers, and Skyflow shows no insurance page at all. Basis Theory shows insurance case studies, and K2view’s insurer story covers test data. Ask each one for an insurance reference you can call.</p>
+<p>Compliance is where marketing claims and evidence drift furthest apart. Badges and phrases such as “supports HIPAA” only open the conversation; a current SOC 2 report and, for health data, a signed BAA close it.</p>
+<p>Record counts and speed figures on vendor pages are marketing numbers, so test them with your own policyholder files in a trial.</p>
+
+<h2 id="pricing-compared">Insurance PII Tokenization Pricing Compared</h2>
+<p>We show figures only for vendors that publish prices on their own pricing page, all read on December 27, 2026; the rest appear as “Custom quote”:</p>
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Vendor and plan</th><th>Monthly price</th><th>What’s included</th><th>Overage or usage fees</th><th>Free tier or trial</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Enigma Vault Lite</td><td>$0</td><td>Data Vault 1,500 requests, File Vault 5 GB</td><td>Hard limit</td><td>Free sandbox</td><td><a class="bl-link" href="/pricing/">Enigma Vault pricing</a></td></tr>
+<tr><td>Enigma Vault Starter</td><td>$49 per product</td><td>Data Vault 30,000 requests</td><td>$0.013 per Data Vault request</td><td>Start on Lite</td><td>Enigma Vault pricing</td></tr>
+<tr><td>Enigma Vault Growth</td><td>$249 per product</td><td>Data Vault 400,000; batches of 5,000</td><td>Published per plan</td><td>Start on Lite</td><td>Enigma Vault pricing</td></tr>
+<tr><td>Enigma Vault Customer Vault</td><td>$199, $499, or $999</td><td>Branded intake links, profiles, staff inbox</td><td>By plan</td><td>Plans from $199</td><td>Enigma Vault pricing</td></tr>
+<tr><td>Enigma Vault NoPII</td><td>$0, $49, $249, or $499</td><td>1M, 50M, 500M, or 2B protected tokens</td><td>Per extra million on paid plans</td><td>Lite plan</td><td>Enigma Vault pricing</td></tr>
+<tr><td>VGS Starter Package</td><td>From $1,000</td><td>Production proxy and vault</td><td>Not published</td><td>Free to start</td><td>VGS pricing</td></tr>
+<tr><td>Basis Theory</td><td>$995</td><td>20,000 tokens, PCI environment, 24 hours of logs, one US or EU environment</td><td>Not published</td><td>Get started free</td><td>Basis Theory pricing</td></tr>
+<tr><td>Protegrity, Thales, Bluefin, Skyflow, K2view</td><td>Custom quote</td><td>Quote drivers not published</td><td>Quote</td><td>Protegrity Developer Edition; Bluefin sandbox</td><td>Vendor sites</td></tr>
+</tbody></table></div>
+<p>Prices differ most at the low end. An agency can run a full intake and records setup on published Enigma Vault plans, while the lowest published paid plan from any other vendor here starts at $995 a month.</p>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p>An agency or MGA can start Data Vault on the free Lite sandbox, move to Starter at $49 a month, and add Customer Vault from $199 a month when intake goes live. AES-256 encryption and audit logging come with every plan.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-insurance--callout-pricing" href="/request-demo/?interest=best-pii-tokenization-software-for-insurance"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-insurance--callout-pricing-explore" href="/pricing/">See all plans &rarr;</a></div></div>
+
+<h2 id="what-to-test-in-an-insurance-trial">What to Test in an Insurance Trial</h2>
+<p>Free tiers and sandboxes let you test before signing. A two-week pilot:</p>
+<ol>
+  <li><strong>Tokenize your most-copied identity field:</strong> Send a sample of whichever value appears in the most systems, typically the SSN or policyholder ID.</li>
+  <li><strong>Check the token shape:</strong> Confirm your policy admin columns, validation rules, and reports accept the token, or that a format-preserving option exists.</li>
+  <li><strong>Prove search still works:</strong> Look up a policyholder by SSN on tokenized data, the way an agent or adjuster would.</li>
+  <li><strong>Run a real claims file:</strong> Send one de-identified claims PDF through the AI path and confirm every identifier came back as a token.</li>
+  <li><strong>Prove the reverse path:</strong> Detokenize under a scoped credential and confirm other staff can’t.</li>
+  <li><strong>Read the audit log:</strong> Every tokenize and reveal should show who, when, and from where, in a form your examiners can read.</li>
+  <li><strong>Plan the exit:</strong> Ask how tokens and values would be exported if you left, and get that answer in writing.</li>
+</ol>
+
+<h2 id="where-insurance-pii-tokenization-is-heading">Where Insurance PII Tokenization Is Heading</h2>
+<ul>
+  <li><strong>Claims AI is a new token surface:</strong> Enigma Vault NoPII tokenizes PII on its way to models, and Skyflow now pitches AI data sanitization.</li>
+  <li><strong>State security rules keep spreading:</strong> NAIC Model Law #668 asks licensees to run an information security program, and states adopt it one by one.</li>
+  <li><strong>GLBA stays the baseline:</strong> The law asks financial institutions to protect the “security and confidentiality” of customer records, which covers policyholder data.</li>
+  <li><strong>Tokens move to first contact:</strong> Bluefin and Enigma Vault’s Customer Vault both push tokenization to the intake form, keeping raw values out of core systems.</li>
+  <li><strong>Vaultless tokens follow analytics:</strong> Protegrity names AWS, Snowflake, and Lambda on its insurer page.</li>
+</ul>
+
+<h2 id="protect-policyholder-pii-with-enigma-vault">Protect Policyholder PII With Enigma Vault</h2>
+<p>A homeowner emails a policy application with an SSN and a driver’s license scan attached. Two weeks later the same SSN sits in a claims file sent to an adjuster, and an underwriter pastes the file into an AI tool for a summary. That is three copies of one number, each in a place you do not control.</p>
+<p>Here is where that PII sits for each insurance role, and which Enigma product takes it out:</p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Insurance role</th><th>Where PII sits</th><th>Enigma product and plan</th></tr></thead>
+<tbody>
+<tr><td>MGA or agency</td><td>Emailed applications, license scans, signed disclosures</td><td>Customer Vault Starter ($199/month, 200 customers): branded links that expire after 24 hours</td></tr>
+<tr><td>Carrier</td><td>Policy and billing records keyed by SSN or tax ID</td><td>Data Vault Starter ($49/month): tokens with exact-match lookup</td></tr>
+<tr><td>Claims TPA</td><td>Claims files shared with adjusters and outside counsel</td><td>File Vault: expiring, time-limited download links</td></tr>
+<tr><td>Insurtech</td><td>LLM requests for claims triage and underwriting summaries</td><td>NoPII: tokenizes PII in LLM requests before they reach the model provider</td></tr>
+</tbody></table></div>
+<p><strong>Start free:</strong> Data Vault Lite gives you a sandbox with 1,500 requests and 100 stored tokens, no card needed. NoPII Lite is free for the first 1 million tokens a month and deploys by changing a base URL. Customer Vault needs no developers and goes live the same day, so an agency can send its first secure intake link this week.</p>
+<ul>
+<li><strong>Security:</strong> PCI DSS Level 1 and SOC 2 Type II, with ISO 27001 in progress. If NoPII cannot tokenize a request, the request is blocked.</li>
+<li><strong>BAA:</strong> available on the Vault and on NoPII Enterprise, which matters when claims carry health data.</li>
+<li><strong>Reviews:</strong> rated 4.5/5 on <a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" rel="noopener" target="_blank">G2</a> and 4.8/5 on <a class="bl-link" href="https://www.capterra.com/p/241650/Enigma-Vault/" rel="noopener" target="_blank">Capterra</a>.</li>
+</ul>
+<p>To watch policyholder PII get detected, tokenized, and restored before it reaches the model provider, try the <a class="bl-link cta-blog cta-best-pii-tokenization-software-for-insurance--final-demo" href="/nopii/demo/">NoPII live demo</a> or see the <a class="bl-link" href="/nopii/">NoPII product page</a>.</p>
+
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>Take SSNs out of agency inboxes, claims files, and AI requests:</strong> book a demo and we’ll map each policyholder field to the right product, or start free on the Lite plan today.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-insurance--final" href="/request-demo/?interest=best-pii-tokenization-software-for-insurance"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-insurance--final-explore" href="/pricing/">Start free &rarr;</a></div></div>
+<p>Related reading: <a class="bl-link" href="/blog/vault-vs-vaultless-tokenization/">vault vs. vaultless tokenization</a> and <a class="bl-link" href="/blog/best-tokenization-software-for-insurance/">tokenization software for insurance</a>.</p>

@@ -1,0 +1,476 @@
+---
+title: "Best PII Tokenization Software for Law Firms (2026): 6 Options Compared"
+titleEmphasis: "6 Options Compared"
+slug: "best-pii-tokenization-software-for-law-firms"
+layout: "pii-style"
+metaTitle: "Best PII Tokenization Software for Law Firms (2026): 6 Options Compared"
+description: "Compare 6 PII tokenization and pseudonymization options for law firms on client intake, case files, discovery, legal AI requests, restore, and pricing."
+subtitle: "How each option protects client names, SSNs, and medical records across intake, case files, discovery, and AI requests."
+date: 2026-12-23T00:10:00
+category: "Vault"
+author: "abhilash-kumar"
+readTime: 19
+heroImage: "/assets/blog/img-02.png"
+heroAlt: "Client names and matter numbers in a legal file replaced by tokens before an AI request"
+excerpt: "Six PII tokenization options compared for law firms on intake, case files, discovery, legal AI, restore, and pricing."
+tags: ["tokenization", "law-firms", "legal", "pii", "pseudonymization", "nopii"]
+ogImage: "/assets/og/vault-data.jpg"
+ogImageAlt: "Best PII Tokenization Software for Law Firms (2026): 6 Options Compared | Enigma Vault"
+ogType: article
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css", "pages/vs-tri-table.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What Is the Best PII Tokenization Software for Law Firms?"
+    a: "For most firms, Enigma Vault: best for reversible tokenization of client details in LLM requests and case files, covering case files and client identifiers too, with published prices. Balo A-Tool Guard suits Word and PDF files on a workstation, Skyflow suits legal tech teams building a PII vault into their own apps, Protecto suits masking client names and legal strategy in AI agents and chat, Limina suits de-identifying documents and audio inside your own infrastructure, and Flowyer suits anonymization inside practice management."
+  - q: "Does Tokenizing Client Data Protect Attorney-Client Privilege?"
+    a: "No. Tokenization lowers how much client information reaches a vendor or model provider, but it doesn’t establish privilege, confidentiality, or a legal hold. Volunteered facts in a deposition can still point to a client after names are swapped, so the firm still runs its own confidentiality analysis."
+  - q: "Can Attorneys Get Real Names Back in AI Output?"
+    a: "Yes, with four of the six options. Enigma Vault restores real values for authorized systems from the vault, Balo A-Tool Guard re-identifies files on the workstation, Skyflow re-identifies data from its vault, and Protecto restores values for authorized users. Limina and Flowyer describe de-identification and anonymization without a restore step."
+  - q: "What Does ABA Formal Opinion 512 Say About Client Data in Generative AI?"
+    a: "Issued on July 29, 2024, it applies the confidentiality duty in Model Rule 1.6 to generative AI. According to the National Conference of Bar Examiners’ summary, a client’s informed consent is required before information relating to the representation goes into a self-learning generative AI system, and boilerplate waivers don’t count."
+  - q: "How Much Does PII Tokenization Software for Law Firms Cost?"
+    a: "Enigma Vault starts with a free Lite sandbox, then $49, $249, or $499 a month per product, with Customer Vault at $199, $499, or $999 a month. Limina has a free Starter plan with up to 75 API calls a day, and Flowyer starts at €20 per user a month billed annually. Balo A-Tool Guard, Skyflow, and Protecto quote."
+---
+<style>
+/* Wide tables: tighter cell padding so they fit the article column. */
+.bl-content .bl-table--wide td, .bl-content .bl-table--wide th { padding-left: 8px; padding-right: 8px; }
+.bl-content blockquote.bl-quote-cta{margin:24px 0;padding:14px 20px;border-left:3px solid var(--ev-mineral-blue);background:var(--ev-warm-cloud);border-radius:0 10px 10px 0}.bl-content blockquote.bl-quote-cta p{margin:0;font-size:16px}
+.bl-content figure.bl-shot{margin:20px 0 24px;padding:10px;border:1px solid var(--ev-cool-stone);border-radius:10px;background:var(--ev-warm-cloud)}.bl-content figure.bl-shot img{display:block;width:100%;height:auto;border-radius:6px}.bl-content figure.bl-shot figcaption{margin-top:8px;text-align:center;font-size:13px;color:var(--ev-slate)}
+/* Vendor header card: rank, name, best-for pill, review scores, key facts. */
+.bl-content .vc { margin: 40px 0 20px; }
+.bl-content .vc__head { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; margin-bottom: 14px; }
+.bl-content .vc__num { font-size: 34px; font-weight: 600; line-height: 1; color: var(--ev-mineral-blue); font-variant-numeric: tabular-nums; }
+.bl-content h3.vc__name { margin: 0; padding: 0; font-size: 26px; line-height: 1.25; font-weight: 600; color: var(--ev-ink); }
+.bl-content .vc__sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.bl-content .vc__pill { display: table; margin-top: 10px; padding: 6px 12px; border-radius: 6px; background: var(--ev-mineral-blue); color: #fff; font-size: 12px; line-height: 1.4; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.bl-content .vc__rates { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.bl-content .vc__rate { display: flex; flex-direction: column; align-items: flex-end; padding: 8px 14px; border: 1px solid var(--ev-cool-stone); border-radius: 10px; background: #fff; text-decoration: none !important; min-width: 128px; }
+.bl-content a.vc__rate:hover { border-color: var(--ev-mineral-blue); }
+.bl-content .vc__score { font-size: 20px; font-weight: 700; color: var(--ev-ink); line-height: 1.2; }
+.bl-content .vc__score small { font-size: 13px; font-weight: 500; color: var(--ev-slate); }
+.bl-content .vc__src { font-size: 12px; color: var(--ev-slate); line-height: 1.3; }
+.bl-content .vc__rate--new .vc__score { font-size: 15px; }
+.bl-content .vc__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; margin: 0; padding: 18px 22px; border-radius: 12px; background: var(--ev-warm-cloud); }
+.bl-content .vc__facts div { margin: 0; }
+.bl-content .vc__facts .vc__best { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid var(--ev-cool-stone); }
+.bl-content .vc__facts dt { margin: 0 0 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ev-slate); }
+.bl-content .vc__facts dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ev-ink); }
+@media (max-width: 700px) {
+  .bl-content .vc__head { grid-template-columns: auto 1fr; }
+  .bl-content .vc__rates { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+  .bl-content .vc__rate { align-items: flex-start; }
+  .bl-content .vc__num { font-size: 26px; }
+  .bl-content h3.vc__name { font-size: 22px; }
+  .bl-content .vc__facts { grid-template-columns: 1fr; }
+}
+.bl-content .tldr { margin: 8px 0 32px; padding: 22px 26px; border-radius: 12px; background: var(--ev-warm-cloud); border-left: 3px solid var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__label { margin: 0 0 12px; padding: 0; border: 0; font-size: 13px; line-height: 1.4; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__list { margin: 0; padding-left: 20px; }
+.bl-content .tldr .tldr__list li { margin: 0 0 10px; font-size: 16px; line-height: 1.6; color: var(--ev-ink); }
+.bl-content .tldr .tldr__list li::marker { color: var(--ev-mineral-blue); }
+.bl-content .bl-inlinecta__s a{color:#fff;text-decoration:underline}
+</style>
+
+<p>Comparing the best PII tokenization software for law firms of 2026 includes 1. Enigma Vault, 2. Balo A-Tool Guard, 3. Skyflow, 4. Protecto, 5. Limina, and 6. Flowyer.</p>
+<p>Law firms collect client IDs, retainers, and medical records by email, then share case files with experts and paste matter facts into AI tools. Enigma Vault covers each step with Customer Vault for intake, File Vault for case files, Data Vault for stored identifiers, and NoPII for LLM requests.</p>
+<p>The five other options range from workstation pseudonymization to developer vaults, and each entry shows where it fits a firm best.</p>
+<p><em>Disclosure: I work at Enigma Vault, which appears first in this list. Every option here is judged on the same criteria, and the review ratings come from G2 and Capterra.</em></p>
+
+<div class="tldr" id="tldr">
+  <h2 class="tldr__label">TL;DR</h2>
+  <ul class="tldr__list">
+    <li><strong><a class="bl-link" href="#enigma-vault">Enigma Vault</a>:</strong> best for reversible tokenization of client details in LLM requests and case files.</li>
+    <li><strong><a class="bl-link" href="#balo-a-tool-guard">Balo A-Tool Guard</a>:</strong> best for pseudonymizing Word and PDF files on a workstation.</li>
+    <li><strong><a class="bl-link" href="#skyflow">Skyflow</a>:</strong> best for legal tech teams building a PII vault into their own apps.</li>
+    <li><strong><a class="bl-link" href="#protecto">Protecto</a>:</strong> best for masking client names and legal strategy in AI agents and chat.</li>
+    <li><strong><a class="bl-link" href="#limina">Limina</a>:</strong> best for de-identifying documents and audio inside your own infrastructure.</li>
+    <li><strong><a class="bl-link" href="#flowyer">Flowyer</a>:</strong> best for anonymization inside practice management.</li>
+  </ul>
+</div>
+
+<h2 id="top-6-pii-tokenization-software-for-law-firms-compared">Top 6 PII Tokenization Software for Law Firms Compared</h2>
+<p>This table is for managing partners, litigation support leads, and firm IT teams. Every price and feature comes from the vendors’ own pages, checked on December 27, 2026.</p>
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Option</th><th>Best for</th><th>Intake and case files</th><th>Restores real names</th><th>Where data is processed</th><th>Time to start</th><th>Pricing model</th></tr></thead>
+<tbody>
+<tr><td><a class="bl-link" href="#enigma-vault">Enigma Vault</a></td><td>Reversible tokenization of client details in LLM requests and case files</td><td>Yes: no-login intake links and expiring file keys</td><td>Yes: from the vault, for authorized systems</td><td>Managed vault; NoPII self-hosted edition</td><td>Free Lite sandbox, then self-serve</td><td>$0, $49, $249, or $499 a month per product</td></tr>
+<tr><td><a class="bl-link" href="#balo-a-tool-guard">Balo A-Tool Guard</a></td><td>Pseudonymizing Word and PDF files on a workstation</td><td>Partial: Word and PDF files only</td><td>Yes: on the workstation</td><td>Local workstation, no cloud</td><td>15-minute demo first</td><td>Custom quote</td></tr>
+<tr><td><a class="bl-link" href="#skyflow">Skyflow</a></td><td>Legal tech teams building a PII vault into their own apps</td><td>Partial: stored PII and AI pipelines</td><td>Yes: re-identifies from the vault</td><td>Skyflow vault, region of your choice</td><td>Demo with sales</td><td>Custom quote</td></tr>
+<tr><td><a class="bl-link" href="#protecto">Protecto</a></td><td>Masking client names and legal strategy in AI agents and chat</td><td>Partial: AI requests and documents sent to models</td><td>Yes: for authorized users</td><td>SaaS, on-premises, or air-gapped</td><td>Proof of concept on your data</td><td>Custom quote</td></tr>
+<tr><td><a class="bl-link" href="#limina">Limina</a></td><td>De-identifying documents and audio inside your own infrastructure</td><td>Partial: text, PDFs, images, and audio</td><td>Not described on its pages</td><td>Container in your VPC or on-premises</td><td>Free Starter plan</td><td>Free; volume and enterprise quotes</td></tr>
+<tr><td><a class="bl-link" href="#flowyer">Flowyer</a></td><td>Anonymization inside practice management</td><td>Yes: client portal and case documents</td><td>Not described on its pages</td><td>Frankfurt, Germany</td><td>7-day free trial</td><td>€20 to €25 per user a month</td></tr>
+</tbody></table></div>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>Keep client identity data out of case files and AI requests:</strong> Tokenize client intake, case documents, and LLM requests before they leave your control.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-law-firms--glance" href="/request-demo/?interest=best-pii-tokenization-software-for-law-firms"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-law-firms--glance-explore" href="/pricing/">Start free &rarr;</a></div></div>
+
+
+<h2 id="what-is-pii-tokenization-software-for-law-firms">What Is PII Tokenization Software for Law Firms?</h2>
+<p>PII tokenization software for law firms is software that swaps client identifiers (names, SSNs, dates of birth, addresses, matter numbers, and medical details) for stand-in values before a file or AI request leaves a controlled place. Inboxes, vendors, and model providers then see only the stand-in. Approved people can bring the real value back.</p>
+<ul>
+  <li>Who buys it: managing partners, firm operations, litigation support, IT leads, and legal tech vendors.</li>
+  <li>Where client PII enters: intake forms, emailed IDs, discovery, medical records, and transcripts.</li>
+  <li>Four designs: a vault keeps real values in a secured service; an AI gateway swaps values on the way to a model; on-device pseudonymization keeps a placeholder map on one computer; anonymization masks data and doesn’t put it back.</li>
+  <li>Restore: approved users turn a stand-in back into the real name, and a log records who did it.</li>
+</ul>
+<p>Most client PII first arrives by email: a driver’s license sent before conflicts clear, still sitting in three inboxes a year later.</p>
+<p>Related reading: <a class="bl-link" href="/blog/best-pii-tokenization-software-for-llms/">PII tokenization software for LLMs</a> and <a class="bl-link" href="/blog/best-pii-tokenization-software-for-enterprises/">PII tokenization software for enterprises</a>.</p>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p>We built Customer Vault for that first email. A firm sends a branded link, and the prospective client uploads the retainer, ID, and sensitive fields with no account, all encrypted and audit-logged.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-law-firms--callout-intake" href="/request-demo/?interest=best-pii-tokenization-software-for-law-firms"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-law-firms--callout-intake-explore" href="/vault/customer-vault/">Explore Customer Vault &rarr;</a></div></div>
+
+<h2 id="how-we-evaluated-pii-tokenization-software-for-law-firms">How We Evaluated PII Tokenization Software for Law Firms</h2>
+<p>We included options that tokenize, pseudonymize, or vault the client identity data a law firm holds. We compared them on legal fit, data covered from intake to LLM requests, whether the same name gets the same stand-in and can be restored, where data is processed, security evidence, and pricing clarity. Facts come from each vendor’s own product, pricing, documentation, and legal pages, plus G2 and Capterra, checked on December 27, 2026.</p>
+
+<h2 id="the-6-best-pii-tokenization-platforms-for-law-firms">The 6 Best PII Tokenization Platforms for Law Firms</h2>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">01</span>
+    <div class="vc__id">
+      <h3 id="enigma-vault" class="vc__name"><span class="vc__sep">1. </span>Enigma Vault<span class="vc__sep">: </span><span class="vc__pill">Best for Reversible Tokenization of Client Details in LLM Requests and Case Files</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">G2 · 7 reviews</span></a><a class="vc__rate" href="https://www.capterra.com/p/241650/Enigma-Vault/" target="_blank" rel="noopener"><span class="vc__score">4.8<small>/5</small></span><span class="vc__src">Capterra · 5 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>$0, then $49 a month per product</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Lite sandbox, no card, never billed</dd></div>
+    <div><dt>Restores real names</dt><dd>Yes, for authorized systems, with every access logged</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Mass tort and PI practices, immigration practices, litigation support, firm operations, and legal tech vendors that want client identity data out of inboxes, transfer links, and AI requests.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/enigma-vault.jpg" alt="Enigma Vault homepage" >}}
+  <figcaption>Enigma Vault homepage. Source: enigmavault.io</figcaption>
+</figure>
+<p>Enigma Vault is a vaulted tokenization platform built around the stages of a matter. Matter, billing, and intake systems keep tokens, while the real values sit in the vault under AES-256 encryption.</p>
+<p>Prospective clients complete <a class="bl-link" href="/vault/customer-vault/">Customer Vault</a> intake links under your branding without creating an account. Case documents go to File Vault, client identifiers go to Data Vault, and <a class="bl-link" href="/nopii/">NoPII</a> swaps client details in LLM requests for tokens before they reach the model provider.</p>
+<p>Our industries page names mass tort and PI practices, litigation support, immigration practices, firm operations, corporate legal departments, and legal tech vendors. What they share is volume: one claimant file can hold a name, date of birth, SSN, address, medical history, and lien data.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li>Customer Vault sends branded secure links for retainers, e-signatures, IDs, and sensitive fields, all encrypted and audit-logged.</li>
+  <li>File Vault shares discovery with outside counsel through one-time, time-limited keys that expire after use.</li>
+  <li>Data Vault supports exact-match lookup on encrypted values, so conflict checks still find the client.</li>
+  <li>NoPII gives the same value the same token, keeping a long chronology coherent; failed tokenization blocks the request.</li>
+  <li>The Customer Vault API lets a legal tech platform create clients, generate intake links, and get notified on submission.</li>
+</ul>
+<p><strong>Pricing:</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Data Vault or File Vault Lite</td><td>$0</td><td>1,500 requests or 5 GB; hard limits</td></tr>
+<tr><td>Starter</td><td>$49 a month per product</td><td>Data Vault 30,000 requests; File Vault 150 GB</td></tr>
+<tr><td>Growth</td><td>$249 a month per product</td><td>Data Vault 400,000 requests; File Vault 1,000 GB</td></tr>
+<tr><td>Business</td><td>$499 a month per product</td><td>Highest published allowances</td></tr>
+<tr><td>Customer Vault</td><td>$199, $499, or $999 a month</td><td>200, 600, or 1,500 clients; Enterprise custom</td></tr>
+<tr><td>NoPII</td><td>$0 to $499 a month</td><td>1 million to 2 billion protected tokens</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>One vendor covers documents, identifiers, and AI requests, so a partner deals with one vendor.</li>
+  <li>Retainers and IDs arrive through a no-account link instead of email attachments.</li>
+  <li>Published prices and free sandboxes let a firm pilot one matter type before signing.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>ISO 27001 is in progress, not yet certified, which can add a questionnaire answer.</li>
+  <li>NoPII tokenizes recognized identifiers, so volunteered facts in a deposition can still point to a person.</li>
+  <li>NoPII Lite tokens expire after one day; matter-long consistency needs a paid plan.</li>
+</ul>
+<p><strong>What Users Say</strong></p>
+<p><em>Love:</em> one structured vault for card data, personal details, and big files, along with low cost, quick support, and readable API docs. <em>Complain:</em> reporting dashboards could go deeper, and the default card form looks plain unless a higher plan adds custom CSS. (<a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">G2</a>, <a class="bl-link" href="https://www.capterra.com/p/241650/Enigma-Vault/" target="_blank" rel="noopener">Capterra</a>)</p>
+<blockquote class="bl-quote-cta"><p>Client IDs and retainers still arriving as email attachments? Ask us how a no-login Customer Vault link would replace them. <a class="bl-link" href="/request-demo/">Talk to us</a></p></blockquote>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">02</span>
+    <div class="vc__id">
+      <h3 id="balo-a-tool-guard" class="vc__name"><span class="vc__sep">2. </span>Balo A-Tool Guard<span class="vc__sep">: </span><span class="vc__pill">Best for Pseudonymizing Word and PDF Files on a Workstation</span></h3>
+    </div>
+    <div class="vc__rates"><span class="vc__rate vc__rate--new"><span class="vc__score">Not listed</span><span class="vc__src">G2 · no listing</span></span><span class="vc__rate vc__rate--new"><span class="vc__score">Not listed</span><span class="vc__src">Capterra · no listing</span></span></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>15-minute demo with the developer</dd></div>
+    <div><dt>Restores real names</dt><dd>Yes, at the touch of a button, locally</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Law firms, tax advisers, court-appointed experts, and courts working in German or French that want documents pseudonymized before AI use, with no server and no cloud.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v7/balo-a-tool-guard.jpg" alt="Balo A-Tool Guard page describing local pseudonymization of Word and PDF documents" >}}
+  <figcaption>Balo A-Tool Guard page. Source: balo.ai</figcaption>
+</figure>
+<p>Built by BALO.AI, a Swiss anonymization vendor for courts and administrations, A-Tool Guard keeps the whole job on one Windows workstation. Its managing director spent about 14 years in the Zurich justice administration and set up the Zurich High Court’s anonymization practice.</p>
+<p>The flow has three steps: pseudonymize a Word or PDF file, work on the copy with a public AI assistant, then re-identify the result locally. Real names never reach the assistant.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li>People, organizations, and places keep one replacement across the case, optionally as realistic stand-in names.</li>
+  <li>German and French NLP models trained on legal texts have been used by courts for years.</li>
+  <li>A confidence report flags recognized names, fuzzy matches, and items that need human review.</li>
+  <li>Every step is logged, and processing never touches a server or the cloud.</li>
+</ul>
+<p><strong>Pricing:</strong> Custom quote. BALO.AI offers a 15-minute demo with the developer, using an example from your field.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Client files stay on the workstation through pseudonymization and restore.</li>
+  <li>The confidence report supports the human check a confidentiality review expects.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Its named models cover German and French, so English-language firms should test first.</li>
+  <li>Only Word and PDF files are handled; intake forms and stored identifiers fall outside it.</li>
+  <li>Moving files between folders and the AI by hand adds steps to each request.</li>
+</ul>
+<p><strong>What Users Say</strong></p>
+<p>Balo A-Tool Guard has no G2 or Capterra listing yet, so use the demo to run one of your own redacted documents through the full three steps.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">03</span>
+    <div class="vc__id">
+      <h3 id="skyflow" class="vc__name"><span class="vc__sep">3. </span>Skyflow<span class="vc__sep">: </span><span class="vc__pill">Best for Legal Tech Teams Building a PII Vault Into Their Own Apps</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/pii-data-privacy-vault/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews</span><span class="vc__src">G2 · PII vault listing</span></a><span class="vc__rate vc__rate--new"><span class="vc__score">Not listed</span><span class="vc__src">Capterra · no listing</span></span></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Demo with sales</dd></div>
+    <div><dt>Restores real names</dt><dd>Yes, re-identifies data from the vault</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Legal tech vendors and firm engineering teams that want an API vault for client PII, with fine-grained access rules and AI pipelines that never see raw values.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/skyflow.jpg" alt="Skyflow homepage" >}}
+  <figcaption>Skyflow homepage. Source: skyflow.com</figcaption>
+</figure>
+<p>Engineering teams at legal tech vendors are the likeliest Skyflow buyers. It is a data privacy vault that stores PII and protects it with what it calls patented polymorphic encryption and tokenization, so apps hold tokens and only approved roles see real values.</p>
+<p>No legal industry page exists on its site, which names fintech, retail, travel, and healthcare customers instead. The firm-side fit comes from its GenAI page: de-identification during training, fine-tuning, retrieval, and inference, with re-identification for use.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li>Detects and redacts sensitive data in AI pipelines, then re-identifies it for authorized use.</li>
+  <li>Column- and row-level access, IP restrictions, and time limits on access.</li>
+  <li>Queries PII without decrypting it, with data residency controls for GDPR, DPDP, and PIPL.</li>
+  <li>PCI DSS Level 1, SOC 2 Type II, and ISO 27001:2022 appear on its security page.</li>
+  <li>Lists integrations with AWS, Snowflake, Databricks, Glean, ServiceNow, and HubSpot.</li>
+</ul>
+<p><strong>Pricing:</strong> Custom quote. Skyflow’s pricing link leads to a demo request.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Real client values sit in one governed vault with fine-grained access.</li>
+  <li>Listed audits answer common client security questionnaires.</li>
+  <li>Site quotes describe deployments in hours (Nomi Health) and under three weeks (GoodRx).</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>As an API platform with no published legal workflows, it needs developers or a legal tech partner.</li>
+  <li>Budgeting starts with a sales call, since no prices are published.</li>
+</ul>
+<p><strong>What Users Say</strong></p>
+<p>With no G2 reviews and no Capterra listing for the PII Data Privacy Vault so far, ask Skyflow to connect you with a legal tech or professional services customer.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">04</span>
+    <div class="vc__id">
+      <h3 id="protecto" class="vc__name"><span class="vc__sep">4. </span>Protecto<span class="vc__sep">: </span><span class="vc__pill">Best for Masking Client Names and Legal Strategy in AI Agents and Chat</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/protecto/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews</span><span class="vc__src">G2 · 0 reviews</span></a><a class="vc__rate vc__rate--new" href="https://www.capterra.com/p/10006145/Protecto/" target="_blank" rel="noopener"><span class="vc__score">No reviews</span><span class="vc__src">Capterra · 0 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Proof of concept on your own data</dd></div>
+    <div><dt>Restores real names</dt><dd>Yes, for authorized users, with each request logged</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Firms and legal tech teams putting AI agents or chat in front of case material that want client names and confidential context swapped for tokens before any model sees them.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/protecto.jpg" alt="Protecto homepage" >}}
+  <figcaption>Protecto homepage. Source: protecto.ai</figcaption>
+</figure>
+<p>Think of Protecto as a privacy gateway between your apps and the models they call: it masks sensitive data on the way out, restores it for authorized users, and logs each request.</p>
+<p>Its industry pages stop at healthcare, banking, B2B SaaS, and government. The legal angle is on the homepage, which says it finds business-confidential context with no fixed pattern (deal terms, HR notes, legal strategy) and controls who sees it.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li>The same value always gets the same format-preserving token, so a model can follow who is who.</li>
+  <li>Detects more than 200 PII, PHI, and PCI entity types, plus custom entities.</li>
+  <li>Context-based access control limits which people and agents see confidential context.</li>
+  <li>Connects to any major LLM provider or self-hosted model through Gateway or Vault APIs.</li>
+  <li>Runs on-premises, in a private cloud, or air-gapped, with masking inside your environment.</li>
+  <li>Homepage lists SOC 2 Type II, ISO 27001, and HIPAA compliance with a BAA available.</li>
+</ul>
+<p><strong>Pricing:</strong> Custom quote. Its homepage says most teams start with a proof of concept on their own data.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Air-gapped and self-hosted options keep real client values inside the firm.</li>
+  <li>Consistent tokens keep long chronologies readable for the model.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Covers AI traffic only, so intake, file sharing, and stored identifiers need other systems.</li>
+  <li>No legal industry page or legal customer story appears on its site.</li>
+  <li>Its homepage puts proof-of-concept timelines between under a week and four weeks.</li>
+</ul>
+<p><strong>What Users Say</strong></p>
+<p>Protecto’s listings on <a class="bl-link" href="https://www.g2.com/products/protecto/reviews" target="_blank" rel="noopener">G2</a> and <a class="bl-link" href="https://www.capterra.com/p/10006145/Protecto/" target="_blank" rel="noopener">Capterra</a> carry no ratings, so ask for a reference from a firm or legal tech customer.</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">05</span>
+    <div class="vc__id">
+      <h3 id="limina" class="vc__name"><span class="vc__sep">5. </span>Limina<span class="vc__sep">: </span><span class="vc__pill">Best for De-Identifying Documents and Audio Inside Your Own Infrastructure</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/limina/reviews" target="_blank" rel="noopener"><span class="vc__score">4.6<small>/5</small></span><span class="vc__src">G2 · 22 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Free Starter plan</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Up to 75 API calls a day</dd></div>
+    <div><dt>Restores real names</dt><dd>Not described on its pages</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Firms and legal tech vendors with developers that want transcripts, scanned files, and recordings de-identified by a container on their own servers before data reaches AI or analytics.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v5/limina.jpg" alt="Limina homepage" >}}
+  <figcaption>Limina homepage. Source: getlimina.ai</figcaption>
+</figure>
+<p>Formerly Private AI, Limina sells a de-identification API for text, PDFs, images, and audio. Detected data can be redacted, pseudonymized, swapped for synthetic values, or generalized.</p>
+<p>Legal isn’t among its industry pages (pharma, healthcare, financial services, contact centers, insurance), but its pricing page says it fine-tunes detection for legal documents.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li>Detects more than 50 PII, PHI, and PCI entity types, including SSNs and passport numbers, in 52 languages.</li>
+  <li>Deploys as a container in your VPC or on premises with no outbound calls.</li>
+  <li>Copes with OCR mistakes, handwritten forms, and speech recognition errors.</li>
+  <li>Says data is processed and discarded, never stored or logged.</li>
+  <li>Also sold through AWS, Snowflake, and Azure marketplaces, or as SaaS in Limina’s cloud.</li>
+</ul>
+<p><strong>Pricing:</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Starter</td><td>Free</td><td>Up to 75 API calls a day</td></tr>
+<tr><td>Batch</td><td>Volume quote</td><td>One large dataset processed at once</td></tr>
+<tr><td>Enterprise</td><td>Custom quote</td><td>Committed volume, regional deployment, custom SLA</td></tr>
+</tbody></table></div>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Client data stays on the firm’s own servers, including recorded calls and scanned exhibits.</li>
+  <li>A free plan lets a developer test detection on sample files first.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>A G2 reviewer, an R2R process specialist at a mid-sized company, wrote in 2023: “It’s quite pricey.”</li>
+  <li>No restore step is described, so AI output keeps the stand-ins.</li>
+  <li>Wiring the API in takes developers or a vendor.</li>
+</ul>
+<p><strong>What Users Say</strong></p>
+<p><em>Love:</em> detection accuracy, including hard cases such as lowercase names, and quick setup; one small-business reviewer summed it up as “3. lines.of.code.” <em>Complain:</em> price, and a wish for more languages. Most of its 22 G2 reviews date from 2023 and 2024, so they carry less weight here. (<a class="bl-link" href="https://www.g2.com/products/limina/reviews" target="_blank" rel="noopener">G2</a>)</p>
+
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">06</span>
+    <div class="vc__id">
+      <h3 id="flowyer" class="vc__name"><span class="vc__sep">6. </span>Flowyer<span class="vc__sep">: </span><span class="vc__pill">Best for Anonymization Inside Practice Management</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/flowyer/reviews" target="_blank" rel="noopener"><span class="vc__score">5.0<small>/5</small></span><span class="vc__src">G2 · 1 review</span></a><a class="vc__rate" href="https://www.capterra.com/p/10302753/Flowyer/" target="_blank" rel="noopener"><span class="vc__score">5.0<small>/5</small></span><span class="vc__src">Capterra · 1 review</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>€20 per user a month, billed annually</dd></div>
+    <div><dt>Free tier or trial</dt><dd>7-day trial with every feature</dd></div>
+    <div><dt>Restores real names</dt><dd>Not described on its pages</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Solo lawyers and small to large firms, mostly in Europe, that want case management, billing, a client portal, and AI document anonymization in one subscription.</dd></div>
+  </dl>
+</div>
+<p>Flowyer approaches the problem from practice management. The cloud system, on the market since 2017 in seven languages, runs cases, deadlines, documents, billable hours, and invoicing.</p>
+<p>Its AI Anonymizer masks case documents with Flowyer’s own AI, which doesn’t learn from uploads. With no restore step described, it suits research and summaries; for a chronology or draft letter, someone puts names back by hand.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li>The AI Anonymizer masks documents automatically, and a built-in AI answers questions on the result.</li>
+  <li>A REST API and MCP connection reach firm data; it’s off by default and admin-only.</li>
+  <li>Sanctions and PEP screening, intake forms, booking, and a client portal cover matter opening.</li>
+  <li>Each firm gets a separate Frankfurt database, with daily backups kept in Belgium for 365 days.</li>
+</ul>
+<p><strong>Pricing:</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Free trial</td><td>€0 for 7 days</td><td>Every feature</td></tr>
+<tr><td>Monthly</td><td>€25 per user a month</td><td>All features, unlimited storage</td></tr>
+<tr><td>Annual</td><td>€20 per user a month</td><td>All features, free data migration</td></tr>
+</tbody></table></div>
+<p>Prices exclude VAT.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Anonymization sits inside the system that already holds the case files.</li>
+  <li>One subscription covers every module, with no per-feature charges.</li>
+  <li>Frankfurt hosting suits firms with European residency needs.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Flowyer says the anonymization result and the AI provider’s terms must be checked first.</li>
+  <li>Using it means adopting Flowyer as the firm’s practice management system.</li>
+</ul>
+<p><strong>What Users Say</strong></p>
+<p>Flowyer has one review each on <a class="bl-link" href="https://www.g2.com/products/flowyer/reviews" target="_blank" rel="noopener">G2</a> and <a class="bl-link" href="https://www.capterra.com/p/10302753/Flowyer/" target="_blank" rel="noopener">Capterra</a>, both 5.0. On G2, a small-business administrator (December 2026) praised the search, the secure client portal, responsive support, and having matters, documents, tasks, and billing in one system, but wanted more desktop features on mobile. One review is thin, so ask for references from firms your size.</p>
+
+<h2 id="how-each-vendor-describes-its-pii-tokenization-for-law-firms">How Each Vendor Describes Its PII Tokenization for Law Firms</h2>
+<p>How each vendor positions itself for legal teams, as read on December 27, 2026:</p>
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Vendor</th><th>How it positions itself</th><th>Proof it publishes for law firms</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Enigma Vault</td><td>“Privilege does not survive a provider log.”</td><td>A legal section naming the teams that run the stack</td><td>Industries page, legal section</td></tr>
+<tr><td>Balo A-Tool Guard</td><td>Built for professions with confidentiality duties</td><td>Law firms listed; Zurich High Court background</td><td>A-Tool Guard page</td></tr>
+<tr><td>Skyflow</td><td>A data privacy vault for sensitive data</td><td>No legal page; LLM de-identification and re-identification</td><td>Skyflow PII and GenAI pages</td></tr>
+<tr><td>Protecto</td><td>A privacy gateway between apps and models</td><td>Legal strategy named as confidential context</td><td>Protecto homepage</td></tr>
+<tr><td>Limina</td><td>Context-aware data de-identification</td><td>Detection tuned for legal documents on request</td><td>Limina pricing page</td></tr>
+<tr><td>Flowyer</td><td>Practice software “designed together with law firms”</td><td>A full law practice system</td><td>Flowyer homepage and features page</td></tr>
+</tbody></table></div>
+<p>Four of the six protect client data at one moment: when a document or message is on its way to an AI model or analytics. For a solo attorney, that may be enough.</p>
+<p>For a firm, the earlier moments carry as much exposure: intake before conflicts clear, discovery sent to experts, and conflict checks run on client names. Of the six, only Enigma Vault publishes coverage across those steps. Skyflow can store the identifiers, but a firm would build the intake and sharing around it.</p>
+<p>Language splits the list too: Balo names German and French models, Flowyer hosts in Frankfurt, and Limina lists 52 languages. Enigma Vault’s legal section speaks to US practice areas such as mass tort and immigration.</p>
+<p>Restore is the last split. Balo keeps the map on one workstation, which is private but hard to share across a team. Skyflow, Protecto, and Enigma Vault keep real values in a governed service, so authorized systems can restore them and each access is logged. Limina and Flowyer don’t describe a restore step.</p>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p>A firm can cover intake, discovery shares, conflict checks, and AI requests with one vendor: Customer Vault, File Vault, Data Vault, and NoPII each start free or from published prices.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-law-firms--callout-coverage" href="/request-demo/?interest=best-pii-tokenization-software-for-law-firms"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-law-firms--callout-coverage-explore" href="/platform/overview/">Explore the platform &rarr;</a></div></div>
+
+<h2 id="pii-tokenization-pricing-for-law-firms-compared">PII Tokenization Pricing for Law Firms Compared</h2>
+<p>Every figure here comes from the vendor’s own pricing page, as read on December 27, 2026:</p>
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Vendor and plan</th><th>Monthly price</th><th>What’s included</th><th>Overage or usage fees</th><th>Free tier or trial</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Enigma Data Vault Lite</td><td>$0</td><td>1,500 requests; 100 stored tokens</td><td>Hard limit, never billed</td><td>Yes, free sandbox</td><td><a class="bl-link" href="/pricing/">Enigma pricing</a></td></tr>
+<tr><td>Enigma Vault Starter</td><td>$49 per product</td><td>Data Vault 30,000 requests; File Vault 150 GB</td><td>$0.013 per extra Data Vault request</td><td>Lite sandbox</td><td>Enigma pricing</td></tr>
+<tr><td>Enigma Vault Growth</td><td>$249 per product</td><td>Data Vault 400,000 requests; File Vault 1,000 GB</td><td>$0.0065 per extra Data Vault request</td><td>Lite sandbox</td><td>Enigma pricing</td></tr>
+<tr><td>Enigma Customer Vault</td><td>$199, $499, or $999</td><td>200, 600, or 1,500 clients</td><td>$0.99 to $0.59 per extra client</td><td>No</td><td>Enigma pricing</td></tr>
+<tr><td>Enigma NoPII</td><td>$0 to $499</td><td>1 million to 2 billion protected tokens</td><td>$1.00 to $0.60 per million</td><td>Lite, 1 million tokens free</td><td>Enigma pricing</td></tr>
+<tr><td>Limina Starter</td><td>Free</td><td>Up to 75 API calls a day</td><td>Batch and Enterprise quoted</td><td>Yes, free plan</td><td>Limina pricing</td></tr>
+<tr><td>Flowyer</td><td>€25, or €20 billed annually</td><td>Full practice system per user</td><td>VAT extra</td><td>7-day trial</td><td>Flowyer pricing</td></tr>
+<tr><td>Balo A-Tool Guard</td><td>Custom quote</td><td>Local pseudonymization and restore</td><td>Not published</td><td>15-minute demo</td><td>A-Tool Guard page</td></tr>
+<tr><td>Skyflow</td><td>Custom quote</td><td>PII vault and AI de-identification</td><td>Not published</td><td>Demo</td><td>Skyflow site</td></tr>
+<tr><td>Protecto</td><td>Custom quote</td><td>AI gateway and Vault APIs</td><td>Not published</td><td>Proof of concept</td><td>Protecto homepage</td></tr>
+</tbody></table></div>
+<p>Watch the units before you add up a bill. Enigma Vault prices by product and usage (requests, storage, protected tokens, or clients). Flowyer prices per user, and Limina prices by API calls and data volume. Balo, Skyflow, and Protecto quote.</p>
+<p>Three of the six publish no price at all, so a pilot budget depends on a sales call. A firm that also needs intake links and expiring file shares should count every step it needs covered before comparing totals.</p>
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p>Every Enigma Vault plan is on our pricing page. Data Vault and File Vault Lite cost $0 with no card, and NoPII Lite protects 1 million tokens a month free, so a firm can pilot one matter type before talking to anyone.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-law-firms--callout-pricing" href="/request-demo/?interest=best-pii-tokenization-software-for-law-firms"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-law-firms--callout-pricing-explore" href="/pricing/">Explore pricing &rarr;</a></div></div>
+
+<h2 id="how-to-choose">How to Choose PII Tokenization Software for Law Firms</h2>
+<p>Start with these five questions:</p>
+<ol>
+  <li><strong>Where does client PII enter your firm?</strong> If IDs and medical records arrive by email before engagement, weight intake highest.</li>
+  <li><strong>Do attorneys need real names back?</strong> Chronologies and drafts do, so rule out anything without a restore step.</li>
+  <li><strong>Where may client data be processed?</strong> Check your largest clients’ outside counsel guidelines before choosing cloud, self-hosted, or workstation.</li>
+  <li><strong>Who may restore, and where is it recorded?</strong> A workstation map stays with one person; a vault or gateway logs each access centrally.</li>
+  <li><strong>Do you have developers?</strong> Skyflow, Protecto, and Limina are APIs. A firm without engineers needs a packaged product or a legal tech partner.</li>
+</ol>
+<p>For most litigation and immigration practices, intake and file sharing matter more than chat masking. Pilot one real matter type with synthetic facts, then ask a partner who wasn’t involved to find every place a real name appeared.</p>
+<p>Tokenization doesn’t establish privilege or make a firm compliant with Model Rule 1.6. ABA Formal Opinion 512 (July 29, 2024) calls for informed client consent before representation information goes into a self-learning generative AI system. Detection can also miss values, so name the person who checks output before it is filed or sent.</p>
+
+<h2 id="how-law-firms-protect-client-pii-with-enigma-vault">Protect Client PII in Your Law Firm With Enigma Vault</h2>
+<p>A new client emails a scanned passport and a signed retainer on Monday. By Wednesday, opposing counsel wants the medical records, and an associate is pasting the intake notes into an AI assistant to draft the engagement letter. Each of those steps puts client PII somewhere it should not stay.</p>
+<p>Here is how a firm can close those exposures in the first 30 days:</p>
+<ol>
+<li><strong>Client intake:</strong> Customer Vault replaces the intake inbox with a branded secure link clients use without an account. Passports, SSNs, signatures, and retainers arrive encrypted and audit-logged, and links expire after 24 hours.</li>
+<li><strong>Discovery sharing:</strong> File Vault shares filings and records with outside counsel through one-time-use, time-limited keys that expire after use, so nobody keeps a permanent door into the file.</li>
+<li><strong>Conflict checks:</strong> Data Vault tokenizes client identifiers and supports exact-match lookup on tokens, so conflict searches keep working without exposing the raw values.</li>
+<li><strong>AI requests:</strong> NoPII tokenizes SSNs, tax IDs, and license numbers in LLM requests before they reach the model provider, then restores the values in responses. If tokenization fails, the request is blocked.</li>
+</ol>
+<p><strong>What it costs:</strong> Customer Vault starts at $199 a month with 200 customers included, and it goes live the same day with no developers. Data Vault Lite is a free sandbox, File Vault includes five gigabytes of free encrypted storage, and NoPII Lite covers the first 1 million tokens a month for free.</p>
+<p><strong>Why firms trust it:</strong> Enigma Vault is PCI DSS Level 1 and SOC 2 Type II, ISO 27001 is in progress, and a BAA is available on the Vault and on NoPII Enterprise for matters involving health records. Customers rate it 4.5/5 on <a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">G2</a> and 4.8/5 on <a class="bl-link" href="https://www.capterra.com/p/241650/Enigma-Vault/" target="_blank" rel="noopener">Capterra</a>.</p>
+<p>To start, <a class="bl-link" href="/pricing/">try the free tiers</a> on one matter type, then <a class="bl-link" href="/request-demo/">book a scoping call</a> so we can map your intake, discovery, and AI requests to the right plans.</p>
+<p>To see client details tokenized and restored in a real LLM request, try the <a class="bl-link cta-blog cta-best-pii-tokenization-software-for-law-firms--final-demo" href="/nopii/demo/">NoPII live demo</a> or read how <a class="bl-link" href="/nopii/">NoPII</a> works.</p>
+
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>Cover every client file with one vendor:</strong> We’ll map your intake, discovery shares, and AI requests to the plans your firm needs.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-law-firms--final" href="/request-demo/?interest=best-pii-tokenization-software-for-law-firms"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-law-firms--final-explore" href="/pricing/">Start free &rarr;</a></div></div>
+<p>Related reading: <a class="bl-link" href="/blog/best-pii-tokenization-software-for-llms/">PII tokenization software for LLMs</a>, <a class="bl-link" href="/blog/best-pii-tokenization-software-for-enterprises/">PII tokenization software for enterprises</a>, and <a class="bl-link" href="/nopii/">how NoPII works</a>.</p>

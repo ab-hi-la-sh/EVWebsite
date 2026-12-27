@@ -1,0 +1,683 @@
+---
+title: "Best PII Tokenization Software for Accounting Firms (2026): 6 Platforms Compared"
+titleEmphasis: "6 Platforms Compared"
+slug: "best-pii-tokenization-software-for-accounting-firms"
+layout: "pii-style"
+metaTitle: "Best PII Tokenization Software for Accounting Firms (2026): 6 Platforms Compared"
+description: "Compare 6 PII tokenization platforms for CPA and tax firms on client SSNs, ITINs, EINs, bank details, intake, outside services, AI review, and pricing."
+subtitle: "How a CPA or tax firm can keep client SSNs, ITINs, EINs, and bank details tokenized from the first tax organizer to AI review."
+date: 2026-12-24T00:05:00
+category: "Vault"
+author: "abhilash-kumar"
+readTime: 23
+heroImage: "/assets/blog/img-02.png"
+heroAlt: "Client Social Security numbers and tax IDs replaced by tokens before they reach an accounting firm’s systems"
+excerpt: "Six PII tokenization platforms compared for accounting firms on client identity data, tax workflow fit, review data, and pricing."
+tags: ["tokenization", "pii", "accounting", "tax", "data-vault", "nopii"]
+ogImage: "/assets/og/vault-data.jpg"
+ogImageAlt: "Best PII Tokenization Software for Accounting Firms (2026): 6 Platforms Compared | Enigma Vault"
+ogType: article
+styles: ["blog.css", "pages/blog-pii-hero.css", "tr-pages.css", "pages/vs-tri-table.css"]
+scripts: ["blog-article.js"]
+faqSchema: true
+faqs:
+  - q: "What Is the Best PII Tokenization Software for Accounting Firms?"
+    a: "It depends on where client identity data enters your firm. Enigma Vault is best for CPA firms replacing emailed SSNs and W-2s with secure client intake; Protecto is best for in-house AI over client files with local token mappings; Skyflow is best for client apps that run KYC checks from the vault; Thales CipherTrust Tokenization is best for GLBA safeguards programs run in-house; VGS is best for passing aliased client PII to outside services; and Protegrity is best for PII kept tokenized across hybrid and multi-cloud systems."
+  - q: "Can a Tokenized SSN Still Be Used to Prepare a Return?"
+    a: "Yes, if the token is reversible. The real SSN stays in the vault, and an approved person or system swaps the token back at the moment the return needs it. Deterministic tokens, such as Enigma Data Vault’s, also turn the same SSN into the same token every time, so you can match a returning client across tax years without anyone seeing the number."
+  - q: "Does PII Tokenization Make a Tax Practice Compliant With the FTC Safeguards Rule?"
+    a: "No software makes a practice compliant on its own. The IRS says FTC regulations require professional tax preparers to create and enact security plans to protect client data, and it points firms to IRS Publication 4557. Tokenization can cut down the number of systems that hold SSNs and bank details, which supports the written plan you still have to keep."
+  - q: "How Can Accounting Firms Use AI on Client Files Without Exposing SSNs?"
+    a: "Route AI requests through a tokenizing layer. Enigma NoPII detects US Social Security numbers, bank account numbers, and tax IDs, tokenizes them before the LLM request reaches the model provider, and blocks the request if tokenization fails. VGS AI Data Firewall and Protecto also tokenize sensitive values before a model sees them."
+  - q: "How Much Does PII Tokenization Software Cost for an Accounting Firm?"
+    a: "Enigma Vault publishes its prices: Data Vault starts with a free Lite sandbox, then $49, $249, or $499 a month; Customer Vault costs $199, $499, or $999 a month; and NoPII Lite is free for 1M protected tokens a month. VGS plans start at $1,000 a month. Protecto, Skyflow, Thales, and Protegrity quote by deal, and Protegrity offers a free Developer Edition."
+  - q: "Which PII Tokenization Software Collects Documents and SSNs From Clients?"
+    a: "Of the six platforms here, only Enigma Vault ships a ready-made client intake app. Customer Vault sends branded, no-login links that collect documents, e-signatures, and SSN or tax ID fields, and those fields are tokenized through Data Vault on entry. Skyflow and VGS offer collection SDKs and forms that your developers build into your own app."
+---
+<style>
+/* Wide tables: tighter cell padding so they fit the article column. */
+.bl-content .bl-table--wide td, .bl-content .bl-table--wide th { padding-left: 8px; padding-right: 8px; }
+.bl-content blockquote.bl-quote-cta{margin:24px 0;padding:14px 20px;border-left:3px solid var(--ev-mineral-blue);background:var(--ev-warm-cloud);border-radius:0 10px 10px 0}.bl-content blockquote.bl-quote-cta p{margin:0;font-size:16px}
+.bl-content figure.bl-shot{margin:20px 0 24px;padding:10px;border:1px solid var(--ev-cool-stone);border-radius:10px;background:var(--ev-warm-cloud)}.bl-content figure.bl-shot img{display:block;width:100%;height:auto;border-radius:6px}.bl-content figure.bl-shot figcaption{margin-top:8px;text-align:center;font-size:13px;color:var(--ev-slate)}
+/* Vendor header card: rank, name, best-for pill, review scores, key facts. */
+.bl-content .vc { margin: 40px 0 20px; }
+.bl-content .vc__head { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; margin-bottom: 14px; }
+.bl-content .vc__num { font-size: 34px; font-weight: 600; line-height: 1; color: var(--ev-mineral-blue); font-variant-numeric: tabular-nums; }
+.bl-content h3.vc__name { margin: 0; padding: 0; font-size: 26px; line-height: 1.25; font-weight: 600; color: var(--ev-ink); }
+.bl-content .vc__sep { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.bl-content .vc__pill { display: table; margin-top: 10px; padding: 6px 12px; border-radius: 6px; background: var(--ev-mineral-blue); color: #fff; line-height: 1.4; font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 13px; }
+.bl-content .vc__rates { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.bl-content .vc__rate { display: flex; flex-direction: column; align-items: flex-end; padding: 8px 14px; border: 1px solid var(--ev-cool-stone); border-radius: 10px; background: #fff; text-decoration: none !important; min-width: 128px; }
+.bl-content a.vc__rate:hover { border-color: var(--ev-mineral-blue); }
+.bl-content .vc__score { font-size: 20px; font-weight: 700; color: var(--ev-ink); line-height: 1.2; }
+.bl-content .vc__score small { font-size: 13px; font-weight: 500; color: var(--ev-slate); }
+.bl-content .vc__src { font-size: 12px; color: var(--ev-slate); line-height: 1.3; }
+.bl-content .vc__rate--new .vc__score { font-size: 15px; }
+.bl-content .vc__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 24px; margin: 0; padding: 18px 22px; border-radius: 12px; background: var(--ev-warm-cloud); }
+.bl-content .vc__facts div { margin: 0; }
+.bl-content .vc__facts .vc__best { grid-column: 1 / -1; padding-top: 14px; border-top: 1px solid var(--ev-cool-stone); }
+.bl-content .vc__facts dt { margin: 0 0 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ev-slate); }
+.bl-content .vc__facts dd { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ev-ink); }
+@media (max-width: 700px) {
+  .bl-content .vc__head { grid-template-columns: auto 1fr; }
+  .bl-content .vc__rates { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; }
+  .bl-content .vc__rate { align-items: flex-start; }
+  .bl-content .vc__num { font-size: 26px; }
+  .bl-content h3.vc__name { font-size: 22px; }
+  .bl-content .vc__facts { grid-template-columns: 1fr; }
+}
+.bl-content .tldr { margin: 8px 0 32px; padding: 22px 26px; border-radius: 12px; background: var(--ev-warm-cloud); border-left: 3px solid var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__label { margin: 0 0 12px; padding: 0; border: 0; font-size: 13px; line-height: 1.4; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__list { margin: 0; padding-left: 20px; }
+.bl-content .tldr .tldr__list li { margin: 0 0 10px; font-size: 16px; line-height: 1.6; color: var(--ev-ink); }
+.bl-content .tldr .tldr__list li::marker { color: var(--ev-mineral-blue); }
+.bl-content .tldr .tldr__list li:last-child { margin-bottom: 0; }
+.bl-content .tldr strong a { font-weight: 600; }
+.bl-content .bl-uc { margin: 8px 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ev-mineral-blue); }
+.bl-content .bl-inlinecta__s a{color:#fff;text-decoration:underline}
+</style>
+
+<p>The best PII tokenization software for accounting firms for 2026: 1. Enigma Vault, 2. Protecto, 3. Skyflow, 4. Thales CipherTrust Tokenization, 5. VGS, and 6. Protegrity.</p>
+<p>During tax season, client SSNs, tax IDs, and bank account numbers arrive by email and spread into practice software, shared folders, and AI drafting tools. Enigma Vault replaces that email with a Customer Vault intake link from $199 a month, stores identifiers as Data Vault tokens, and keeps them out of LLM requests with NoPII.</p>
+<p>The picks below are grouped by workflow, so you can start with the one your firm struggles with most.</p>
+<p><em>Disclosure: I work at Enigma Vault, which appears first in this list. Every platform here is judged on the same criteria, and the review ratings come from G2 and Capterra.</em></p>
+
+<div class="tldr" id="tldr">
+  <h2 class="tldr__label">TL;DR</h2>
+  <ul class="tldr__list">
+    <li><strong><a class="bl-link" href="#enigma-vault">Enigma Vault</a>:</strong> best for CPA firms replacing emailed SSNs and W-2s with secure client intake.</li>
+    <li><strong><a class="bl-link" href="#protecto">Protecto</a>:</strong> best for in-house AI over client files with local token mappings.</li>
+    <li><strong><a class="bl-link" href="#skyflow">Skyflow</a>:</strong> best for client apps that run KYC checks from the vault.</li>
+    <li><strong><a class="bl-link" href="#thales-ciphertrust-tokenization">Thales CipherTrust Tokenization</a>:</strong> best for GLBA safeguards programs run in-house.</li>
+    <li><strong><a class="bl-link" href="#vgs">VGS</a>:</strong> best for passing aliased client PII to outside services.</li>
+    <li><strong><a class="bl-link" href="#protegrity">Protegrity</a>:</strong> best for PII kept tokenized across hybrid and multi-cloud systems.</li>
+  </ul>
+</div>
+
+<h2 id="best-pii-tokenization-software-for-accounting-firms-which-to-consider">Best PII Tokenization Software for Accounting Firms: Which One Should You Consider?</h2>
+
+<p>This table is the short version for a small CPA practice, a regional tax firm, or the IT lead at a larger accounting group. Every rating, price, and feature was checked on December 27, 2026.</p>
+
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Platform</th><th>Best for</th><th>Strongest firm workflow</th><th>Starting price</th><th>Free tier or trial</th><th>G2 rating</th></tr></thead>
+<tbody>
+<tr><td><a class="bl-link" href="#enigma-vault">Enigma Vault</a></td><td>CPA firms replacing emailed SSNs and W-2s with secure client intake</td><td>Client intake; AI review</td><td>$0, then $49 a month</td><td>Free Lite sandbox</td><td><a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">4.5/5 (7 reviews)</a></td></tr>
+<tr><td><a class="bl-link" href="#protecto">Protecto</a></td><td>In-house AI over client files with local token mappings</td><td>AI review</td><td>Custom quote</td><td>Proof of concept or trial</td><td><a class="bl-link" href="https://www.g2.com/products/protecto/reviews" target="_blank" rel="noopener">No reviews yet</a></td></tr>
+<tr><td><a class="bl-link" href="#skyflow">Skyflow</a></td><td>Client apps that run KYC checks from the vault</td><td>Client-facing apps</td><td>Custom quote</td><td>Demo</td><td><a class="bl-link" href="https://www.g2.com/products/pii-data-privacy-vault/reviews" target="_blank" rel="noopener">No reviews yet</a></td></tr>
+<tr><td><a class="bl-link" href="#thales-ciphertrust-tokenization">Thales CipherTrust Tokenization</a></td><td>GLBA safeguards programs run in-house</td><td>Firm databases</td><td>Custom quote</td><td>Demo</td><td><a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">4.0/5 (6 reviews)</a></td></tr>
+<tr><td><a class="bl-link" href="#vgs">VGS</a></td><td>Passing aliased client PII to outside services</td><td>Data shared with outside services</td><td>From $1,000 a month</td><td>Free to start</td><td><a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">4.7/5 (47 reviews)</a></td></tr>
+<tr><td><a class="bl-link" href="#protegrity">Protegrity</a></td><td>PII kept tokenized across hybrid and multi-cloud systems</td><td>Data warehouses and analytics</td><td>Custom quote</td><td>Developer Edition, try for free</td><td><a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">4.5/5 (14 reviews)</a></td></tr>
+</tbody></table></div>
+
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>Stop Collecting Client SSNs by Email:</strong> Send us one organizer packet and we’ll show which client fields to tokenize first.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-accounting-firms--glance" href="/request-demo/?interest=best-pii-tokenization-software-for-accounting-firms"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-accounting-firms--glance-explore" href="/pricing/">Start free &rarr;</a></div></div>
+
+<h2 id="what-is-pii-tokenization-software-for-accounting-firms">What Is PII Tokenization Software for Accounting Firms?</h2>
+
+<p><strong>PII tokenization software for accounting firms replaces client identity data, such as SSNs, ITINs, EINs, dates of birth, and bank account numbers, with tokens your systems can hold, while the real values stay in a vault.</strong></p>
+
+<p>One household return can carry SSNs for every dependent, bank details for a refund, and copies of driver’s licenses. Your tax software protects what it holds. The copies in the shared inbox, spreadsheets, and AI requests are the harder part.</p>
+<p>Firms need two token types. A reversible token can be swapped for the real SSN when a return is filed. A deterministic token gives the same SSN the same token, so a returning client is recognized each year. Card payments and the broader intake process are covered in <a class="bl-link" href="/blog/best-data-tokenization-software-for-accounting-firms/">our guide to data tokenization software for accounting firms</a>.</p>
+
+<h3 id="key-features-to-look-for">Key Features to Look For in PII Tokenization Software for Accounting Firms</h3>
+
+<p>In a demo, check these first:</p>
+
+<ul>
+  <li><strong>Client intake capture:</strong> Forms or links that tokenize an SSN as the client types it.</li>
+  <li><strong>Reversible tokens with logged reveal:</strong> Approved staff can see the real value at filing time, and every view is recorded.</li>
+  <li><strong>Deterministic tokens and lookup:</strong> The same SSN gives the same token, so search still works.</li>
+  <li><strong>Bulk migration:</strong> Batch tokenization for old client spreadsheets.</li>
+  <li><strong>AI request protection:</strong> Identifiers are tokenized before an LLM request leaves for the model provider.</li>
+  <li><strong>Role controls and MFA:</strong> Seasonal preparers get only the access they need.</li>
+  <li><strong>Pricing you can model:</strong> A per-request or per-client rate you can forecast.</li>
+</ul>
+
+<p>Related reading: <a class="bl-link" href="/blog/vault-vs-vaultless-tokenization/">vault vs. vaultless tokenization</a> and <a class="bl-link" href="/blog/ai-data-leakage-prevention/">AI data leakage prevention</a>.</p>
+
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>Intake Without Email:</strong> Customer Vault sends each client one branded, no-login link, and Data Vault tokenizes SSN, tax ID, and date of birth fields on entry.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-accounting-firms--callout-intake" href="/request-demo/?interest=best-pii-tokenization-software-for-accounting-firms"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-accounting-firms--callout-intake-explore" href="/vault/customer-vault/">Explore Customer Vault &rarr;</a></div></div>
+
+<h2 id="how-we-evaluated">How We Evaluated PII Tokenization Software for Accounting Firms</h2>
+
+<p>We scored each platform on how well it protects the identity data a tax practice holds.</p>
+
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Criterion</th><th>Weight</th><th>What we checked</th></tr></thead>
+<tbody>
+<tr><td>Workflow coverage</td><td>25%</td><td>Intake, stored records, outside services, AI requests</td></tr>
+<tr><td>Identity data handled</td><td>20%</td><td>SSNs, tax IDs, bank accounts, and ID documents the vendor documents</td></tr>
+<tr><td>Staff controls</td><td>15%</td><td>Logged reveal, roles, MFA, audit logs</td></tr>
+<tr><td>Firm system fit</td><td>15%</td><td>Documented APIs, data platforms, AI gateways</td></tr>
+<tr><td>Compliance evidence</td><td>15%</td><td>Vendor-stated SOC 2, PCI DSS, ISO 27001</td></tr>
+<tr><td>Pricing transparency and reviews</td><td>10%</td><td>Published prices, free tier, G2 and Capterra</td></tr>
+</tbody></table></div>
+
+<p>Sources: vendor product, pricing, documentation, and accounting or financial services pages, cross-checked with G2 and Capterra listings on December 27, 2026.</p>
+
+<h2 id="pii-tokenization-software-for-accounting-firms-by-workflow">The Best PII Tokenization Software for Accounting Firms by Workflow</h2>
+
+<p>Each section names a top pick and, where one fits, a runner-up for one place client identity data enters a firm. Numbers follow the overall ranking, so they jump between sections.</p>
+
+<h2 id="for-client-intake-and-tax-organizers">For Client Intake and Tax Organizers</h2>
+
+<p>Intake is where most SSNs leak. A client emails a scanned Social Security card, replies to an organizer with a spouse’s ITIN in the message body, or uploads a bank statement to a folder half the office can open. The goal is to capture each identifier once, tokenize it on entry, and keep only the token in your records.</p>
+
+<p class="bl-uc">Top pick: client intake and tax organizers</p>
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">01</span>
+    <div class="vc__id">
+      <h3 id="enigma-vault" class="vc__name"><span class="vc__sep">1. </span>Enigma Vault<span class="vc__sep">: </span><span class="vc__pill">Best for CPA Firms Replacing Emailed SSNs and W-2s With Secure Client Intake</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">G2 · 7 reviews</span></a><a class="vc__rate" href="https://www.capterra.com/p/241650/Enigma-Vault/reviews/" target="_blank" rel="noopener"><span class="vc__score">4.8<small>/5</small></span><span class="vc__src">Capterra · 5 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>$0, then $49 a month</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Free Lite sandbox: 1,500 Data Vault requests a month</dd></div>
+    <div><dt>Client intake</dt><dd>Customer Vault links with SSN and tax ID presets</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>CPA practices and tax firms that collect SSNs, tax IDs, and documents from clients and want those identifiers tokenized from the first form to the last AI draft.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/enigma-vault.jpg" alt="Enigma Vault homepage" >}}
+  <figcaption>Enigma Vault homepage. Source: enigmavault.io</figcaption>
+</figure>
+<p>For most firms the worst SSN leak is the organizer reply. Customer Vault replaces it with a branded, no-login link where a client uploads documents, signs, and fills SSN, date of birth, tax ID, passport, or driver’s license fields, each one tokenized by Data Vault the moment it’s typed.</p>
+<p>Underneath, Data Vault encrypts every value with AES-256 and returns a deterministic token. Exact-match lookup on encrypted values lets staff find a client by SSN without that SSN sitting in your tables, and tokens can expire anywhere from 60 seconds to seven years.</p>
+<p>A firm can launch intake the same day with no developer involved.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li><strong>Sensitive-field presets:</strong> SSN, tax ID, date of birth, passport, and driver’s license fields tokenize on entry.</li>
+  <li><strong>No-login client links:</strong> Clients upload documents and e-sign without an account, so the organizer leaves email.</li>
+  <li><strong>Deterministic tokens with lookup:</strong> The same SSN always returns the same token, and staff can search by it.</li>
+  <li><strong>Batch tokenization:</strong> Up to 5,000 values per request on Growth and Business, sized for old client spreadsheets.</li>
+  <li><strong>Staff inbox and MFA:</strong> Seasonal preparers work assigned profiles, sign in with passkeys or TOTP, and share links that expire in 24 hours.</li>
+</ul>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Data Vault Lite</td><td>$0 a month</td><td>1,500 requests; batches of 500; sandbox</td></tr>
+<tr><td>Data Vault Starter</td><td>$49 a month</td><td>30,000 requests, then $0.013 each</td></tr>
+<tr><td>Data Vault Growth</td><td>$249 a month</td><td>400,000 requests, then $0.0065; batches of 5,000</td></tr>
+<tr><td>Data Vault Business</td><td>$499 a month</td><td>2,000,000 requests, then $0.0045</td></tr>
+<tr><td>Customer Vault</td><td>$199, $499 or $999 a month</td><td>200, 600, or 1,500 clients included</td></tr>
+</tbody></table></div>
+<p><strong>Cost for a 600-Client Firm:</strong> About $548 a month in season. Customer Vault Growth at $499 includes 600 clients, five staff users, and webhooks. Five identifiers per client, each tokenized, looked up, and revealed a few times, stays well under Starter’s 30,000 requests at $49. A smaller practice can start on Customer Vault Starter at $199 for 200 clients.</p>
+<p><strong>Who Should Not Buy:</strong> A firm that collects everything through its tax software’s own client portal and never moves SSNs into email, spreadsheets, or AI requests. The portal’s built-in protection may be enough.</p>
+<p>Also not a fit if you need a named connector to your tax or practice management software: Enigma Vault works through its API, webhooks, and links, and doesn’t list tax software integrations.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Clients hand over SSNs and documents through one branded link, so the shared inbox stops filling with scanned cards.</li>
+  <li>Published plans, from a free sandbox to $49 a month, let a five-person practice start without a sales cycle.</li>
+  <li>Intake can go live the same day, before organizers go out, with no developer on the project.</li>
+  <li>Intake, stored identifiers, and AI requests sit with one vendor and one contract.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Tax and practice software has no named connector; tokens get there through the API or webhooks.</li>
+  <li>One reviewer found the default hosted form plain, and custom styling needs a higher plan.</li>
+  <li>ISO 27001 is still in progress (PCI DSS Level 1 and SOC 2 Type II are done), so ask for the date.</li>
+</ul>
+<p><strong>What Firms and Reviewers Say:</strong> Very positive, with <a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">4.5/5 from 7 reviews on G2</a> and <a class="bl-link" href="https://www.capterra.com/p/241650/Enigma-Vault/reviews/" target="_blank" rel="noopener">4.8/5 from 5 on Capterra</a>. A management accounting manager says tokenized data guards against attacks and that support resolved questions fast. A managing partner credits clear API docs for an integration finished in less than two hours.</p>
+<p>On the negative side, one reviewer wants fuller reporting dashboards, another calls the price slightly high, and the default form styling is basic.</p>
+<p><strong>Our Verdict:</strong> The most complete fit for a practice that wants SSNs out of email and tokenized everywhere after, at a price a small firm can carry.</p>
+
+<p class="bl-uc">Runner-up: client intake and tax organizers</p>
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">03</span>
+    <div class="vc__id">
+      <h3 id="skyflow" class="vc__name"><span class="vc__sep">3. </span>Skyflow<span class="vc__sep">: </span><span class="vc__pill">Best for Client Apps That Run KYC Checks From the Vault</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/pii-data-privacy-vault/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">G2</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Demo</dd></div>
+    <div><dt>Identity checks</dt><dd>KYC and AML run from vaulted data</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Firms and accounting software vendors with an in-house client app and engineers, verifying identities or changing bank details within that app.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/skyflow.jpg" alt="Skyflow homepage" >}}
+  <figcaption>Skyflow homepage. Source: skyflow.com</figcaption>
+</figure>
+<p>Skyflow’s case to a firm with its own client app is identity checks without holding the SSN. Its fintech edition runs KYC, AML, fraud, and credit checks straight from vaulted records, with named Alloy, Experian, and Visa integrations.</p>
+<p>Collection runs through iOS, Android, and JavaScript SDKs, and polymorphic encryption lets some queries run without decrypting. A data residency product helps firms with clients in several countries. A practice without developers gets no intake screen out of the box.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li><strong>Checks from the vault:</strong> KYC, AML, and credit checks run against vaulted PII, so your app never holds raw values.</li>
+  <li><strong>Collection SDKs:</strong> iOS, Android, and JavaScript components capture identifiers straight into the vault.</li>
+  <li><strong>Polymorphic encryption:</strong> Some searches and analysis run on encrypted data without a full decrypt.</li>
+  <li><strong>Column, row, and IP rules:</strong> Access limits decide which staff and services see each field.</li>
+</ul>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>All plans</td><td>Custom quote</td><td>Pricing isn’t published; book a demo</td></tr>
+</tbody></table></div>
+<p><strong>Cost for a 600-Client Firm:</strong> Quote. With no published pricing, ask Skyflow to quote on stored records plus monthly API calls.</p>
+<p><strong>Who Should Not Buy:</strong> A practice that wants a ready intake link for clients next week. Skyflow is a platform for teams building their own app.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Identity checks run without your app holding SSNs, which suits a firm onboarding clients through its own portal.</li>
+  <li>Skyflow quotes customers going live in hours or in under three weeks.</li>
+  <li>The data residency product helps when clients fall under different privacy laws.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Your developers build every intake form and screen; there is no packaged client app.</li>
+  <li>Industry pages target fintech and lending, and nothing documents tax or practice software connections.</li>
+  <li>Polymorphic encryption and residency controls add setup work a small practice won’t use.</li>
+  <li>Pricing isn’t published, so budgeting waits on a demo.</li>
+</ul>
+<p><strong>What Firms and Reviewers Say:</strong> No reviews on either G2 or Capterra at the time of writing (<a class="bl-link" href="https://www.g2.com/products/pii-data-privacy-vault/reviews" target="_blank" rel="noopener">G2</a>).</p>
+<p><strong>Our Verdict:</strong> Strong infrastructure for an accounting platform with an app team; more build than most firms want.</p>
+<p>Want client intake without writing the screens yourself? <a class="bl-link" href="/vault/customer-vault/">See how Customer Vault collects SSNs and documents</a>.</p>
+
+<h2 id="for-ai-review-of-client-files">For AI Review of Client Files</h2>
+
+<p>Staff now paste client notes into AI to draft engagement letters, summarize prior-year returns, or answer notice questions. Each of those LLM requests can carry an SSN or account number to a model provider. The goal is to tokenize identifiers before the request leaves and restore them in the answer only for approved staff.</p>
+
+<p class="bl-uc">Top pick: AI review of client files</p>
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">01</span>
+    <div class="vc__id">
+      <h3 id="enigma-vault-nopii" class="vc__name"><span class="vc__sep">1. </span>Enigma Vault NoPII<span class="vc__sep">: </span><span class="vc__pill">Best for AI Requests That Carry Client SSNs and Tax IDs</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">G2 · 7 reviews</span></a><a class="vc__rate" href="https://www.capterra.com/p/241650/Enigma-Vault/reviews/" target="_blank" rel="noopener"><span class="vc__score">4.8<small>/5</small></span><span class="vc__src">Capterra · 5 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>$0, then $49 a month</dd></div>
+    <div><dt>Free tier or trial</dt><dd>NoPII Lite: 1M protected tokens a month</dd></div>
+    <div><dt>Failure mode</dt><dd>Blocks the request if tokenization fails</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Firms whose staff use AI on client notes and documents and want SSNs, tax IDs, and bank numbers tokenized before any request reaches the model provider.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/enigma-vault.jpg" alt="Enigma Vault homepage" >}}
+  <figcaption>Enigma Vault homepage. Source: enigmavault.io</figcaption>
+</figure>
+<p>Built for the moment a preparer pastes a client note into an AI draft, NoPII detects US Social Security, ITIN, EIN, bank account, passport, and driver’s license numbers and tokenizes them before the LLM request reaches the model provider. If tokenization fails, the request is blocked; when it works, real values come back in the response.</p>
+<p>Lite is free for 1M protected tokens a month, with one-day token retention and seven-day logs, enough for a pilot team before tax season.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li><strong>Accounting identifiers detected:</strong> SSNs, ITINs, EINs, bank accounts, passports, and driver’s licenses.</li>
+  <li><strong>Tokenized before the provider:</strong> Identifiers become tokens before the LLM request leaves your application.</li>
+  <li><strong>Fail-closed blocking:</strong> A request that can’t be tokenized stops instead of going out raw.</li>
+  <li><strong>Restored responses:</strong> Real values return in the response to your application.</li>
+</ul>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>NoPII Lite</td><td>$0 a month</td><td>1M protected tokens; 1-day retention; 7-day logs</td></tr>
+<tr><td>NoPII Starter</td><td>$49 a month</td><td>50M protected tokens, then $1.00 per million</td></tr>
+</tbody></table></div>
+<p><strong>Cost for a 600-Client Firm:</strong> Likely $0 to $49 a month. A team drafting a few hundred letters and summaries a week usually stays near the free 1M allowance; Starter covers 50M.</p>
+<p><strong>Who Should Not Buy:</strong> A firm that has banned AI on client data and enforces it. NoPII protects AI requests; it doesn’t replace a usage policy.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Staff can use AI on client notes while SSNs and tax IDs reach the provider only as tokens.</li>
+  <li>The free 1M-token allowance lets a pilot team test with no contract.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Your AI application has to route requests through NoPII, a base URL change your developer makes.</li>
+  <li>Lite keeps tokens for one day, so longer workflows need a paid plan.</li>
+  <li>Tax research and practice software AI features have no named connector.</li>
+</ul>
+<p><strong>What Firms and Reviewers Say:</strong> Ratings stand at <a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">4.5/5 from 7 reviews on G2</a> and <a class="bl-link" href="https://www.capterra.com/p/241650/Enigma-Vault/reviews/" target="_blank" rel="noopener">4.8/5 from 5 on Capterra</a>, all written about the vault products; no review addresses NoPII on its own yet.</p>
+<p><strong>Our Verdict:</strong> The simplest way for a practice to let staff use AI on client files without sending identifiers to the model provider.</p>
+
+<p class="bl-uc">Runner-up: AI review of client files</p>
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">02</span>
+    <div class="vc__id">
+      <h3 id="protecto" class="vc__name"><span class="vc__sep">2. </span>Protecto<span class="vc__sep">: </span><span class="vc__pill">Best for In-House AI Over Client Files With Local Token Mappings</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate vc__rate--new" href="https://www.g2.com/products/protecto/reviews" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">G2</span></a><a class="vc__rate vc__rate--new" href="https://www.capterra.com/p/10006145/Protecto/reviews/" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">Capterra</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Proof of concept or trial</dd></div>
+    <div><dt>Deployment</dt><dd>On-premises, private cloud, air-gapped, or SaaS</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Larger firms running AI inside their own network that want token mappings, keys, and logs kept on their own servers.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/protecto.jpg" alt="Protecto homepage" >}}
+  <figcaption>Protecto homepage. Source: protecto.ai</figcaption>
+</figure>
+<p>Protecto fits larger firms that run AI inside their own network. It deploys on-premises, in a private cloud, air-gapped, or as SaaS, and keeps token mappings, keys, and logs on your servers. Its banking page describes tokens sent to the model, real values restored for authorized roles, and each release logged.</p>
+<p>It names LiteLLM and LibreChat integrations, quotes a four-week proof of concept, and states SOC 2 Type II, ISO 27001, and a HIPAA BAA.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li><strong>Tokens to the model:</strong> AI sees tokens, and approved roles get real values back.</li>
+  <li><strong>Local mappings:</strong> Token maps, keys, and logs stay on your own servers.</li>
+  <li><strong>Air-gapped option:</strong> Runs fully disconnected for firms that keep AI offline.</li>
+  <li><strong>AI gateway support:</strong> Works with LiteLLM and LibreChat.</li>
+  <li><strong>Data lake tokenization:</strong> Format-preserving, reversible or permanent, via API, Snowflake UDF, Databricks, Kafka, and Spark.</li>
+</ul>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>All plans</td><td>Custom quote</td><td>Proof of concept or trial; async APIs on paid plans</td></tr>
+</tbody></table></div>
+<p><strong>Cost for a 600-Client Firm:</strong> Quote. Protecto doesn’t publish prices.</p>
+<p><strong>Who Should Not Buy:</strong> A small practice using a hosted AI assistant with no IT staff. Self-hosting is the point here, and it takes people to run.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Token mappings never leave your network, which suits firms with strict client data policies.</li>
+  <li>Role-based restore and logged releases give a clear record of who saw real values.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Industry pages cover banking, healthcare, SaaS, and government, with nothing for tax or accounting.</li>
+  <li>Client intake and document collection aren’t offered, so intake needs another product.</li>
+  <li>Asynchronous APIs come only on paid plans, which limits what a trial can test.</li>
+</ul>
+<p><strong>What Firms and Reviewers Say:</strong> No reviews on either G2 or Capterra at the time of writing (<a class="bl-link" href="https://www.g2.com/products/protecto/reviews" target="_blank" rel="noopener">G2</a>, <a class="bl-link" href="https://www.capterra.com/p/10006145/Protecto/reviews/" target="_blank" rel="noopener">Capterra</a>).</p>
+<p><strong>Our Verdict:</strong> A good match for a large firm self-hosting AI; more than most practices need.</p>
+<p>Using a hosted model instead? <a class="bl-link" href="/nopii/">See how NoPII tokenizes LLM requests</a>.</p>
+
+<h2 id="for-firm-databases-warehouses-and-glba-programs">For Firm Databases and GLBA Programs</h2>
+
+<p>Bigger firms keep client identity data in practice databases, billing systems, and data warehouses for reporting. Here the job is to tokenize SSN and account columns where they sit, keep reports working, and show your written security plan that fewer systems hold the real values.</p>
+
+<p class="bl-uc">Top pick: firm databases and GLBA programs</p>
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">04</span>
+    <div class="vc__id">
+      <h3 id="thales-ciphertrust-tokenization" class="vc__name"><span class="vc__sep">4. </span>Thales CipherTrust Tokenization<span class="vc__sep">: </span><span class="vc__pill">Best for GLBA Safeguards Programs Run In-House</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener"><span class="vc__score">4.0<small>/5</small></span><span class="vc__src">G2 · 6 reviews</span></a><a class="vc__rate" href="https://www.capterra.com/p/264527/CipherTrust-Data-Security-Platform/reviews/" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">Capterra · 1 review</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Demo</dd></div>
+    <div><dt>Token types</dt><dd>Vaulted and vaultless, format-preserving</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Larger accounting firms with an in-house security team that runs a GLBA safeguards program across its own databases and cloud accounts.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v3/thales.jpg" alt="Thales homepage" >}}
+  <figcaption>Thales homepage. Source: thalesgroup.com</figcaption>
+</figure>
+<p>Thales is the one vendor here whose GLBA compliance page lists tax preparation services among the businesses the rule covers, and it names tokenization among its GLBA solutions. CipherTrust Tokenization sits inside the wider CipherTrust data security platform.</p>
+<p>Both vaulted and vaultless tokens are available, and format-preserving tokens keep an SSN looking like an SSN, so schemas stay put. Static and dynamic masking show a reviewer the last four digits and an approved preparer the full value. Thales says cloud providers have no access to the vaults or keys.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li><strong>Format-preserving tokens:</strong> Tokens keep the SSN’s shape, so existing columns and reports still work.</li>
+  <li><strong>Keys away from the cloud:</strong> Cloud providers can’t reach the vaults or keys, per Thales.</li>
+  <li><strong>Static and dynamic masking:</strong> Partial values for most staff, full values for approved roles.</li>
+  <li><strong>REST data protection:</strong> Applications call tokenization over REST without heavy code changes.</li>
+</ul>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>CipherTrust Tokenization</td><td>Custom quote</td><td>Priced through Thales or a partner</td></tr>
+</tbody></table></div>
+<p><strong>Cost for a 600-Client Firm:</strong> Quote. Thales doesn’t publish prices, and reviewers call it expensive for small businesses.</p>
+<p><strong>Who Should Not Buy:</strong> A small or mid-size practice without a security engineer. Implementation is a project, and the platform pays off at scale.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>The GLBA page naming tax preparation services helps frame your written security plan.</li>
+  <li>Masking and tokenization share one platform, so partial views and full reveals follow one policy.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Reviewers name implementation complexity, token management, and cost as the main drawbacks.</li>
+  <li>One reviewer noted extra processing time on each request.</li>
+  <li>Neither a client intake app nor an AI request layer is included.</li>
+</ul>
+<p><strong>What Firms and Reviewers Say:</strong> Mixed to positive: <a class="bl-link" href="https://www.g2.com/products/thales-ciphertrust-tokenization/reviews" target="_blank" rel="noopener">4.0/5 from 6 reviews on G2</a> for CipherTrust Tokenization and <a class="bl-link" href="https://www.capterra.com/p/264527/CipherTrust-Data-Security-Platform/reviews/" target="_blank" rel="noopener">4.5/5 from 1 review on Capterra</a> for the platform. Reviewers note it cuts PCI DSS cost and work while also covering personal data.</p>
+<p>The complaints are cost for small businesses, implementation complexity, dependence on Thales, and added processing time.</p>
+<p><strong>Our Verdict:</strong> A solid choice for a large firm’s security team; more platform than a small practice needs.</p>
+<p>Want SSN columns tokenized without a platform project? <a class="bl-link" href="/vault/data-vault/">See how Data Vault stores identifiers as tokens</a>.</p>
+
+<p class="bl-uc">Runner-up: firm databases and data warehouses</p>
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">06</span>
+    <div class="vc__id">
+      <h3 id="protegrity" class="vc__name"><span class="vc__sep">6. </span>Protegrity<span class="vc__sep">: </span><span class="vc__pill">Best for PII Kept Tokenized Across Hybrid and Multi-Cloud Systems</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener"><span class="vc__score">4.5<small>/5</small></span><span class="vc__src">G2 · 14 reviews</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>Custom quote</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Developer Edition, try for free</dd></div>
+    <div><dt>Deployment</dt><dd>On-premises, hybrid, and multi-cloud</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Large accounting and advisory firms that keep client data across on-premises systems and several clouds and need the same tokens everywhere.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/protegrity.jpg" alt="Protegrity homepage" >}}
+  <figcaption>Protegrity homepage. Source: protegrity.com</figcaption>
+</figure>
+<p>Protegrity’s finance page cites a case protecting 400 million accounts and a rate of 300 million tokens per minute, across on-premises, hybrid, and multi-cloud deployments.</p>
+<p>Its vaultless tokenization is deterministic: an algorithm and a secret key produce the token, with no lookup table to store or sync. Joins and matching keep working when the same client appears in billing, practice, and analytics data.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li><strong>Vaultless deterministic tokens:</strong> No token table has to be replicated between systems.</li>
+  <li><strong>Hybrid, format-preserving coverage:</strong> One policy spans on-premises servers and several clouds, and field formats stay intact.</li>
+  <li><strong>Masking by row and column:</strong> Reviewers describe table, column, and row level masking for SSNs.</li>
+  <li><strong>Named partners:</strong> AWS is a featured integration, and Protegrity is a Databricks Brickbuilder partner.</li>
+</ul>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>AI Developer Edition</td><td>Free to try</td><td>API Playground for testing</td></tr>
+<tr><td>Team and Enterprise</td><td>Custom quote</td><td>Production editions; terms by quote</td></tr>
+</tbody></table></div>
+<p><strong>Cost for a 600-Client Firm:</strong> Quote. One reviewer reported a single-year license above $15,000.</p>
+<p><strong>Who Should Not Buy:</strong> A practice that runs everything inside one tax package and a file share. Protegrity is built for many systems at large scale.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Client matching keeps working across billing, practice, and analytics systems.</li>
+  <li>With no token vault to replicate, multi-cloud setups stay simpler.</li>
+  <li>The free AI Developer Edition lets your team test before choosing AI Team or Enterprise.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>One reviewer reported a single-year license above $15,000.</li>
+  <li>Integrations felt limited to popular platforms such as AWS and T-SQL for another reviewer.</li>
+  <li>A third said technical service didn’t help and the function layout confuses newcomers.</li>
+</ul>
+<p><strong>What Firms and Reviewers Say:</strong> Mostly positive, at <a class="bl-link" href="https://www.g2.com/products/protegrity/reviews" target="_blank" rel="noopener">4.5/5 from 14 reviews on G2</a>. One senior technology director found that vaultless tokens scale and deterministic tokens support analytic matching; a solutions architect liked the masking for PII and SSNs.</p>
+<p>The complaints are license cost, limited integrations, and uneven technical service.</p>
+<p><strong>Our Verdict:</strong> Worth a look for large firms spread across clouds; too much for a single-office practice.</p>
+
+<p>Enigma Vault fits this workflow too. Data Vault gives SSN and tax ID columns deterministic tokens with exact-match lookup, and Growth and Business move old spreadsheets in batches of up to 5,000 values.</p>
+<p>A mid-size practice with no security staff gets the database job done at a public price. Pricing and cons match the <a class="bl-link" href="#enigma-vault">full Enigma Vault entry above</a>.</p>
+
+<h2 id="for-client-portals-and-data-shared-with-outside-services">For Client Portals and Data Shared With Outside Services</h2>
+
+<p>Firms pass client identity data to other services all the time: payroll providers, identity verification, payment processors, and lenders who want income documents. The right option here keeps a token in your systems and inserts the real value only on the way out to the approved service.</p>
+
+<p class="bl-uc">Top pick: data shared with outside services</p>
+<div class="vc">
+  <div class="vc__head">
+    <span class="vc__num">05</span>
+    <div class="vc__id">
+      <h3 id="vgs" class="vc__name"><span class="vc__sep">5. </span>VGS<span class="vc__sep">: </span><span class="vc__pill">Best for Passing Aliased Client PII to Outside Services</span></h3>
+    </div>
+    <div class="vc__rates"><a class="vc__rate" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener"><span class="vc__score">4.7<small>/5</small></span><span class="vc__src">G2 · 47 reviews</span></a><a class="vc__rate vc__rate--new" href="https://www.capterra.com/p/195135/VGS-Platform/reviews/" target="_blank" rel="noopener"><span class="vc__score">No reviews yet</span><span class="vc__src">Capterra</span></a></div>
+  </div>
+  <dl class="vc__facts">
+    <div><dt>Starting price</dt><dd>From $1,000 a month</dd></div>
+    <div><dt>Free tier or trial</dt><dd>Free to start</dd></div>
+    <div><dt>Outbound flow</dt><dd>Re-inserts real values in real time</dd></div>
+    <div class="vc__best"><dt>Who it suits</dt><dd>Larger firms and accounting platforms with developers that send client SSNs and bank details on to payroll, verification, or payment services.</dd></div>
+  </dl>
+</div>
+<figure class="bl-shot">
+  {{< img src="/assets/blog/listicles-2026/v4/vgs.jpg" alt="VGS homepage" >}}
+  <figcaption>VGS homepage. Source: verygoodsecurity.com</figcaption>
+</figure>
+<p>When client SSNs and bank details have to travel to payroll, verification, or payment services, VGS (Very Good Security) keeps them as aliases inside your network. Real values are encrypted with AES-256-GCM and swapped back in real time only on outbound calls to approved partners.</p>
+<p>Its financial institutions page describes tokenized account numbers, and its PII use case names a Sardine integration for fraud checks. An AI Data Firewall can mask, tokenize, or block SSNs, bank account numbers, addresses, and health data in AI requests.</p>
+<p><strong>Key Features</strong></p>
+<ul>
+  <li><strong>VGS Collect forms:</strong> Hosted form fields capture identifiers straight into the vault.</li>
+  <li><strong>Tokenized account numbers:</strong> Bank account numbers stay tokenized inside your systems.</li>
+  <li><strong>AI Data Firewall:</strong> Masks, tokenizes, or blocks SSNs and bank details before an AI request goes out.</li>
+</ul>
+<p><strong>Pricing</strong></p>
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Plan</th><th>Price</th><th>Includes</th></tr></thead>
+<tbody>
+<tr><td>Start</td><td>Free to start</td><td>Get started without a contract</td></tr>
+<tr><td>Paid plans</td><td>From $1,000 a month</td><td>Production use; details by quote</td></tr>
+</tbody></table></div>
+<p><strong>Cost for a 600-Client Firm:</strong> From $1,000 a month once in production. The full figure depends on volume and the services you connect.</p>
+<p><strong>Who Should Not Buy:</strong> A small practice with no developers. VGS is infrastructure that sits in your network traffic, and someone has to configure the routes.</p>
+<p><strong>Pros</strong></p>
+<ul>
+  <li>Client PII reaches payroll and verification services while your systems keep only aliases.</li>
+  <li>It has the largest review base in this list, with a well-documented API and GitHub samples.</li>
+  <li>Reviewers report a fast proof of concept.</li>
+  <li>Stored data, outbound calls, and AI requests can all run through one vendor.</li>
+</ul>
+<p><strong>Cons</strong></p>
+<ul>
+  <li>Paid plans start at $1,000 a month, steep for a firm with a few hundred clients.</li>
+  <li>Each extra custom domain (CNAME) costs $40, reviewers say.</li>
+  <li>Some documentation is out of date, and proxy detokenization concepts need clearer explanation.</li>
+  <li>One reviewer couldn’t set initial values on VGS Collect fields and built a two-form workaround.</li>
+</ul>
+<p><strong>What Firms and Reviewers Say:</strong> Very positive, at <a class="bl-link" href="https://www.g2.com/products/very-good-security-vgs-platform/reviews" target="_blank" rel="noopener">4.7/5 from 47 reviews on G2</a>, while its Capterra listing is still empty. One financial services reviewer liked the documented API, GitHub samples, and fast proof of concept, but wanted proxy detokenization explained more clearly.</p>
+<p>Other complaints are cost “a little bit on high side,” the $40 CNAME fee, and configuration that could improve.</p>
+<p><strong>Our Verdict:</strong> The strongest choice when client PII has to travel to outside services; heavy for a firm that mostly stores it.</p>
+<p>Need intake and storage at a smaller price? <a class="bl-link" href="/pricing/">Compare Enigma Vault’s free and $49 plans</a>.</p>
+
+<h2 id="how-each-platform-handles-accounting-firm-workflows">How Each Platform Tokenizes Client SSNs and Tax IDs by Workflow</h2>
+
+<p>The table shows what each platform documents for the four points where client identity data comes into a firm. “Not documented” means the vendor’s own pages, as read on December 27, 2026, say nothing on it.</p>
+
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Platform</th><th>Client intake</th><th>Outside services</th><th>Firm databases</th><th>AI requests</th></tr></thead>
+<tbody>
+<tr><td>Enigma Vault</td><td>Customer Vault links with SSN and tax ID presets</td><td>Webhooks and API on Growth and above</td><td>Data Vault deterministic tokens, exact-match lookup</td><td>NoPII tokenizes before the model provider</td></tr>
+<tr><td>Protecto</td><td>Not documented</td><td>Not documented</td><td>Snowflake, Databricks, Kafka, Spark tokenization</td><td>Tokens to model; local mappings</td></tr>
+<tr><td>Skyflow</td><td>iOS, Android, and JavaScript SDKs</td><td>KYC checks via Alloy, Experian, Visa</td><td>Polymorphic encrypted PII vault</td><td>Not documented</td></tr>
+<tr><td>Thales CipherTrust Tokenization</td><td>Not documented</td><td>Not documented</td><td>Vaulted or vaultless format-preserving tokens</td><td>Not documented</td></tr>
+<tr><td>VGS</td><td>VGS Collect forms built by developers</td><td>Real values re-inserted on approved outbound calls</td><td>Aliases and tokenized account numbers</td><td>AI Data Firewall masks, tokenizes, or blocks</td></tr>
+<tr><td>Protegrity</td><td>Not documented</td><td>Not documented</td><td>Vaultless deterministic tokens across clouds</td><td>Not documented</td></tr>
+</tbody></table></div>
+
+<p>Only Enigma Vault and VGS document all four, and VGS expects developers to build the intake side. Most larger firms pair a database platform with a separate intake product and an AI layer.</p>
+
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>All Four Workflows, One Vendor:</strong> Intake runs through Customer Vault, identifiers live in Data Vault as searchable tokens, webhooks push to outside systems, and NoPII tokenizes LLM requests before they reach the model provider.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-accounting-firms--callout-coverage" href="/request-demo/?interest=best-pii-tokenization-software-for-accounting-firms"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-accounting-firms--callout-coverage-explore" href="/platform/overview/">Explore the platform &rarr;</a></div></div>
+
+<h2 id="pricing-compared">PII Tokenization Software Pricing for Accounting Firms Compared</h2>
+
+<p>Figures appear only where the vendor prints them on its own pricing or product pages.</p>
+
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Vendor and plan</th><th>Monthly price</th><th>What’s included</th><th>Overage or usage fees</th><th>Free tier or trial</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>Enigma Vault Data Vault Lite</td><td>$0</td><td>1,500 requests; sandbox</td><td>Hard limit</td><td>Free plan</td><td><a class="bl-link" href="/pricing/">Pricing</a></td></tr>
+<tr><td>Enigma Vault Data Vault Starter</td><td>$49</td><td>30,000 requests</td><td>$0.013 per request</td><td>Start on Lite</td><td><a class="bl-link" href="/pricing/">Pricing</a></td></tr>
+<tr><td>Enigma Vault Data Vault Growth</td><td>$249</td><td>400,000 requests; batches of 5,000</td><td>$0.0065 per request</td><td>Start on Lite</td><td><a class="bl-link" href="/pricing/">Pricing</a></td></tr>
+<tr><td>Enigma Vault Customer Vault Starter</td><td>$199</td><td>200 clients; one user</td><td>$0.99 per extra client</td><td>Demo</td><td><a class="bl-link" href="/pricing/">Pricing</a></td></tr>
+<tr><td>Enigma Vault Customer Vault Growth</td><td>$499</td><td>600 clients; five users; webhooks</td><td>$0.79 per extra client</td><td>Demo</td><td><a class="bl-link" href="/pricing/">Pricing</a></td></tr>
+<tr><td>Enigma Vault NoPII Lite</td><td>$0</td><td>1M protected tokens</td><td>Hard limit</td><td>Free plan</td><td><a class="bl-link" href="/pricing/">Pricing</a></td></tr>
+<tr><td>Protecto</td><td>Custom quote</td><td>Async APIs on paid plans</td><td>Not published</td><td>Proof of concept or trial</td><td>protecto.ai</td></tr>
+<tr><td>Skyflow</td><td>Custom quote</td><td>Quote drivers not stated</td><td>Not published</td><td>Demo</td><td>skyflow.com</td></tr>
+<tr><td>Thales CipherTrust Tokenization</td><td>Custom quote</td><td>Platform license</td><td>Not published</td><td>Demo</td><td>thalesgroup.com</td></tr>
+<tr><td>VGS</td><td>From $1,000</td><td>Production plans</td><td>By quote</td><td>Free to start</td><td>verygoodsecurity.com</td></tr>
+<tr><td>Protegrity</td><td>Custom quote</td><td>Team and Enterprise editions</td><td>Not published</td><td>Developer Edition, try for free</td><td>protegrity.com</td></tr>
+</tbody></table></div>
+
+
+<h2 id="tax-and-practice-software-fit">Tax and Practice Management Software Fit for PII Tokenization</h2>
+
+<p>Your tax and practice management software stays in place whichever you choose. The matrix lists what each vendor publicly says about connecting to firm systems, and “API” means your team or developer builds the connection.</p>
+
+<div class="bl-tablewrap"><table class="bl-table bl-table--wide">
+<thead><tr><th>Platform</th><th>Tax and practice software</th><th>Data platforms</th><th>AI and LLM</th><th>Developer interface</th></tr></thead>
+<tbody>
+<tr><td>Enigma Vault</td><td>API and signed webhooks</td><td>API; batch import</td><td>NoPII for LLM requests</td><td>REST API with live Swagger UI</td></tr>
+<tr><td>Protecto</td><td>API</td><td>Snowflake UDF, Databricks, Kafka, Spark</td><td>LiteLLM, LibreChat</td><td>API</td></tr>
+<tr><td>Skyflow</td><td>API</td><td>Snowflake, Databricks</td><td>Not documented</td><td>iOS, Android, JavaScript SDKs</td></tr>
+<tr><td>Thales CipherTrust Tokenization</td><td>API</td><td>Databases and cloud accounts</td><td>Not documented</td><td>REST data protection</td></tr>
+<tr><td>VGS</td><td>API</td><td>Sardine integration named</td><td>AI Data Firewall</td><td>Proxy routes, VGS Collect</td></tr>
+<tr><td>Protegrity</td><td>API</td><td>AWS, Databricks</td><td>Not documented</td><td>Developer Edition</td></tr>
+</tbody></table></div>
+
+<p>Partner lists change often, so check any integration with both vendors before signing.</p>
+
+<h2 id="how-to-choose">How to Choose PII Tokenization Software for Your Accounting Firm</h2>
+
+<p>List every place a client SSN sat last tax season. The tax software is usually fine; the trouble is the shared inbox, old spreadsheets, and AI tools.</p>
+
+<div class="bl-tablewrap"><table class="bl-table">
+<thead><tr><th>Your situation</th><th>Start with</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>SSNs arrive by email</td><td>Enigma Vault</td><td>Tokenized intake at a public price</td></tr>
+<tr><td>Large firm with a GLBA security team</td><td>Thales CipherTrust Tokenization</td><td>Format-preserving tokens</td></tr>
+<tr><td>Data across on-premises and clouds</td><td>Protegrity</td><td>Same token everywhere</td></tr>
+<tr><td>Staff use hosted AI on client notes</td><td>Enigma Vault NoPII</td><td>Tokenized before the provider</td></tr>
+<tr><td>AI runs inside your own network</td><td>Protecto</td><td>Token mappings stay on your servers</td></tr>
+<tr><td>Your own client app verifies identities</td><td>Skyflow</td><td>KYC checks run from vaulted data</td></tr>
+<tr><td>PII goes to payroll or verification</td><td>VGS</td><td>Real values only on outbound calls</td></tr>
+</tbody></table></div>
+
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>Staff Using AI on Client Notes?</strong> NoPII tokenizes SSNs, ITINs, and EINs before the request reaches the model provider.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-accounting-firms--callout-choose" href="/request-demo/?interest=best-pii-tokenization-software-for-accounting-firms"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-accounting-firms--callout-choose-explore" href="/nopii/">Explore NoPII &rarr;</a></div></div>
+
+<h2 id="common-mistakes">Common Mistakes Accounting Firms Make With PII Tokenization</h2>
+
+<ul>
+  <li><strong>Protecting the tax software and nothing else:</strong> The inbox, file share, and spreadsheets hold most stray SSNs.</li>
+  <li><strong>Using one-way tokens for filing data:</strong> A return needs the real SSN, so pick reversible tokens with logged reveal.</li>
+  <li><strong>Assuming software makes you compliant:</strong> The FTC Safeguards Rule still requires your written security plan.</li>
+  <li><strong>Forgetting old years:</strong> Prior-year exports often hold the most SSNs; plan a batch migration.</li>
+  <li><strong>Ignoring AI requests:</strong> A pasted client note sends identifiers to a model provider unless something tokenizes it.</li>
+  <li><strong>Giving seasonal staff full access:</strong> Temporary preparers need roles, MFA, and access that ends with the season.</li>
+</ul>
+
+<h2 id="questions-to-ask">Questions to Ask a PII Tokenization Vendor Before You Sign</h2>
+
+<ul>
+  <li>Are your tokens reversible, and which roles can reveal the real SSN? <em>(Returns need the real value.)</em></li>
+  <li>Do the same SSN and tax ID always produce the same token? <em>(Matching clients across years depends on it.)</em></li>
+  <li>How do we bulk-tokenize old client spreadsheets? <em>(Prior years hold the most identifiers.)</em></li>
+  <li>Can you tokenize identifiers in AI requests before they reach the model provider? <em>(Staff already use AI.)</em></li>
+  <li>Can you share your SOC 2 report and state your ISO 27001 status? <em>(Your written security plan will reference them.)</em></li>
+  <li>How do we export tokens and values if we leave? <em>(Avoid lock-in.)</em></li>
+  <li>How do seasonal staff accounts get created and removed? <em>(Access should end with the season.)</em></li>
+</ul>
+
+<h2 id="tokenize-client-identity-data-with-enigma-vault">Start Protecting Client SSNs and Tax IDs With Enigma Vault</h2>
+
+<p>Every February the same thing happens. A client replies to your organizer with a phone photo of their Social Security card and a W-2, and that email now sits in a shared inbox, a staff member’s downloads, and the backup. By April, the same SSN has been copied into a prior-year spreadsheet and pasted into an AI tool to draft a client letter.</p>
+
+<p>Enigma Vault replaces each of those copies with a token, without changing your tax software:</p>
+<ul>
+  <li><strong>Client intake:</strong> Customer Vault sends a branded secure link that clients use without an account. Presets for SSN, date of birth, and tax ID validate each field, and everything arrives encrypted and audit-logged. Completed returns go back through protected links instead of attachments.</li>
+  <li><strong>Records you already hold:</strong> Data Vault stores SSNs and EINs as tokens your systems can still match on exact value, so lookups keep working.</li>
+  <li><strong>AI drafting:</strong> NoPII detects SSNs and tax IDs (ITIN, TIN, and EIN) in LLM requests, tokenizes them before they reach the model provider, and restores them in the response. If tokenization fails, the request is blocked.</li>
+</ul>
+
+<p>Customer Vault starts at $199 a month for 200 clients and one user; Growth at $499 adds 600 clients and five users for tax season staff. Data Vault has a free Lite sandbox, then $49 a month, and NoPII Lite covers the first 1 million tokens a month free.</p>
+
+<ul>
+  <li><strong>Security:</strong> PCI DSS Level 1 and SOC 2 Type II, with ISO 27001 in progress</li>
+  <li><strong>Reviews:</strong> Rated 4.5/5 on <a class="bl-link" href="https://www.g2.com/products/enigma-vault/reviews" target="_blank" rel="noopener">G2</a> (7 reviews) and 4.8/5 on <a class="bl-link" href="https://www.capterra.com/p/241650/Enigma-Vault/" target="_blank" rel="noopener">Capterra</a> (5 reviews)</li>
+  <li><strong>Setup:</strong> No developers and no integration, live the same day</li>
+</ul>
+
+<p>Before staff draft client letters with AI, try the <a class="bl-link cta-blog cta-best-pii-tokenization-software-for-accounting-firms--final-demo" href="/nopii/demo/">NoPII live demo</a> to watch SSNs and tax IDs get tokenized and restored, or read how <a class="bl-link" href="/nopii/">NoPII</a> works.</p>
+
+<div class="bl-evcall" role="note"><span class="bl-evcall__tag">Enigma Vault</span><p><strong>Get Client SSNs Out of Email:</strong> Bring one organizer packet to a demo and we’ll show which fields to tokenize first.</p><div class="bl-evcall__cta"><a class="np-btn np-btn--primary np-btn--sm cta-blog cta-best-pii-tokenization-software-for-accounting-firms--final" href="/request-demo/?interest=best-pii-tokenization-software-for-accounting-firms"><span>Book a demo</span><span class="np-btn__arrow" aria-hidden="true">&rarr;</span></a><a class="bl-evcall__more cta-blog cta-best-pii-tokenization-software-for-accounting-firms--final-explore" href="/pricing/">Start free &rarr;</a></div></div>
+
+<p>Related reading: <a class="bl-link" href="/blog/best-data-tokenization-software-for-accounting-firms/">data tokenization software for accounting firms</a>, <a class="bl-link" href="/blog/vault-vs-vaultless-tokenization/">vault vs. vaultless tokenization</a>, and <a class="bl-link" href="/blog/ai-data-leakage-prevention/">AI data leakage prevention</a>.</p>

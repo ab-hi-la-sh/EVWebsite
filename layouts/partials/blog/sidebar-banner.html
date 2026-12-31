@@ -1,0 +1,29 @@
+{{- /* Left-panel promo for blog posts. Set `banner: "<key>"` in a post's front matter
+       to use that category's designed banner; posts without it (or with an unknown
+       key) keep the original text promo, so nothing changes until a post opts in. */ -}}
+{{- $banners := dict
+  "enigma-vault" (dict "img" "enigma-vault.png" "alt" "Enigma Vault: secure your cards, protect your data, keep it out of your AI" "href" "/request-demo/")
+  "nopii" (dict "img" "nopii.png" "alt" "Enigma Vault NoPII: use customer data in AI without sending the identifiers" "href" "/nopii/demo/")
+  "card-vault" (dict "img" "card-vault.png" "alt" "Enigma Vault Card Vault: accept payments, never touch a card" "href" "/request-demo/")
+  "data-vault" (dict "img" "data-vault.png" "alt" "Enigma Vault Data Vault: encrypt any field, still search it" "href" "https://docs.enigmavault.io")
+  "file-vault" (dict "img" "file-vault.png" "alt" "Enigma Vault File Vault: store any file, hand out access that expires" "href" "/pricing/#vault")
+  "customer-vault" (dict "img" "customer-vault.png" "alt" "Enigma Vault Customer Vault: stop collecting sensitive data through email" "href" "/contact/")
+  "triplets" (dict "img" "triplets.png" "alt" "Enigma Vault Triplets: ground your AI answers in evidence you can inspect" "href" "/request-demo/")
+  "ai-vault" (dict "img" "ai-vault.png" "alt" "Enigma Vault AI Vault: control what your AI agents can see, hold, spend and claim" "href" "/request-demo/?which_products__select_all_that_apply_=AI%20Vault&interest=ai-vault-poc")
+-}}
+{{- $b := index $banners (.Params.banner | default "") -}}
+{{- if $b }}
+<a class="bl-pii-promo-img cta-blog cta-{{ .File.ContentBaseName }}--sidebar" href="{{ $b.href }}"><img src="/assets/blog-banners/{{ $b.img }}?v=5" alt="{{ $b.alt }}" width="320" height="560" loading="eager"></a>
+{{- else }}
+<div class="bl-pii-promo">
+  <p class="bl-pii-promo__tag">Enigma Vault</p>
+  <p class="bl-pii-promo__h">Secure your cards.<br>Protect your data.<br>Keep it out of your AI.</p>
+  <p class="bl-pii-promo__s">Data tokenization that keeps your applications working, so a breach exposes nothing worth stealing.</p>
+  <ul class="bl-pii-promo__list">
+    <li>Free Lite tier, no contract</li>
+    <li>PCI DSS Level 1, SOC&nbsp;2&nbsp;Type&nbsp;II</li>
+    <li>Billed through AWS Marketplace</li>
+  </ul>
+  <a class="bl-pii-promo__btn cta-blog cta-{{ .File.ContentBaseName }}--sidebar" href="/request-demo/">Request a demo</a>
+</div>
+{{- end }}

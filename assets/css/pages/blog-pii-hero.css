@@ -235,6 +235,11 @@
 .bl-pii-promo__btn{display:block;margin-top:20px;padding:13px 16px;background:var(--ev-mineral-blue);color:#fff !important;text-align:center;text-decoration:none !important;transition:background .15s;font-family:var(--ev-font-sans);font-size:15px;font-weight:500;letter-spacing:0;text-transform:none;line-height:1.2;border-radius:4px;}
 .bl-pii-promo__btn:hover{background:var(--ev-mineral-hover);}
 
+/* Designed image banner (per-category, set via `banner:` front matter). */
+.bl-pii-promo-img{display:block;max-width:320px;margin:0 auto 16px;line-height:0;}
+.bl-pii-promo-img img{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--ev-silver,#C8CCD3);box-sizing:border-box;box-shadow:0 2px 6px rgba(15,61,86,.12),0 14px 34px rgba(15,61,86,.24);}
+.bl-pii-promo-img + .bl-pii-toc{padding:22px 24px 22px;margin-bottom:0;}
+
 /* Compact TOC card under the pinned promo so both fit one screen. */
 .bl-pii-promo + .bl-pii-toc{padding:22px 24px 22px;margin-bottom:0;}
 .bl-pii-promo + .bl-pii-toc .bl-toc__list{gap:12px;}
@@ -244,6 +249,8 @@
    overflow auto). The TOC shows every section instead of an inner scroller. */
 @media (min-width:1101px){
   .bl-pii-sidebar{max-height:calc(100vh - var(--bl-nav-h,81px) - 33px);overflow-y:auto;overscroll-behavior:contain;padding:2px 6px 16px 2px;margin:-2px -6px 0 -2px;scrollbar-width:thin;scrollbar-color:var(--ev-silver) transparent;}
+  /* Room for the banner's drop shadow: the rail scrolls (overflow), which would otherwise clip it into a hard-edged rectangle. Negative margins keep the content in the same place. */
+  .bl-pii-sidebar:has(.bl-pii-promo-img){padding:6px 38px 56px 38px;margin:-6px -38px 0 -38px;}
   .bl-pii-sidebar::-webkit-scrollbar{width:6px;}
   .bl-pii-sidebar::-webkit-scrollbar-thumb{background:var(--ev-silver);border-radius:3px;}
   .bl-pii-sidebar .bl-pii-toc .bl-toc__list{max-height:260px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--ev-silver) transparent;}

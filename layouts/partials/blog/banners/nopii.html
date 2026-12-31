@@ -1,0 +1,34 @@
+{{- /* NoPII left-panel banner, built in HTML/CSS/SVG so text and artwork stay sharp
+       at any screen density (the image version was soft on retina screens).
+       Styles: .bl-pb in assets/css/pages/blog-pii-hero.css. */ -}}
+<a class="bl-pii-promo-img bl-pb bl-pb--nopii cta-blog cta-{{ .File.ContentBaseName }}--sidebar" href="/nopii/demo/">
+  <span class="bl-pb__tag">Enigma Vault NoPII</span>
+  <span class="bl-pb__h">Use customer data in AI<br>without sending the<br>identifiers.</span>
+  <svg class="bl-pb__art" viewBox="0 0 320 130" width="320" height="130" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="bl-pb-nopii-sh" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0F3D56" flood-opacity=".14"/></filter>
+    </defs>
+    <path d="M96 8h194a12 12 0 0 1 12 12v44l-13-6H96a12 12 0 0 1-12-12V20A12 12 0 0 1 96 8z" fill="#0E3A52"/>
+    <circle cx="110" cy="26.5" r="6.5" fill="#D6F0FA"/>
+    <path d="M99.5 43a10.5 10 0 0 1 21 0z" fill="#D6F0FA"/>
+    <rect x="134" y="24.2" width="128" height="5.6" rx="2.8" fill="#fff"/>
+    <rect x="182" y="18" width="74" height="17" rx="3.5" fill="#6794AC"/>
+    <rect x="134" y="37.2" width="33" height="5.6" rx="2.8" fill="#fff"/>
+    <rect x="172.5" y="37.2" width="37" height="5.6" rx="2.8" fill="#fff"/>
+    <g filter="url(#bl-pb-nopii-sh)">
+      <path d="M32 69h180a14 14 0 0 1 14 14v22a14 14 0 0 1-14 14H31l-13 7V83a14 14 0 0 1 14-14z" fill="#fff"/>
+    </g>
+    <path d="M42.5 80l3.6 10.4L56.500 94l-10.400 3.600L42.500 108l-3.600-10.400L28.500 94l10.400-3.600z" fill="#164B66"/>
+    <rect x="67" y="85.500" width="139" height="5" rx="2.500" fill="#93AABB"/>
+    <rect x="103" y="79.200" width="62" height="17.600" rx="8.800" fill="#0E3A52"/>
+    <g fill="#fff"><circle cx="114" cy="88" r="2.300"/><circle cx="124" cy="88" r="2.300"/><circle cx="134" cy="88" r="2.300"/><circle cx="144" cy="88" r="2.300"/><circle cx="154" cy="88" r="2.300"/></g>
+    <rect x="67" y="98.500" width="102.500" height="5" rx="2.500" fill="#93AABB"/>
+  </svg>
+  <span class="bl-pb__s">Sensitive data is tokenized before it reaches the model provider and restored when responses return.</span>
+  <span class="bl-pb__list">
+    <span>Two lines of code, live in minutes</span>
+    <span>Works across 9 model providers</span>
+    <span>One million protected tokens a month, no credit card</span>
+  </span>
+  <span class="bl-pb__btn">Try the live demo <svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2.500 11.500L11.500 2.500M5 2.500h6.500V9" fill="none" stroke="currentColor" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+</a>
